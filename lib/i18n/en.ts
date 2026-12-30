@@ -232,8 +232,10 @@ export const en: Dictionary = {
 
   simulation: {
     title: "Simulation",
+    leadPlain: (g) =>
+      `What does each grade do to your average? This pack has no grade statistics, so every module starts at ${g}.`,
     lead: "What does each grade do to your average? The sliders start at the typical grade of everyone who passed.",
-    reset: "Reset to typical grades",
+    reset: "Reset assumptions",
     modules: "Open modules",
     nothing: "Nothing is open any more. Plan modules to simulate them.",
     gradeFor: (m) => `Grade for ${m}`,

@@ -37,7 +37,7 @@ export default function SimulationPage() {
           </button>
         }
       >
-        {t.simulation.lead}
+        {pack.data.statistics ? t.simulation.lead : t.simulation.leadPlain(formatGrade(typicalGrade(pack, pack.modules[0].id)))}
       </PageTitle>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <section aria-label={t.simulation.modules} className="panel order-2 divide-y divide-line lg:order-1">

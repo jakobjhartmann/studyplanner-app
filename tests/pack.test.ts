@@ -37,6 +37,15 @@ describe("bundled packs", () => {
     expect(typicalGrade(pack, pack.modules[0].id)).toBeGreaterThan(0);
   });
 
+  it("Heidelberg counts the thesis 30 % and ungraded key skills not at all", async () => {
+    const pack = createPack(await PACKS.find((p) => p.id.startsWith("heidelberg"))!.load());
+    const graded = pack.areas.filter((a) => !["UEK", "UEKANW", "THESIS"].includes(a.id)).reduce((n, a) => n + a.credits, 0);
+    const thesis = pack.weight("IBa_100") + pack.weight("IBK");
+    expect(graded + thesis).toBeCloseTo(pack.data.credits.gradeWeightTotal!, 2);
+    expect(pack.share("IBa_100") + pack.share("IBK")).toBeCloseTo(0.3, 4);
+    expect(pack.modules.filter((m) => m.area.startsWith("UEK")).every((m) => pack.weight(m.id) === 0)).toBe(true);
+  });
+
   it("the example in the instructions is valid", () => {
     const example = /```json\n([\s\S]*?)```/.exec(file("public/studypack-prompt.md"))![1];
     expect(readPack(example)).toMatchObject({ ok: true });

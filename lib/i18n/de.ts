@@ -240,8 +240,10 @@ export const de = {
 
   simulation: {
     title: "Simulation",
+    leadPlain: (g: string) =>
+      `Was macht welche Note mit deinem Schnitt? Dieses Paket enthält keine Notenstatistik, deshalb beginnt jedes Modul bei ${g}.`,
     lead: "Was macht welche Note mit deinem Schnitt? Vorbelegt ist die typische Note aller, die bestanden haben.",
-    reset: "Auf typische Noten zurücksetzen",
+    reset: "Annahmen zurücksetzen",
     modules: "Offene Module",
     nothing: "Es ist nichts mehr offen. Plane Module ein, um zu simulieren.",
     gradeFor: (m: string) => `Note für ${m}`,

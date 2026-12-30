@@ -25,7 +25,7 @@ The app itself knows nothing about any university. Everything comes from a **stu
 
 ![The same app with Computer Science at Heidelberg: nine areas, other modules, other rules](docs/heidelberg.png)
 
-*Computer Science at Heidelberg was added this way, without changing the app. The first file already passed the check. Comparing it with the PDF still turned up one module with the wrong credits, so always compare with your handbook.*
+*Computer Science at Heidelberg was added this way. The app contains no code for it. The first file already passed the check. Comparing it with the PDF still turned up one module with the wrong credits, so always compare with your handbook.*
 
 The file stays in your browser. If you want others to use it too, [contribute it](CONTRIBUTING.md).
 
@@ -85,9 +85,9 @@ Version 1 was a planner for one degree with accounts, a hosted database and pric
 
 | | Version 1 | Version 3 |
 |---|---|---|
-| TypeScript in app and libraries | 16,495 lines | 4,069 lines |
+| TypeScript in app and libraries | 16,495 lines | 4,073 lines |
 | JavaScript on the landing page | 318 kB | 199 kB |
-| Automated tests | 0 | 80 |
+| Automated tests | 0 | 81 |
 
 JavaScript is the compressed transfer size of a production build in Chrome, including prefetched routes. Version 1 also had features that are gone on purpose: accounts, sync between devices, semesters abroad.
 
