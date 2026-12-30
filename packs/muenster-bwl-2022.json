@@ -1,0 +1,801 @@
+{
+  "$schema": "./studypack.schema.json",
+  "format": "studypack/1",
+  "id": "muenster-bwl-2022",
+  "university": "Universität Münster",
+  "degree": "B.Sc. Betriebswirtschaftslehre",
+  "short": "BWL, Uni Münster",
+  "regulation": "PO 2022",
+  "credits": {"total": 180, "perSemester": 30},
+  "grades": {"passing": [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4], "fail": 5},
+  "areas": [
+    {"id": "BWL", "name": {"de": "Betriebswirtschaftslehre", "en": "Business administration"}, "short": {"de": "BWL", "en": "Business"}, "credits": 66},
+    {
+      "id": "VWL_RECHT",
+      "name": {"de": "Volkswirtschaftslehre & Recht", "en": "Economics & law"},
+      "short": {"de": "VWL & Recht", "en": "Econ & law"},
+      "credits": 21
+    },
+    {"id": "METHODEN", "name": {"de": "Methoden", "en": "Methods"}, "short": {"de": "Methoden", "en": "Methods"}, "credits": 18},
+    {"id": "SKILLS", "name": {"de": "Schlüsselqualifikationen", "en": "Key skills"}, "short": "Skills", "credits": 15},
+    {
+      "id": "SPEZ",
+      "name": {"de": "Spezialisierung & freie Wahl", "en": "Specialisation & electives"},
+      "short": {"de": "Spezialisierung", "en": "Specialisation"},
+      "credits": 48
+    },
+    {"id": "THESIS", "name": {"de": "Bachelorarbeit", "en": "Bachelor thesis"}, "short": {"de": "Bachelorarbeit", "en": "Thesis"}, "credits": 12}
+  ],
+  "modules": [
+    {"id": "BWL1", "code": "BWL 1", "name": "Willkommen zur BWL", "credits": 12, "area": "BWL", "term": "winter"},
+    {"id": "BWL2", "code": "BWL 2", "name": "Grundlagen des Rechnungswesens", "credits": 6, "area": "BWL", "term": "summer"},
+    {"id": "BWL3", "code": "BWL 3", "name": "Marketing Management", "credits": 6, "area": "BWL", "term": "summer"},
+    {
+      "id": "BWL4",
+      "code": "BWL 4",
+      "name": "Investition und Finanzierung",
+      "credits": 6,
+      "area": "BWL",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["BWL1"]}
+    },
+    {
+      "id": "BWL5",
+      "code": "BWL 5",
+      "name": "Controlling",
+      "credits": 6,
+      "area": "BWL",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["BWL2"]}
+    },
+    {"id": "BWL6", "code": "BWL 6", "name": "Management & Governance", "credits": 6, "area": "BWL", "term": "winter"},
+    {"id": "BWL7", "code": "BWL 7", "name": "Strategy Science", "credits": 6, "area": "BWL", "term": "summer"},
+    {
+      "id": "BWL8",
+      "code": "BWL 8",
+      "name": "Bilanzen und Steuern",
+      "credits": 6,
+      "area": "BWL",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL2"]}
+    },
+    {
+      "id": "BWL9",
+      "code": "BWL 9",
+      "name": "Corporate Finance",
+      "credits": 6,
+      "area": "BWL",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL1", "BWL2", "BWL8", "VWL1", "VWL2", "QM2-1"]}
+    },
+    {
+      "id": "BWL10",
+      "code": "BWL 10",
+      "name": "Marketing Analytics",
+      "credits": 6,
+      "area": "BWL",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL3", "QM1", "QM2-1", "QM2-2"]}
+    },
+    {"id": "VWL1", "code": "VWL 1", "name": "Einführung in die VWL & Mikroökonomik", "credits": 9, "area": "VWL_RECHT", "term": "both"},
+    {"id": "VWL2", "code": "VWL 2", "name": "Grundlagen der Makroökonomik", "credits": 6, "area": "VWL_RECHT", "term": "winter"},
+    {"id": "R1", "code": "R 1", "name": "Recht für Ökonomen", "credits": 6, "area": "VWL_RECHT", "term": "summer"},
+    {"id": "QM1", "code": "QM 1", "name": "Analysis für Wirtschaftswissenschaften", "credits": 6, "area": "METHODEN", "term": "both"},
+    {"id": "QM2-1", "code": "QM 2", "name": "Data Science 1", "credits": 6, "area": "METHODEN", "term": "summer"},
+    {"id": "QM2-2", "code": "QM 2", "name": "Data Science 2", "credits": 6, "area": "METHODEN", "term": "winter"},
+    {"id": "SK-ETHIK", "code": "SK", "name": "Wirtschafts- und Unternehmensethik", "credits": 3, "area": "SKILLS", "gradeWeight": 6},
+    {"id": "SK-1", "code": "SK", "name": "Schlüsselqualifikation I", "credits": 6, "area": "SKILLS", "term": "both", "gradeWeight": 0},
+    {"id": "SK-2", "code": "SK", "name": "Schlüsselqualifikation II oder Praktikum", "credits": 6, "area": "SKILLS", "term": "both", "gradeWeight": 0},
+    {
+      "id": "TRB1",
+      "code": "TRB 1",
+      "name": "Business Analysis",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["BWL2", "BWL5", "BWL8"]}
+    },
+    {
+      "id": "TRB2",
+      "code": "TRB 2",
+      "name": "Corporate Restructuring & Transformation",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL5"]}
+    },
+    {
+      "id": "TRB3",
+      "code": "TRB 3",
+      "name": "Entrepreneurial Marketing",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL3", "BWL10"]}
+    },
+    {
+      "id": "TRB4",
+      "code": "TRB 4",
+      "name": "Finance & Accounting Fallstudienseminar",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["BWL5", "BWL8", "BWL9"]}
+    },
+    {
+      "id": "TRB5",
+      "code": "TRB 5",
+      "name": "Financial Restructuring",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL4"]}
+    },
+    {
+      "id": "TRB6",
+      "code": "TRB 6",
+      "name": "Foundations of Sustainable Finance",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "required", "modules": ["BWL9"]}
+    },
+    {"id": "TRB7", "code": "TRB 7", "name": "Grundlagen des Innovationsmanagements", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRB8", "code": "TRB 8", "name": "Handels- und Gesellschaftsrecht", "credits": 6, "area": "SPEZ", "term": "both"},
+    {"id": "TRB9", "code": "TRB 9", "name": "Hello World - Introduction to Data Science", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRB10", "code": "TRB 10", "name": "Human Resource Management & Entrepreneurship", "credits": 6, "area": "SPEZ", "term": "both"},
+    {
+      "id": "TRB11",
+      "code": "TRB 11",
+      "name": "Konzernbilanzen",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["BWL2", "BWL8"]}
+    },
+    {"id": "TRB12", "code": "TRB 12", "name": "Marketing Strategy in Action", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {
+      "id": "TRB13",
+      "code": "TRB 13",
+      "name": "Öffentliche Betriebe",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["VWL1"]}
+    },
+    {
+      "id": "TRB14",
+      "code": "TRB 14",
+      "name": "Operations Management",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["QM1", "QM2-1"]}
+    },
+    {"id": "TRB15", "code": "TRB 15", "name": "Preismanagement", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRB16", "code": "TRB 16", "name": "Principles of Entrepreneurship", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRB17", "code": "TRB 17", "name": "Quantitative Methoden in der Logistik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRB18", "code": "TRB 18", "name": "Seminar zur Betriebswirtschaftslehre I", "credits": 6, "area": "SPEZ", "term": "both"},
+    {"id": "TRB19", "code": "TRB 19", "name": "Seminar zur Betriebswirtschaftslehre II", "credits": 6, "area": "SPEZ", "term": "both"},
+    {"id": "TRB20", "code": "TRB 20", "name": "Special Topics in Accounting A", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB21", "code": "TRB 21", "name": "Special Topics in Accounting B", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB22", "code": "TRB 22", "name": "Special Topics in Business Administration A", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB23", "code": "TRB 23", "name": "Special Topics in Business Administration B", "credits": 6, "area": "SPEZ"},
+    {
+      "id": "TRB24",
+      "code": "TRB 24",
+      "name": "Special Topics in Finance A",
+      "credits": 6,
+      "area": "SPEZ",
+      "requires": {"type": "recommended", "modules": ["BWL4"]}
+    },
+    {
+      "id": "TRB25",
+      "code": "TRB 25",
+      "name": "Special Topics in Finance B",
+      "credits": 6,
+      "area": "SPEZ",
+      "requires": {"type": "recommended", "modules": ["BWL4"]}
+    },
+    {"id": "TRB26", "code": "TRB 26", "name": "Special Topics in Management A", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB27", "code": "TRB 27", "name": "Special Topics in Management B", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB28", "code": "TRB 28", "name": "Special Topics in Marketing A", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB29", "code": "TRB 29", "name": "Special Topics in Marketing B", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB30", "code": "TRB 30", "name": "Special Topics in Radical Change + Transformation A", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB31", "code": "TRB 31", "name": "Special Topics in Radical Change + Transformation B", "credits": 6, "area": "SPEZ"},
+    {"id": "TRB32", "code": "TRB 32", "name": "Supply Chain Logistics Management", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {
+      "id": "TRB33",
+      "code": "TRB 33",
+      "name": "Taxation",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "both",
+      "requires": {"type": "recommended", "modules": ["BWL8"]}
+    },
+    {
+      "id": "TRB34",
+      "code": "TRB 34",
+      "name": "Unternehmenssimulation INTOP",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["BWL5", "BWL8", "BWL9"]}
+    },
+    {"id": "TRB35", "code": "TRB 35", "name": "Versicherungsmanagement", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {
+      "id": "TRB36",
+      "code": "TRB 36",
+      "name": "Vertiefung Finance",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["BWL9"]}
+    },
+    {"id": "TRB37", "code": "TRB 37", "name": "Vertiefung Management", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRV1", "code": "TRV 1", "name": "Ausgewählte Kapitel der Mikroökonomie 1", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV2", "code": "TRV 2", "name": "Ausgewählte Kapitel der Mikroökonomie 2", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV3", "code": "TRV 3", "name": "Ausgewählte Kapitel der Makroökonomie 1", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV4", "code": "TRV 4", "name": "Ausgewählte Kapitel der Makroökonomie 2", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV5", "code": "TRV 5", "name": "Ausgewählte Kapitel der Wirtschaftspolitik 1", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV6", "code": "TRV 6", "name": "Ausgewählte Kapitel der Wirtschaftspolitik 2", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV7", "code": "TRV 7", "name": "Ausgewählte Kapitel der Ökonometrie 1", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV8", "code": "TRV 8", "name": "Ausgewählte Kapitel der Ökonometrie 2", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV9", "code": "TRV 9", "name": "Aktuelle Themen der Volkswirtschaftslehre 1", "credits": 6, "area": "SPEZ"},
+    {"id": "TRV10", "code": "TRV 10", "name": "Aktuelle Themen der Volkswirtschaftslehre 2", "credits": 6, "area": "SPEZ"},
+    {
+      "id": "TRV11",
+      "code": "TRV 11",
+      "name": "Außenwirtschaft",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["VWL1", "VWL2"]}
+    },
+    {
+      "id": "TRV12",
+      "code": "TRV 12",
+      "name": "Empirische Wirtschaftsforschung",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "required", "modules": ["QM2-1", "QM2-2"]}
+    },
+    {"id": "TRV13", "code": "TRV 13", "name": "Energieökonomik", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {
+      "id": "TRV14",
+      "code": "TRV 14",
+      "name": "Fortgeschrittene Statistik",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["QM2-1", "QM2-2"]}
+    },
+    {
+      "id": "TRV15",
+      "code": "TRV 15",
+      "name": "Geldtheorie",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["VWL2"]}
+    },
+    {"id": "TRV16", "code": "TRV 16", "name": "Grundlagen der Industrieökonomik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {
+      "id": "TRV17",
+      "code": "TRV 17",
+      "name": "Grundlagen der Verkehrsökonomik",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["VWL1", "VWL2", "TRV18"]}
+    },
+    {"id": "TRV18", "code": "TRV 18", "name": "Grundlagen der Wirtschaftspolitik", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRV19", "code": "TRV 19", "name": "Handelstheorie und -politik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRV20", "code": "TRV 20", "name": "Innovationsökonomik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {
+      "id": "TRV21",
+      "code": "TRV 21",
+      "name": "Monetäre Ökonomie I",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["VWL2"]}
+    },
+    {
+      "id": "TRV22",
+      "code": "TRV 22",
+      "name": "Ökonometrie",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["QM2-1", "QM2-2", "TRV14"]}
+    },
+    {
+      "id": "TRV23",
+      "code": "TRV 23",
+      "name": "Public Choice Theorie",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["QM1", "QM2-1", "VWL1", "VWL2"]}
+    },
+    {"id": "TRV24", "code": "TRV 24", "name": "Ressourcenökonomik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRV25", "code": "TRV 25", "name": "Seminar Allgemeine Volkswirtschaftslehre I", "credits": 6, "area": "SPEZ", "term": "both"},
+    {"id": "TRV26", "code": "TRV 26", "name": "Seminar Allgemeine Volkswirtschaftslehre II", "credits": 6, "area": "SPEZ", "term": "both"},
+    {"id": "TRV27", "code": "TRV 27", "name": "Sozialpolitik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRV28", "code": "TRV 28", "name": "Spieltheorie", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRV29", "code": "TRV 29", "name": "Sportökonomik", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRV30", "code": "TRV 30", "name": "Steuerpolitik", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {
+      "id": "TRV31",
+      "code": "TRV 31",
+      "name": "Unternehmen, Wettbewerb und Kooperation",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "winter",
+      "requires": {"type": "recommended", "modules": ["VWL1", "TRV16", "TRV28"]}
+    },
+    {
+      "id": "TRV32",
+      "code": "TRV 32",
+      "name": "Verhaltensökonomik",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "summer",
+      "requires": {"type": "recommended", "modules": ["VWL1", "TRV16", "TRV28"]}
+    },
+    {"id": "TRV33", "code": "TRV 33", "name": "Wettbewerb und Regulierung", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRW1", "code": "TRW 1", "name": "Datenmanagement", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRW2", "code": "TRW 2", "name": "Digital Business", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRW3", "code": "TRW 3", "name": "Digital Work & Project Management", "credits": 6, "area": "SPEZ", "term": "summer"},
+    {"id": "TRW4", "code": "TRW 4", "name": "IT-Driven Innovation", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "TRW5", "code": "TRW 5", "name": "Geschäftsprozessmanagement", "credits": 6, "area": "SPEZ", "term": "winter"},
+    {"id": "FWM1-1", "code": "FWM 1", "name": "Allgemeine Studien 1", "credits": 6, "area": "SPEZ", "term": "both"},
+    {"id": "FWM1-2", "code": "FWM 1", "name": "Allgemeine Studien 2", "credits": 12, "area": "SPEZ", "term": "both"},
+    {"id": "BA", "code": "BA", "name": "Bachelorarbeit", "credits": 12, "area": "THESIS", "term": "both", "gradeWeight": 21}
+  ],
+  "curriculum": {
+    "winter": [
+      ["BWL1", "VWL1", "QM1", "SK-ETHIK"],
+      ["BWL2", "BWL3", "R1", "QM2-1", "SK-1"],
+      ["BWL4", "BWL5", "BWL6", "VWL2", "QM2-2"],
+      ["BWL7", "BWL8", "BWL9", "BWL10", "SK-2"],
+      [],
+      ["BA"]
+    ],
+    "summer": [
+      ["BWL2", "BWL3", "R1", "QM1", "QM2-1"],
+      ["BWL1", "VWL1", "QM2-2", "SK-ETHIK"],
+      ["BWL7", "BWL8", "BWL9", "BWL10", "SK-1"],
+      ["BWL4", "BWL5", "BWL6", "VWL2", "SK-2"],
+      [],
+      ["BA"]
+    ]
+  },
+  "statistics": {
+    "BWL2": [
+      {"semester": "2023-1", "counts": [4, 20, 48, 61, 48, 57, 88, 65, 57, 25, 110]},
+      {"semester": "2024-2", "counts": [2, 2, 10, 15, 19, 30, 31, 40, 45, 54, 70]}
+    ],
+    "BWL3": [
+      {"semester": "2022-2", "counts": [0, 2, 6, 15, 12, 14, 22, 12, 9, 11, 0]},
+      {"semester": "2023-1", "counts": [1, 27, 45, 61, 65, 83, 45, 40, 16, 17, 34]},
+      {"semester": "2023-2", "counts": [1, 13, 43, 63, 61, 74, 33, 15, 10, 8, 7]},
+      {"semester": "2024-1", "counts": [2, 9, 23, 25, 21, 28, 37, 33, 46, 40, 72]},
+      {"semester": "2024-2", "counts": [13, 36, 64, 64, 59, 51, 40, 29, 18, 16, 17]},
+      {"semester": "2025-1", "counts": [31, 84, 77, 61, 69, 40, 22, 16, 10, 5, 3]}
+    ],
+    "BWL4": [
+      {"semester": "2022-2", "counts": [13, 12, 11, 13, 17, 15, 14, 14, 14, 14, 30]},
+      {"semester": "2023-1", "counts": [8, 6, 2, 7, 8, 3, 5, 6, 3, 5, 5]},
+      {"semester": "2023-2", "counts": [31, 34, 28, 45, 33, 43, 51, 27, 25, 25, 146]},
+      {"semester": "2024-1", "counts": [6, 10, 19, 20, 20, 17, 18, 13, 10, 9, 47]},
+      {"semester": "2024-2", "counts": [43, 74, 70, 75, 39, 39, 45, 28, 26, 18, 112]},
+      {"semester": "2025-1", "counts": [29, 28, 43, 38, 31, 32, 14, 17, 18, 20, 49]}
+    ],
+    "BWL5": [
+      {"semester": "2022-2", "counts": [23, 35, 31, 53, 63, 66, 54, 42, 29, 31, 37]},
+      {"semester": "2023-2", "counts": [42, 40, 42, 38, 59, 70, 47, 50, 46, 31, 37]},
+      {"semester": "2024-1", "counts": [11, 6, 7, 9, 11, 14, 9, 13, 9, 10, 8]},
+      {"semester": "2024-2", "counts": [42, 43, 58, 56, 58, 59, 56, 53, 42, 47, 60]},
+      {"semester": "2025-1", "counts": [19, 10, 16, 11, 17, 18, 20, 15, 22, 13, 25]}
+    ],
+    "BWL6": [
+      {"semester": "2022-2", "counts": [7, 18, 55, 57, 53, 54, 46, 24, 8, 8, 7]},
+      {"semester": "2023-1", "counts": [0, 3, 4, 9, 9, 13, 10, 11, 6, 2, 2]},
+      {"semester": "2024-1", "counts": [3, 9, 21, 28, 23, 25, 20, 18, 13, 1, 3]},
+      {"semester": "2024-2", "counts": [10, 38, 54, 75, 74, 45, 50, 37, 14, 15, 49]},
+      {"semester": "2025-1", "counts": [26, 37, 36, 46, 37, 20, 14, 7, 1, 0, 5]}
+    ],
+    "BWL9": [
+      {"semester": "2022-2", "counts": [12, 14, 10, 20, 14, 22, 7, 10, 3, 9, 4]},
+      {"semester": "2023-1", "counts": [27, 34, 52, 56, 43, 51, 32, 31, 14, 16, 16]},
+      {"semester": "2023-2", "counts": [3, 10, 8, 12, 10, 9, 8, 3, 5, 10, 12]},
+      {"semester": "2024-1", "counts": [31, 35, 52, 40, 37, 37, 35, 44, 31, 25, 42]},
+      {"semester": "2024-2", "counts": [12, 22, 21, 25, 27, 22, 17, 15, 8, 10, 20]},
+      {"semester": "2025-1", "counts": [34, 55, 42, 50, 41, 45, 35, 30, 9, 16, 31]}
+    ],
+    "VWL1": [{"semester": "2022-2", "counts": [23, 29, 26, 40, 85, 57, 85, 46, 78, 35, 113]}],
+    "VWL2": [
+      {"semester": "2023-2", "counts": [37, 26, 22, 27, 26, 24, 25, 26, 20, 17, 45]},
+      {"semester": "2024-2", "counts": [54, 80, 93, 106, 134, 96, 74, 53, 52, 20, 34]},
+      {"semester": "2025-1", "counts": [16, 9, 25, 39, 37, 29, 33, 19, 14, 10, 13]}
+    ],
+    "QM1": [
+      {"semester": "2023-1", "counts": [0, 1, 2, 5, 4, 11, 12, 20, 31, 20, 53]},
+      {"semester": "2023-2", "counts": [8, 8, 13, 13, 25, 30, 20, 41, 68, 84, 421]},
+      {"semester": "2024-1", "counts": [0, 10, 8, 14, 11, 23, 17, 29, 26, 62, 192]},
+      {"semester": "2025-1", "counts": [1, 1, 2, 2, 2, 3, 13, 9, 15, 49, 154]}
+    ],
+    "QM2-1": [
+      {"semester": "2022-2", "counts": [3, 2, 8, 9, 1, 12, 8, 6, 1, 6, 7]},
+      {"semester": "2023-1", "counts": [152, 70, 49, 51, 30, 32, 45, 33, 18, 24, 43]},
+      {"semester": "2023-2", "counts": [29, 17, 24, 13, 20, 16, 20, 24, 18, 15, 41]},
+      {"semester": "2024-1", "counts": [4, 10, 30, 51, 73, 77, 88, 87, 68, 63, 110]},
+      {"semester": "2024-2", "counts": [0, 0, 4, 13, 13, 18, 19, 20, 20, 16, 40]},
+      {"semester": "2025-1", "counts": [12, 15, 28, 54, 69, 78, 73, 70, 69, 53, 127]}
+    ],
+    "QM2-2": [
+      {"semester": "2022-2", "counts": [0, 0, 4, 2, 7, 9, 5, 13, 6, 4, 3]},
+      {"semester": "2023-2", "counts": [36, 28, 32, 49, 55, 57, 46, 37, 23, 27, 44]},
+      {"semester": "2024-1", "counts": [1, 3, 7, 10, 15, 23, 22, 15, 22, 9, 18]},
+      {"semester": "2024-2", "counts": [10, 10, 13, 21, 31, 43, 31, 46, 47, 47, 116]},
+      {"semester": "2025-1", "counts": [15, 8, 11, 20, 23, 27, 22, 26, 27, 24, 64]}
+    ],
+    "SK-ETHIK": [{"semester": "2025-1", "counts": [16, 32, 28, 29, 26, 34, 23, 13, 11, 13, 14]}],
+    "TRB1": [{"semester": "2023-2", "counts": [0, 10, 3, 6, 6, 1, 2, 4, 1, 0, 2]}],
+    "TRB3": [
+      {"semester": "2023-1", "counts": [17, 17, 3, 7, 3, 3, 2, 3, 5, 3, 6]},
+      {"semester": "2024-2", "counts": [0, 5, 8, 17, 3, 13, 7, 1, 1, 0, 1]},
+      {"semester": "2025-1", "counts": [28, 15, 16, 16, 13, 9, 4, 4, 0, 0, 3]}
+    ],
+    "TRB7": [
+      {"semester": "2023-1", "counts": [0, 1, 7, 6, 20, 21, 9, 9, 3, 4, 0]},
+      {"semester": "2024-1", "counts": [0, 3, 3, 5, 4, 6, 10, 10, 4, 1, 7]},
+      {"semester": "2025-1", "counts": [7, 2, 9, 7, 6, 2, 1, 0, 1, 0, 0]}
+    ],
+    "TRB10": [
+      {"semester": "2022-2", "counts": [1, 2, 2, 0, 2, 0, 1, 0, 1, 2, 1]},
+      {"semester": "2023-1", "counts": [1, 7, 8, 2, 3, 1, 0, 1, 1, 2, 5]},
+      {"semester": "2023-2", "counts": [5, 12, 9, 8, 9, 3, 1, 1, 2, 2, 2]},
+      {"semester": "2024-1", "counts": [15, 24, 11, 12, 9, 9, 11, 3, 7, 3, 3]}
+    ],
+    "TRB11": [{"semester": "2024-2", "counts": [2, 4, 6, 9, 7, 5, 4, 7, 1, 0, 3]}],
+    "TRB12": [{"semester": "2024-1", "counts": [5, 0, 4, 4, 0, 0, 0, 0, 0, 0, 0]}, {"semester": "2025-1", "counts": [4, 5, 5, 3, 8, 0, 0, 0, 0, 0, 1]}],
+    "TRB13": [{"semester": "2023-2", "counts": [0, 1, 1, 3, 3, 5, 5, 1, 0, 1, 1]}, {"semester": "2024-2", "counts": [0, 1, 3, 3, 3, 5, 0, 1, 1, 2, 0]}],
+    "TRB14": [
+      {"semester": "2022-2", "counts": [12, 25, 34, 39, 36, 67, 60, 51, 36, 45, 61]},
+      {"semester": "2023-1", "counts": [1, 2, 12, 19, 10, 16, 11, 12, 4, 15, 15]},
+      {"semester": "2023-2", "counts": [4, 8, 10, 14, 18, 21, 19, 13, 10, 19, 34]},
+      {"semester": "2025-1", "counts": [0, 0, 0, 1, 5, 4, 4, 5, 10, 18, 27]}
+    ],
+    "TRB15": [{"semester": "2025-1", "counts": [2, 8, 11, 5, 3, 6, 5, 1, 2, 1, 4]}],
+    "TRB16": [
+      {"semester": "2022-2", "counts": [0, 1, 6, 8, 0, 1, 1, 1, 0, 0, 0]},
+      {"semester": "2023-1", "counts": [8, 24, 20, 47, 23, 16, 6, 5, 5, 5, 9]},
+      {"semester": "2023-2", "counts": [1, 4, 1, 3, 5, 1, 0, 0, 0, 1, 0]},
+      {"semester": "2024-1", "counts": [12, 18, 16, 15, 9, 9, 9, 4, 4, 3, 5]},
+      {"semester": "2024-2", "counts": [10, 15, 14, 18, 10, 12, 14, 5, 7, 1, 5]},
+      {"semester": "2025-1", "counts": [29, 25, 23, 42, 16, 14, 17, 8, 5, 3, 7]}
+    ],
+    "TRB32": [
+      {"semester": "2022-2", "counts": [0, 9, 0, 3, 1, 0, 3, 0, 2, 0, 0]},
+      {"semester": "2023-2", "counts": [1, 2, 3, 4, 0, 1, 0, 0, 0, 0, 0]},
+      {"semester": "2024-2", "counts": [1, 4, 1, 4, 0, 1, 0, 0, 0, 0, 1]}
+    ],
+    "TRB34": [
+      {"semester": "2022-2", "counts": [1, 1, 4, 12, 6, 0, 0, 0, 0, 0, 0]},
+      {"semester": "2023-1", "counts": [2, 6, 14, 7, 1, 0, 0, 0, 0, 0, 1]},
+      {"semester": "2023-2", "counts": [2, 9, 9, 4, 0, 0, 0, 0, 0, 0, 1]},
+      {"semester": "2024-1", "counts": [2, 5, 4, 7, 1, 0, 2, 0, 0, 0, 0]},
+      {"semester": "2024-2", "counts": [0, 2, 3, 6, 7, 0, 0, 0, 0, 0, 0]}
+    ],
+    "TRB35": [
+      {"semester": "2023-1", "counts": [0, 1, 2, 5, 1, 1, 4, 0, 0, 1, 3]},
+      {"semester": "2024-1", "counts": [2, 5, 4, 8, 6, 2, 3, 4, 1, 1, 0]},
+      {"semester": "2024-2", "counts": [0, 2, 5, 3, 5, 2, 2, 1, 0, 2, 1]}
+    ],
+    "TRB36": [
+      {"semester": "2022-2", "counts": [1, 0, 5, 3, 3, 2, 3, 0, 3, 1, 1]},
+      {"semester": "2023-1", "counts": [11, 21, 40, 22, 25, 18, 14, 7, 6, 7, 3]},
+      {"semester": "2023-2", "counts": [1, 4, 2, 4, 4, 2, 1, 0, 3, 2, 2]},
+      {"semester": "2024-1", "counts": [10, 26, 33, 23, 22, 11, 3, 6, 8, 6, 3]},
+      {"semester": "2025-1", "counts": [6, 16, 16, 19, 15, 12, 12, 4, 0, 1, 5]}
+    ],
+    "TRV11": [
+      {"semester": "2022-2", "counts": [0, 1, 0, 1, 2, 0, 0, 3, 2, 2, 1]},
+      {"semester": "2023-1", "counts": [2, 3, 9, 8, 12, 9, 9, 9, 10, 8, 20]},
+      {"semester": "2023-2", "counts": [2, 2, 2, 0, 2, 2, 1, 1, 0, 1, 4]},
+      {"semester": "2024-1", "counts": [3, 6, 4, 8, 9, 3, 3, 6, 4, 13, 15]},
+      {"semester": "2024-2", "counts": [3, 1, 2, 1, 4, 1, 3, 5, 4, 6, 6]},
+      {"semester": "2025-1", "counts": [8, 5, 6, 11, 12, 3, 11, 7, 2, 7, 15]}
+    ],
+    "TRV12": [{"semester": "2022-2", "counts": [0, 0, 1, 2, 3, 2, 0, 3, 1, 1, 1]}, {"semester": "2025-1", "counts": [0, 5, 4, 6, 4, 9, 5, 8, 6, 4, 7]}],
+    "TRV13": [{"semester": "2023-1", "counts": [2, 3, 3, 2, 10, 7, 2, 3, 4, 2, 2]}, {"semester": "2025-1", "counts": [1, 0, 0, 2, 4, 3, 4, 2, 0, 2, 1]}],
+    "TRV14": [
+      {"semester": "2022-2", "counts": [3, 2, 1, 4, 1, 1, 1, 2, 2, 0, 8]},
+      {"semester": "2023-2", "counts": [4, 2, 2, 1, 1, 0, 2, 0, 0, 0, 0]},
+      {"semester": "2024-2", "counts": [3, 2, 1, 2, 0, 0, 1, 0, 1, 0, 2]}
+    ],
+    "TRV15": [
+      {"semester": "2023-1", "counts": [3, 3, 8, 5, 7, 6, 4, 4, 3, 4, 6]},
+      {"semester": "2023-2", "counts": [1, 4, 4, 6, 5, 7, 6, 5, 7, 4, 15]},
+      {"semester": "2024-1", "counts": [2, 4, 10, 0, 0, 8, 4, 4, 4, 12, 19]},
+      {"semester": "2024-2", "counts": [3, 6, 7, 5, 15, 7, 7, 3, 6, 4, 9]},
+      {"semester": "2025-1", "counts": [0, 1, 0, 0, 2, 3, 2, 4, 0, 2, 9]}
+    ],
+    "TRV17": [
+      {"semester": "2022-2", "counts": [8, 37, 44, 33, 31, 16, 12, 17, 0, 2, 8]},
+      {"semester": "2023-1", "counts": [7, 22, 25, 25, 7, 12, 4, 3, 2, 2, 7]},
+      {"semester": "2023-2", "counts": [24, 53, 39, 46, 19, 11, 9, 9, 6, 2, 4]},
+      {"semester": "2024-1", "counts": [13, 28, 28, 15, 19, 8, 4, 4, 3, 5, 4]},
+      {"semester": "2024-2", "counts": [44, 70, 46, 35, 30, 19, 9, 7, 7, 2, 10]},
+      {"semester": "2025-1", "counts": [21, 39, 32, 18, 13, 12, 10, 6, 5, 4, 5]}
+    ],
+    "TRV18": [
+      {"semester": "2022-2", "counts": [0, 1, 1, 1, 3, 0, 2, 0, 0, 2, 1]},
+      {"semester": "2023-1", "counts": [5, 6, 9, 9, 17, 10, 12, 9, 3, 7, 11]},
+      {"semester": "2023-2", "counts": [1, 5, 4, 0, 6, 4, 1, 7, 2, 1, 1]},
+      {"semester": "2024-1", "counts": [2, 6, 3, 7, 13, 8, 10, 7, 3, 4, 6]},
+      {"semester": "2024-2", "counts": [2, 3, 7, 3, 8, 3, 4, 2, 4, 0, 1]},
+      {"semester": "2025-1", "counts": [11, 12, 14, 21, 12, 14, 16, 14, 10, 6, 12]}
+    ],
+    "TRV19": [{"semester": "2024-2", "counts": [4, 1, 1, 1, 1, 3, 0, 1, 0, 2, 0]}],
+    "TRV22": [{"semester": "2022-2", "counts": [0, 1, 2, 0, 2, 1, 2, 0, 0, 2, 3]}, {"semester": "2023-2", "counts": [3, 3, 3, 0, 0, 1, 1, 0, 0, 1, 0]}],
+    "TRV23": [
+      {"semester": "2023-1", "counts": [0, 0, 1, 3, 2, 4, 0, 0, 2, 0, 2]},
+      {"semester": "2023-2", "counts": [0, 2, 6, 8, 6, 6, 2, 1, 0, 1, 2]},
+      {"semester": "2024-1", "counts": [0, 0, 1, 0, 2, 2, 4, 2, 1, 0, 0]},
+      {"semester": "2025-1", "counts": [0, 2, 2, 3, 7, 6, 2, 4, 0, 2, 0]}
+    ],
+    "TRV24": [
+      {"semester": "2022-2", "counts": [2, 4, 1, 4, 9, 9, 8, 8, 9, 2, 2]},
+      {"semester": "2023-1", "counts": [1, 0, 0, 1, 2, 1, 2, 2, 2, 0, 4]},
+      {"semester": "2023-2", "counts": [2, 1, 3, 8, 5, 2, 0, 1, 0, 0, 0]},
+      {"semester": "2024-2", "counts": [1, 1, 0, 1, 3, 1, 2, 2, 1, 2, 2]}
+    ],
+    "TRV27": [
+      {"semester": "2023-2", "counts": [6, 8, 7, 11, 4, 4, 11, 8, 6, 4, 9]},
+      {"semester": "2024-1", "counts": [0, 1, 1, 1, 1, 0, 0, 2, 2, 1, 1]},
+      {"semester": "2024-2", "counts": [8, 10, 8, 6, 4, 5, 4, 4, 2, 1, 2]},
+      {"semester": "2025-1", "counts": [1, 0, 1, 3, 6, 2, 3, 4, 3, 0, 5]}
+    ],
+    "TRV28": [
+      {"semester": "2022-2", "counts": [3, 0, 0, 1, 1, 0, 2, 2, 1, 4, 1]},
+      {"semester": "2023-1", "counts": [6, 10, 11, 10, 12, 15, 11, 8, 7, 8, 14]},
+      {"semester": "2023-2", "counts": [1, 1, 2, 0, 3, 3, 0, 3, 1, 1, 2]},
+      {"semester": "2024-1", "counts": [5, 10, 7, 16, 19, 12, 12, 8, 10, 2, 8]},
+      {"semester": "2024-2", "counts": [7, 6, 4, 6, 12, 5, 5, 6, 3, 2, 4]},
+      {"semester": "2025-1", "counts": [12, 19, 17, 14, 17, 13, 12, 12, 9, 2, 18]}
+    ],
+    "TRV29": [{"semester": "2024-1", "counts": [0, 0, 0, 8, 14, 8, 8, 0, 2, 1, 1]}, {"semester": "2025-1", "counts": [0, 0, 0, 0, 0, 0, 0, 2, 2, 5, 3]}],
+    "TRV30": [
+      {"semester": "2023-2", "counts": [2, 1, 3, 3, 3, 5, 6, 5, 6, 4, 8]},
+      {"semester": "2024-1", "counts": [1, 0, 2, 0, 1, 1, 1, 4, 1, 1, 3]},
+      {"semester": "2024-2", "counts": [4, 4, 5, 6, 3, 4, 4, 1, 3, 10, 14]},
+      {"semester": "2025-1", "counts": [1, 0, 0, 1, 3, 3, 0, 1, 1, 1, 2]}
+    ],
+    "TRV32": [
+      {"semester": "2023-1", "counts": [0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 7]},
+      {"semester": "2024-2", "counts": [4, 3, 1, 1, 2, 5, 2, 0, 2, 2, 7]},
+      {"semester": "2025-1", "counts": [4, 1, 3, 6, 7, 2, 7, 8, 4, 7, 4]}
+    ],
+    "TRV33": [
+      {"semester": "2024-1", "counts": [8, 10, 6, 6, 3, 7, 10, 1, 1, 5, 9]},
+      {"semester": "2024-2", "counts": [0, 2, 4, 2, 3, 1, 1, 2, 1, 1, 4]},
+      {"semester": "2025-1", "counts": [3, 12, 6, 8, 8, 6, 5, 2, 5, 3, 6]}
+    ],
+    "TRW1": [
+      {"semester": "2022-2", "counts": [0, 4, 5, 6, 4, 4, 4, 2, 0, 1, 3]},
+      {"semester": "2023-1", "counts": [2, 17, 26, 19, 18, 9, 13, 7, 5, 6, 9]},
+      {"semester": "2023-2", "counts": [0, 0, 1, 1, 2, 0, 2, 1, 2, 2, 1]},
+      {"semester": "2024-2", "counts": [2, 2, 3, 2, 1, 2, 1, 2, 2, 1, 5]},
+      {"semester": "2025-1", "counts": [10, 10, 15, 5, 11, 5, 9, 11, 9, 7, 12]}
+    ],
+    "TRW2": [
+      {"semester": "2023-2", "counts": [2, 9, 19, 24, 19, 8, 4, 0, 0, 0, 3]},
+      {"semester": "2024-1", "counts": [0, 2, 1, 3, 2, 2, 1, 0, 0, 0, 0]},
+      {"semester": "2024-2", "counts": [0, 4, 13, 32, 20, 8, 1, 0, 0, 0, 1]},
+      {"semester": "2025-1", "counts": [0, 1, 5, 3, 2, 4, 0, 0, 0, 0, 1]}
+    ],
+    "TRW3": [
+      {"semester": "2022-2", "counts": [3, 11, 18, 28, 19, 8, 4, 3, 0, 0, 9]},
+      {"semester": "2024-1", "counts": [0, 2, 7, 8, 15, 6, 0, 1, 0, 1, 3]},
+      {"semester": "2024-2", "counts": [0, 1, 5, 3, 11, 1, 2, 2, 0, 0, 0]},
+      {"semester": "2025-1", "counts": [0, 4, 3, 11, 14, 4, 7, 5, 1, 0, 15]}
+    ],
+    "TRW5": [
+      {"semester": "2023-2", "counts": [11, 9, 16, 10, 14, 10, 6, 3, 7, 8, 5]},
+      {"semester": "2024-1", "counts": [0, 1, 1, 0, 1, 1, 3, 1, 1, 6, 3]},
+      {"semester": "2024-2", "counts": [5, 13, 7, 7, 7, 3, 6, 4, 5, 12, 10]},
+      {"semester": "2025-1", "counts": [4, 4, 3, 4, 2, 2, 2, 3, 1, 3, 8]}
+    ]
+  },
+  "deadlines": [
+    {
+      "id": "lectures",
+      "kind": "lectures",
+      "title": {"de": "Vorlesungszeit WiSe 26/27", "en": "Lectures winter 26/27"},
+      "from": "2026-10-12",
+      "to": "2027-02-05"
+    },
+    {
+      "id": "reg-early",
+      "kind": "registration",
+      "title": {"de": "Vorgezogene Prüfungen und Seminare anmelden", "en": "Register for early exams and seminars"},
+      "from": "2026-10-12",
+      "to": "2026-10-27"
+    },
+    {
+      "id": "reg-main",
+      "kind": "registration",
+      "title": {"de": "Reguläre Prüfungen anmelden", "en": "Register for regular exams"},
+      "from": "2026-10-26",
+      "to": "2026-12-15"
+    },
+    {"id": "exam-early", "kind": "exams", "title": {"de": "Vorgezogene Prüfungen", "en": "Early exams"}, "from": "2026-12-16", "to": "2026-12-22"},
+    {"id": "holidays", "kind": "lectures", "title": {"de": "Weihnachtspause", "en": "Christmas break"}, "from": "2026-12-23", "to": "2027-01-06"},
+    {"id": "exam-main", "kind": "exams", "title": {"de": "Reguläre Prüfungen", "en": "Regular exams"}, "from": "2027-02-08", "to": "2027-02-26"},
+    {
+      "id": "lectures-ss",
+      "kind": "lectures",
+      "title": {"de": "Vorlesungszeit SoSe 27", "en": "Lectures summer 27"},
+      "from": "2027-04-05",
+      "to": "2027-07-16"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "o-woche",
+      "title": {"de": "Zur O-Woche anmelden", "en": "Sign up for orientation week"},
+      "text": {
+        "de": "Die Fachschaft WiWi organisiert die Woche vor Vorlesungsbeginn. Die Anmeldung öffnet ein paar Wochen vorher auf ihrer Website. Teilnehmen ist freiwillig, lohnt sich aber.",
+        "en": "The student council runs the week before lectures start. Registration opens a few weeks earlier on its website. Taking part is optional but worth it."
+      },
+      "link": {
+        "label": {"de": "Fragen und Antworten der Fachschaft", "en": "Questions and answers (German)"},
+        "url": "https://fachschaft-wiwi.ms/veranstaltungen/o-woche/faq/"
+      }
+    },
+    {
+      "id": "beitrag",
+      "title": {"de": "Semesterbeitrag überweisen", "en": "Pay the semester fee"},
+      "text": {
+        "de": "Erst nach der Zahlung kommen die Zugangsdaten für das SelfService-Portal per Post. Plane ein paar Tage ein.",
+        "en": "The login for the SelfService portal arrives by post only after you have paid. Allow a few days."
+      }
+    },
+    {
+      "id": "portal",
+      "title": {"de": "SelfService-Portal einrichten", "en": "Set up the SelfService portal"},
+      "text": {
+        "de": "Dort lädst du das Semesterticket und die Studienbescheinigung herunter. Nach dem Foto-Upload wird dein Studierendenausweis verschickt, der auch als Mensakarte dient.",
+        "en": "This is where you download your transit ticket and proof of enrolment. Once you upload a photo, your student card is sent out. It also works in the canteen."
+      }
+    },
+    {
+      "id": "vorkurs",
+      "title": {"de": "Über den Mathe-Vorkurs entscheiden", "en": "Decide on the maths pre-course"},
+      "text": {
+        "de": "Er ist freiwillig und braucht eine eigene Anmeldung. Wie Analysis bisher ausgefallen ist, zeigt die Statistik.",
+        "en": "It is optional and needs its own registration. The statistics show how Analysis has gone so far."
+      },
+      "link": {"label": {"de": "Notenverteilung in Analysis ansehen", "en": "See the grades in Analysis"}, "module": "QM1"}
+    },
+    {
+      "id": "stundenplan",
+      "title": {"de": "Stundenplan abholen", "en": "Pick up your timetable"},
+      "text": {
+        "de": "Im Bachelor erstellt die Fachschaft den ersten Stundenplan und verteilt ihn in der O-Woche. Ab dem zweiten Semester planst du selbst.",
+        "en": "The student council prepares your first timetable and hands it out during orientation week. From the second semester on you plan yourself."
+      }
+    },
+    {
+      "id": "pruefungen",
+      "title": {"de": "Prüfungen anmelden", "en": "Register for exams"},
+      "text": {
+        "de": "Eine Vorlesung zu besuchen reicht nicht, jede Klausur braucht eine eigene Anmeldung. Die Fristen stehen unter Termine.",
+        "en": "Attending a lecture is not enough, every exam needs its own registration. The deadlines are listed under Dates."
+      }
+    },
+    {
+      "id": "wohnen",
+      "title": {"de": "Wohnung suchen", "en": "Look for a place to live"},
+      "text": {
+        "de": "Fang früh an. Wohnheimplätze vergibt das Studierendenwerk mit langen Wartezeiten, daneben helfen das Wohnportal des AStA und WG-Gesucht.",
+        "en": "Start early. Student halls have long waiting lists. The student union's housing portal and WG-Gesucht help too."
+      }
+    },
+    {
+      "id": "vernetzen",
+      "title": {"de": "Leute kennenlernen", "en": "Meet people"},
+      "text": {
+        "de": "Den Link zur WhatsApp-Community der Erstis bekommst du mit der Bestätigung zur O-Woche. Unter 18 kannst du alles mitmachen außer den Partys.",
+        "en": "The confirmation for orientation week includes a link to the first-semester WhatsApp community. Under 18 you can join everything except the parties."
+      }
+    }
+  ],
+  "transcript": "muenster",
+  "demo": {
+    "name": "Lena",
+    "today": "2026-11-02",
+    "current": "2026-2",
+    "semesters": [
+      {
+        "id": "2025-2",
+        "entries": [
+          {"module": "BWL1", "status": "passed", "grade": 2},
+          {"module": "VWL1", "status": "passed", "grade": 2.3},
+          {"module": "QM1", "status": "passed", "grade": 2.7},
+          {"module": "SK-ETHIK", "status": "passed", "grade": 1.7}
+        ]
+      },
+      {
+        "id": "2026-1",
+        "entries": [
+          {"module": "BWL2", "status": "passed", "grade": 2.3},
+          {"module": "BWL3", "status": "passed", "grade": 1.7},
+          {"module": "R1", "status": "passed", "grade": 2},
+          {"module": "SK-1", "status": "passed"},
+          {"module": "SK-2", "status": "passed"},
+          {"module": "QM2-1", "status": "failed"}
+        ]
+      },
+      {
+        "id": "2026-2",
+        "entries": [
+          {"module": "BWL4", "status": "planned"},
+          {"module": "BWL5", "status": "planned"},
+          {"module": "VWL2", "status": "planned"},
+          {"module": "QM2-2", "status": "planned"},
+          {"module": "TRB8", "status": "planned"}
+        ]
+      },
+      {
+        "id": "2027-1",
+        "entries": [
+          {"module": "BWL7", "status": "planned"},
+          {"module": "BWL8", "status": "planned"},
+          {"module": "BWL9", "status": "planned"},
+          {"module": "BWL10", "status": "planned"}
+        ]
+      },
+      {
+        "id": "2027-2",
+        "entries": [
+          {"module": "BWL6", "status": "planned"},
+          {"module": "TRB1", "status": "planned"},
+          {"module": "TRB4", "status": "planned"},
+          {"module": "TRB14", "status": "planned"},
+          {"module": "TRB15", "status": "planned"}
+        ]
+      },
+      {
+        "id": "2028-1",
+        "entries": [
+          {"module": "BA", "status": "planned"},
+          {"module": "TRB3", "status": "planned"},
+          {"module": "TRB36", "status": "planned"},
+          {"module": "TRB37", "status": "planned"}
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {"title": "Modulhandbuch B.Sc. Betriebswirtschaftslehre, PO 2022, Stand 8. Dezember 2022"},
+    {"title": "Prüfungsstatistiken Bachelor WiSe 22/23 bis SoSe 25, Fachbereich Wirtschaftswissenschaften"},
+    {
+      "title": "Prüfungsamt: Terminübersicht",
+      "url": "https://www.wiwi.uni-muenster.de/pam/de/pruefungen/terminuebersicht-pruefungsangebot-pruefungsraeume"
+    },
+    {"title": "Universität Münster: Semestertermine", "url": "https://www.uni-muenster.de/studium/orga/termine.html"}
+  ],
+  "retrieved": "2026-12-30",
+  "limits": [
+    {
+      "de": "Ob deine Wahlmodule zu vollständigen Tracks passen (§ 7 der Prüfungsordnung).",
+      "en": "Whether your electives form complete tracks (§ 7 of the regulations)."
+    }
+  ]
+}

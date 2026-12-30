@@ -16,10 +16,9 @@ import {
 } from "@dnd-kit/core";
 import { useMemo, useState } from "react";
 import { audit } from "@/lib/domain/audit";
-import { getModule } from "@/lib/domain/catalog";
 import { addModule, findEntry, moveEntry } from "@/lib/domain/plan";
-import { semesterLabel } from "@/lib/domain/semester";
 import type { SemesterId } from "@/lib/domain/types";
+import { useI18n } from "@/lib/i18n";
 import { updatePlan, useApp } from "@/lib/store";
 import { Board } from "./Board";
 import { EntryDetail } from "./EntryDetail";
@@ -50,22 +49,22 @@ const jumpBetweenSemesters: KeyboardCoordinateGetter = (event, { context, curren
   return next ? { x: next.rect.left + 4, y: next.rect.top + next.rect.height / 3 } : currentCoordinates;
 };
 
-const nameOf = (data: unknown) => getModule((data as DragData).moduleId).name;
-const announcements: Announcements = {
-  onDragStart: ({ active }) => `${nameOf(active.data.current)} aufgenommen.`,
-  onDragOver: ({ active, over }) =>
-    over ? `${nameOf(active.data.current)} über ${semesterLabel(over.id as SemesterId)}.` : "Kein Semester.",
-  onDragEnd: ({ active, over }) =>
-    over ? `${nameOf(active.data.current)} liegt jetzt im ${semesterLabel(over.id as SemesterId)}.` : "Nicht verschoben.",
-  onDragCancel: () => "Abgebrochen.",
-};
-const screenReaderInstructions = {
-  draggable: "Leertaste zum Aufnehmen, Pfeiltasten zum Wechseln des Semesters, Leertaste zum Ablegen, Escape zum Abbrechen.",
-};
-
 export function Planner({ catalog = true }: { catalog?: boolean }) {
-  const { plan } = useApp();
-  const result = useMemo(() => audit(plan), [plan]);
+  const { pack, plan } = useApp();
+  const { t } = useI18n();
+  const result = useMemo(() => audit(pack, plan), [pack, plan]);
+  const accessibility = useMemo(() => {
+    const nameOf = (data: unknown) => pack.module((data as DragData).moduleId).name;
+    const announcements: Announcements = {
+      onDragStart: ({ active }) => t.plan.picked(nameOf(active.data.current)),
+      onDragOver: ({ active, over }) =>
+        over ? t.plan.over(nameOf(active.data.current), t.semester(over.id as SemesterId)) : t.plan.overNone,
+      onDragEnd: ({ active, over }) =>
+        over ? t.plan.dropped(nameOf(active.data.current), t.semester(over.id as SemesterId)) : t.plan.notMoved,
+      onDragCancel: () => t.plan.cancelled,
+    };
+    return { announcements, screenReaderInstructions: { draggable: t.plan.instructions } };
+  }, [pack, t]);
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
   const sensors = useSensors(
@@ -91,7 +90,7 @@ export function Planner({ catalog = true }: { catalog?: boolean }) {
       id="planner"
       sensors={sensors}
       collisionDetection={collision}
-      accessibility={{ announcements, screenReaderInstructions }}
+      accessibility={accessibility}
       onDragStart={(e) => setDragging(e.active.data.current as DragData)}
       onDragEnd={drop}
       onDragCancel={() => setDragging(null)}
@@ -107,14 +106,14 @@ export function Planner({ catalog = true }: { catalog?: boolean }) {
           />
         </div>
         <aside className="order-first grid gap-4 lg:order-none">
-          {result.openRetakes.length > 0 && <RetakeTray moduleIds={result.openRetakes} plan={plan} />}
+          {result.openRetakes.length > 0 && <RetakeTray moduleIds={result.openRetakes} />}
           <Findings audit={result} />
         </aside>
         <div>
           {open ? (
-            <EntryDetail key={open.entry.id} plan={plan} {...open} onClose={() => setSelected(null)} onRenamed={setSelected} />
+            <EntryDetail key={open.entry.id} {...open} onClose={() => setSelected(null)} />
           ) : (
-            catalog && <ModulePicker plan={plan} retakes={result.openRetakes} />
+            catalog && <ModulePicker retakes={result.openRetakes} />
           )}
         </div>
       </div>
@@ -126,10 +125,11 @@ export function Planner({ catalog = true }: { catalog?: boolean }) {
 }
 
 function Dragged({ moduleId }: { moduleId: string }) {
-  const look = blockProps({ moduleId, status: "geplant" });
+  const { pack } = useApp();
+  const look = blockProps(pack, { moduleId, status: "planned" });
   return (
     <div {...look} className={`${look.className} cursor-grabbing shadow-xl shadow-ink/25`}>
-      <BlockContent moduleId={moduleId} status="geplant" />
+      <BlockContent moduleId={moduleId} status="planned" />
     </div>
   );
 }

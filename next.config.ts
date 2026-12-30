@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
-// No server, no database: the whole app is static files.
-const nextConfig: NextConfig = { output: "export", turbopack: { root: import.meta.dirname } };
+const config: NextConfig = {
+  output: "export",
+  // GitHub Pages serves the app from a folder. Empty everywhere else.
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
+  turbopack: { root: import.meta.dirname },
+};
 
-export default nextConfig;
+export default config;

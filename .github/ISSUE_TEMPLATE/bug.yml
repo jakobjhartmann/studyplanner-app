@@ -1,0 +1,22 @@
+name: Something is wrong
+description: A wrong value in a study pack, or a bug in the app.
+labels: [bug]
+body:
+  - type: input
+    id: degree
+    attributes:
+      label: Which degree is open?
+      placeholder: BWL, Uni Münster
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what did you expect, what happened?
+      description: For a wrong value, add the page of the handbook. Do not attach a transcript.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device

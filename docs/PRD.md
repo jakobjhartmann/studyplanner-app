@@ -2,35 +2,46 @@
 
 ## Who it is for
 
-Business students at Münster in their third to sixth semester. They have passed some modules, failed one or two, and plan in their heads or in a spreadsheet.
+Students who have passed some modules, failed one or two, and plan the rest in their heads or in a spreadsheet. The first version was built for Business in Münster. Since version 3 the app takes any degree that fits the study pack format.
 
 ## Jobs
 
 1. After a failed exam, find the semester for the next attempt.
-2. Know at any time whether the plan still leads to 180 ECTS, and when.
+2. Know at any time whether the plan still leads to a complete degree, and when.
 3. See what a grade means for the final grade before the exam, not after.
 4. Not miss a registration deadline.
+5. Bring a degree the app does not know yet, without writing code.
 
 ## Principles
 
 - **Show the load, don't describe it.** Height is credits. No scores, no badges.
 - **Speak up only when something is wrong.** Red is reserved for conflicts. A plan without problems is quiet.
 - **Explain every hint.** Each finding names the modules involved and what to do.
-- **Never claim more than the source.** Recommendations are called recommendations.
-- **Keep grades private.** Transcripts and plans stay in the browser.
+- **Never claim more than the source.** Recommendations are called recommendations. Every pack lists the rules it does not cover.
+- **Keep data private.** Transcripts, plans and imported packs stay in the browser. There is no server.
 
-## Rules the plan is checked against
+## What the plan is checked against
 
-| Rule | Source |
+| Rule | Comes from |
 |---|---|
-| 66 / 21 / 18 / 15 / 48 / 12 ECTS per area, 180 in total | Curricula in the module handbook |
-| 30 ECTS per semester recommended | Curricula in the module handbook |
-| Prerequisites come first | “Teilnahmevoraussetzungen” of each module |
-| First attempts only in the term the module is offered | “Turnus” of each module |
-| Failed modules need another attempt | Compulsory for the degree |
+| Required credits per area and in total | `areas`, `credits` |
+| Recommended load per semester | `credits.perSemester` |
+| Prerequisites come first | `requires`, as recommended or required |
+| First attempts only in the term the module is offered | `term` |
+| Failed modules need another attempt | the student's plan |
 
-If the handbook's own curriculum contradicts one of its recommendations, the curriculum wins.
+If the official curriculum contradicts one of the handbook's own recommendations, the curriculum wins.
+
+## Why a file and not an upload
+
+Reading any handbook automatically would need a server, an AI provider and an answer to what happens when it reads something wrong. A file moves that step to a tool students already have. The app does what it can do reliably: check the result and name every contradiction. The file can be reviewed, corrected and shared.
 
 ## Deliberately left out
 
-Accounts, payments, sync, other degrees, automatic planning. Checking complete elective tracks is the next useful step.
+Accounts, payments, sync, automatic planning.
+
+## Next
+
+1. Tracks and minors ("choose one of these fields"). The Heidelberg pack shows why this matters most.
+2. Alternatives among prerequisites.
+3. More transcript readers.

@@ -1,6 +1,6 @@
 /** Pure operations on a plan. Every function returns a new plan. */
-import { getModule } from "./catalog";
-import { compareSemesters, nextSemester } from "./semester";
+import type { Pack } from "./pack";
+import { compareSemesters, nextSemester, termOf } from "./semester";
 import type { Entry, EntryStatus, Plan, SemesterId } from "./types";
 
 const mapEntries = (plan: Plan, change: (entries: Entry[], id: SemesterId) => Entry[]): Plan => ({
@@ -18,15 +18,14 @@ export function findEntry(plan: Plan, entryId: string): { entry: Entry; semester
 
 /** Modules that are passed or planned. A failed attempt alone does not count. */
 export function placedModuleIds(plan: Plan): Set<string> {
-  return new Set(
-    plan.semesters.flatMap((s) => s.entries.filter((e) => e.status !== "nicht_bestanden").map((e) => e.moduleId)),
-  );
+  return new Set(plan.semesters.flatMap((s) => s.entries.filter((e) => e.status !== "failed").map((e) => e.moduleId)));
 }
 
+/** In a past semester the module counts as passed, everywhere else as planned. */
 export function addModule(plan: Plan, moduleId: string, to: SemesterId): Plan {
   if (placedModuleIds(plan).has(moduleId)) return plan;
-  const entry: Entry = { id: moduleId, moduleId: getModule(moduleId).id, status: "geplant" };
-  return mapEntries(plan, (entries, id) => (id === to ? [...entries, entry] : entries));
+  const status = compareSemesters(to, plan.current) < 0 ? "passed" : "planned";
+  return mapEntries(plan, (entries, id) => (id === to ? [...entries, { id: moduleId, moduleId, status }] : entries));
 }
 
 export function moveEntry(plan: Plan, entryId: string, to: SemesterId): Plan {
@@ -48,10 +47,10 @@ export function setResult(plan: Plan, entryId: string, status: EntryStatus, grad
   const attempts = plan.semesters.flatMap((s) => s.entries).filter((e) => e.moduleId === found.entry.moduleId).length;
   const next: Entry = {
     // A failed attempt gives its id away, so the retake can take the module's own id.
-    id: status === "nicht_bestanden" ? `${found.entry.moduleId}#${attempts}` : found.entry.moduleId,
+    id: status === "failed" ? `${found.entry.moduleId}#${attempts}` : found.entry.moduleId,
     moduleId: found.entry.moduleId,
     status,
-    ...(status === "bestanden" && grade !== undefined ? { grade } : {}),
+    ...(status === "passed" && grade !== undefined ? { grade } : {}),
   };
   return mapEntries(plan, (entries) => entries.map((e) => (e.id === entryId ? next : e)));
 }
@@ -64,4 +63,36 @@ export function addSemester(plan: Plan): Plan {
 
 export function removeEmptySemester(plan: Plan, id: SemesterId): Plan {
   return { ...plan, semesters: plan.semesters.filter((s) => s.id !== id || s.entries.length > 0) };
+}
+
+/** The pack's fictional student. */
+export function demoPlan(pack: Pack): Plan | null {
+  const demo = pack.data.demo;
+  if (!demo) return null;
+  return {
+    current: demo.current as SemesterId,
+    semesters: demo.semesters.map((s) => ({
+      id: s.id as SemesterId,
+      entries: s.entries.map(({ module: moduleId, status, grade }, i) => ({
+        id: status === "failed" ? `${moduleId}#${i + 1}` : moduleId,
+        moduleId,
+        status,
+        ...(grade !== undefined ? { grade } : {}),
+      })),
+    })),
+  };
+}
+
+type Start = { start: SemesterId; current: SemesterId; prefill: boolean };
+
+/** A new student's plan: empty, or filled in from the official curriculum. */
+export function newPlan(pack: Pack, { start, current, prefill }: Start): Plan {
+  const official = (prefill && pack.data.curriculum?.[termOf(start)]) || [];
+  const length = Math.max(official.length, Math.ceil(pack.total / pack.perSemester));
+  let plan: Plan = { current, semesters: [] };
+  for (let id = start, i = 0; i < length || compareSemesters(id, current) <= 0; id = nextSemester(id), i += 1) {
+    plan.semesters.push({ id, entries: [] });
+    for (const moduleId of official[i] ?? []) plan = addModule(plan, moduleId, id);
+  }
+  return plan;
 }

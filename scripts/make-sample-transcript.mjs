@@ -1,4 +1,4 @@
-/** Writes public/beispiel-leistungsnachweis.pdf: an invented transcript in the university's layout. */
+/** Writes public/sample-transcript.pdf: an invented transcript in the university's layout. */
 import { writeFileSync } from "node:fs";
 
 const lines = [
@@ -56,4 +56,4 @@ const offsets = objects.map((body, i) => {
 const xref = Buffer.byteLength(pdf, "latin1");
 pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
 pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-writeFileSync(new URL("../public/beispiel-leistungsnachweis.pdf", import.meta.url), Buffer.from(pdf, "latin1"));
+writeFileSync(new URL("../public/sample-transcript.pdf", import.meta.url), Buffer.from(pdf, "latin1"));

@@ -1,14 +1,10 @@
-# StudyPlanner
+![StudyPlanner. Does your degree still add up?](docs/banner.png)
 
-A degree planner that knows the exam regulations. Built for the Business Administration B.Sc. at the University of Münster (exam regulations 2022). The interface is in German, the code in English.
+StudyPlanner is an open-source degree planner that knows the rules of your degree. You move modules between semesters, and it tells you at once what no longer fits. It runs entirely in the browser, without an account, in English and German.
 
-![The semester plan: winter term 26/27 is overloaded and sticks out above the 30 ECTS line](docs/plan.png)
+![A failed exam is planned for the winter term, which then sticks out above the 30-credit line. Moving one module to the summer fixes the plan.](docs/story.gif)
 
-## The problem
-
-You fail an exam. When do you retake it? The answer depends on which modules build on it, how full the next semesters are, when the lecture is offered and when registration closes. At Münster that information sits in a module handbook, an exam office website and a stack of PDFs.
-
-StudyPlanner puts it on one board. Every module is as tall as its credits, and a line marks the recommended 30 ECTS per semester. An overloaded semester sticks out. Each time you move a module, the app checks the plan again and says what no longer fits.
+You fail an exam. When do you retake it? That depends on which modules build on it, how full the next semesters are and when the lecture runs. The answers sit in a module handbook, a website and a stack of PDFs. StudyPlanner puts them on one board: the taller a module, the more credits it has, and the line marks how much fits into a semester.
 
 ## Try it
 
@@ -17,63 +13,90 @@ npm install
 npm run dev
 ```
 
-There is no login and no database. You start as Lena, a fictional student who has just failed Data Science 1. Find a semester for her second attempt. (Next summer has room, but look at what builds on it.)
+Open http://localhost:3000. You start as Lena, a fictional student who has just failed Data Science 1. Find a semester for her second attempt. Next summer has room, but look at what builds on it.
 
-You can also load the invented sample transcript under “Leistungsnachweis einlesen”. PDFs are read in the browser and never uploaded.
+## Bring your own degree
+
+The app itself knows nothing about any university. Everything comes from a **study pack**, one JSON file per degree.
+
+1. **Get your module handbook**, and grade statistics and exam regulations if you have them.
+2. **Let an AI convert it.** The app gives you [instructions](public/studypack-prompt.md) to send to ChatGPT, Claude or another model together with the PDFs.
+3. **Open the file in the app.** It checks every sum and reference and names what does not add up. You send that list back until it does.
+
+![The same app with Computer Science at Heidelberg: nine areas, other modules, other rules](docs/heidelberg.png)
+
+*Computer Science at Heidelberg was added this way, without changing the app. The first file already passed the check. Comparing it with the PDF still turned up one module with the wrong credits, so always compare with your handbook.*
+
+The file stays in your browser. If you want others to use it too, [contribute it](CONTRIBUTING.md).
+
+### Included degrees
+
+| University | Degree | Modules | Curriculum | Grade statistics | Dates |
+|---|---|---|---|---|---|
+| Münster | B.Sc. Betriebswirtschaftslehre, 2022 | 97 | yes | 47 modules | winter 2026/27 |
+| Heidelberg | B.Sc. Informatik, 2015 (amended 2022) | 117 | yes | | |
+
+### Will my degree fit?
+
+It fits if it has semesters, credits per area, and numeric grades where lower is better. The two included degrees are the only ones tested so far.
+
+It does not fit yet if it runs in trimesters or grades upwards. Some rules cannot be expressed so far: “choose one of these fields”, “one of these three modules first” and “at least 120 credits before the thesis”. Each pack lists the rules it leaves out, and the degree check shows them.
 
 ## What it does
 
 | Page | Question it answers |
 |---|---|
-| Semesterplan | Where does this module fit? Drag and drop, keyboard, or a select menu on phones |
-| Abschluss-Check | Which credits are still missing, per area? |
-| Simulation | What does one grade do to my final grade? What average do I need for my goal? |
-| Module | How did past exams go? 97 modules, 173 grade distributions |
-| Termine | Which deadline is next? With calendar export |
-| Erstes Semester | What do I have to do in the first weeks? |
+| Semester plan | Where does this module fit? By drag and drop, keyboard, or a menu on phones |
+| Degree check | Which credits are still missing, and in which area? |
+| Simulation | What does one grade do to my final grade? What do I need for my goal? |
+| Modules | How did past exams go, and what builds on this module? |
+| Dates | Which deadline is next? With calendar export |
+| First semester | What do I have to do in the first weeks? |
 
-## Decisions worth a look
+Students in Münster can also load their transcript PDF. It is read in the browser and never uploaded.
 
-- **The regulations are data, the rules are pure functions.** [`lib/domain`](lib/domain) knows nothing about React or storage. [`audit.ts`](lib/domain/audit.ts) takes a plan and returns findings. The tests build the official curriculum for winter and summer starters and expect exactly 180 ECTS without a single finding.
-- **Hints, not bans.** The handbook mostly *recommends* prerequisites. The app says so instead of blocking the move.
-- **A retake is not a first attempt.** Exams run every semester, lectures often don't. The offering rule therefore only applies to first attempts.
-- **Grades are weighted like the handbook says.** The thesis is 6.7 % of the credits but 11.7 % of the final grade.
-- **One browser store instead of a backend.** The first version needed an account and a hosted database, and stopped working when that database went away. This one is a static export.
+## How it is built
 
-## From version 1 to version 2
+- **Degrees are data, rules are pure functions.** [`lib/domain`](lib/domain) knows nothing about React, storage or any university. [`audit.ts`](lib/domain/audit.ts) takes a pack and a plan and returns findings. The tests run every bundled curriculum and expect no conflict.
+- **One definition of the format.** [`lib/pack/schema.ts`](lib/pack/schema.ts) produces the validation, the TypeScript types and the JSON schema. The validator is only downloaded when someone imports a pack.
+- **Hints, not bans.** Handbooks mostly *recommend* prerequisites. The app says so instead of blocking the move.
+- **A retake is not a first attempt.** Exams usually run more often than lectures, so the rule about winter and summer only applies to first attempts.
+- **Grades are weighted like the handbook says.** In Münster the thesis is 6.7 % of the credits but 11.7 % of the final grade.
+- **No server.** The app is a static export. An imported pack is treated as untrusted: strict validation, no HTML, only http links.
 
-This is a rewrite. Version 1 was reviewed from three angles (design, engineering, recruiting), and everything that did not help someone plan a degree was cut: pricing pages, accounts, duplicate screens.
-
-| | Version 1 | Version 2 |
-|---|---|---|
-| TypeScript in app and libraries | 16,495 lines | 2,723 lines |
-| Largest file | 1,433 lines | 183 lines |
-| JavaScript on the landing page | 318 kB | 188 kB |
-| JavaScript on the simulation page | 402 kB | 212 kB |
-| Automated tests | 0 | 46 |
-
-JavaScript is the compressed transfer size of a production build in Chrome, including prefetched routes. Version 2 also does less: no accounts, no sync between devices, no planning for semesters abroad.
-
-## Stack
-
-Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, dnd-kit, pdf.js, Vitest, GitHub Actions. Built with AI coding agents.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, dnd-kit, zod, pdf.js, Vitest. Built with AI coding agents.
 
 ```
-data/        modules, exam statistics, deadlines (sources in data/README.md)
-lib/domain/  regulations, audit, grades, plan operations
-lib/         browser store, transcript parser, deadlines
-components/  board, side panel, charts
+packs/       one file per degree, and how the format works
+lib/pack/    format and validation
+lib/domain/  rules, grades, plan operations
+lib/i18n/    all texts in German and English
+components/  board, side panel, charts, import
 app/         one folder per page
-tests/       rules, grades, parser, store
+tests/       rules, grades, packs, transcript, storage
 ```
 
-`npm run check` runs lint, types, tests and build.
+`npm run check` runs everything CI runs.
 
-## Known limits
+<details>
+<summary>Where it comes from</summary>
 
-- Only Business Administration at Münster, regulations 2022.
-- It does not check whether electives form complete tracks (§ 7 of the regulations).
-- Deadlines are a snapshot for winter 2026/27. The demo date is frozen at 2 November 2026.
-- Statistics cover 47 of 97 modules. The faculty does not publish the rest under a matching name.
+Version 1 was a planner for one degree with accounts, a hosted database and pricing pages. It stopped working when the database went away. Version 2 was a rewrite without a server, cut down to what helps someone plan. Version 3 moved the degree out of the code.
 
-This is a private project, not an offer by the University of Münster. The official regulations always take precedence.
+| | Version 1 | Version 3 |
+|---|---|---|
+| TypeScript in app and libraries | 16,495 lines | 4,069 lines |
+| JavaScript on the landing page | 318 kB | 199 kB |
+| Automated tests | 0 | 80 |
+
+JavaScript is the compressed transfer size of a production build in Chrome, including prefetched routes. Version 1 also had features that are gone on purpose: accounts, sync between devices, semesters abroad.
+
+</details>
+
+## Contributing
+
+Degrees are the most welcome contribution, and you don't need to write code. See [CONTRIBUTING.md](CONTRIBUTING.md). The [product notes](docs/PRD.md) say what comes next.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). It does not cover the facts in `packs/`, which come from the universities' published documents listed in each file. This project is not affiliated with any university. Your exam regulations always take precedence.

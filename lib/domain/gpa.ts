@@ -1,9 +1,5 @@
-import { getModule } from "./catalog";
-import { gradeWeight } from "./regulation";
+import type { Pack } from "./pack";
 import type { Plan } from "./types";
-
-/** Passing grades in the German system, best first. */
-export const PASSING_GRADES = [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4] as const;
 
 export type Weighted = { grade: number; weight: number };
 
@@ -13,38 +9,38 @@ export function weightedMean(items: Weighted[]): number | null {
   return items.reduce((n, i) => n + i.grade * i.weight, 0) / weight;
 }
 
-export function nearestGrade(value: number): number {
-  return PASSING_GRADES.reduce((best, g) => (Math.abs(g - value) < Math.abs(best - value) ? g : best));
+export function nearestGrade(pack: Pack, value: number): number {
+  return pack.grades.reduce((best, g) => (Math.abs(g - value) < Math.abs(best - value) ? g : best));
 }
 
-function split(plan: Plan) {
+function split(pack: Pack, plan: Plan) {
   const passed: Weighted[] = [];
   const open: { moduleId: string; weight: number }[] = [];
-  for (const entry of plan.semesters.flatMap((s) => s.entries)) {
-    const weight = gradeWeight(getModule(entry.moduleId));
+  for (const { moduleId, status, grade } of plan.semesters.flatMap((s) => s.entries)) {
+    const weight = pack.weight(moduleId);
     if (weight === 0) continue;
-    if (entry.status === "bestanden" && entry.grade !== undefined) passed.push({ grade: entry.grade, weight });
-    if (entry.status === "geplant") open.push({ moduleId: entry.moduleId, weight });
+    if (status === "passed" && grade !== undefined) passed.push({ grade, weight });
+    if (status === "planned") open.push({ moduleId, weight });
   }
   return { passed, open };
 }
 
-export function currentGrade(plan: Plan): number | null {
-  return weightedMean(split(plan).passed);
+export function currentGrade(pack: Pack, plan: Plan): number | null {
+  return weightedMean(split(pack, plan).passed);
 }
 
 export type Projection = { expected: number | null; best: number | null; worst: number | null };
 
-export function project(plan: Plan, assume: (moduleId: string) => number): Projection {
-  const { passed, open } = split(plan);
+export function project(pack: Pack, plan: Plan, assume: (moduleId: string) => number): Projection {
+  const { passed, open } = split(pack, plan);
   const withGrade = (grade: (id: string) => number) =>
     weightedMean([...passed, ...open.map((o) => ({ grade: grade(o.moduleId), weight: o.weight }))]);
-  return { expected: withGrade(assume), best: withGrade(() => 1), worst: withGrade(() => 4) };
+  return { expected: withGrade(assume), best: withGrade(() => pack.grades[0]), worst: withGrade(() => pack.grades.at(-1)!) };
 }
 
-/** Average needed across everything still open to land on `target`. May be out of reach (< 1). */
-export function neededAverage(plan: Plan, target: number): number | null {
-  const { passed, open } = split(plan);
+/** Average needed across everything still open to land on `target`. May be out of reach. */
+export function neededAverage(pack: Pack, plan: Plan, target: number): number | null {
+  const { passed, open } = split(pack, plan);
   const done = passed.reduce((n, p) => n + p.weight, 0);
   const left = open.reduce((n, o) => n + o.weight, 0);
   if (left === 0) return null;

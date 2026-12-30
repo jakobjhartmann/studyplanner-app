@@ -1,51 +1,79 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DEMO_STUDENT } from "@/lib/demo";
-import { resetDemo } from "@/lib/store";
+import type { Lang } from "@/lib/domain/types";
+import { useI18n } from "@/lib/i18n";
+import { setLang, useApp } from "@/lib/store";
+import { Ready, usePageTitle } from "./Ready";
 
-const NAV = [
-  { href: "/uebersicht", label: "Übersicht" },
-  { href: "/plan", label: "Semesterplan" },
-  { href: "/abschluss", label: "Abschluss-Check" },
-  { href: "/simulation", label: "Simulation" },
-  { href: "/module", label: "Module" },
-  { href: "/termine", label: "Termine" },
-  { href: "/erstes-semester", label: "Erstes Semester" },
-];
-
-export function Logo() {
+export function Logo({ compact = false }: { compact?: boolean }) {
   // Three semesters, the last one still open.
   return (
     <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-        <rect x="1" y="9" width="6" height="14" rx="1.5" fill="var(--color-bwl)" />
-        <rect x="9" y="4" width="6" height="19" rx="1.5" fill="var(--color-methoden)" />
+        <rect x="1" y="9" width="6" height="14" rx="1.5" fill="var(--color-tone-0)" />
+        <rect x="9" y="4" width="6" height="19" rx="1.5" fill="var(--color-tone-2)" />
         <rect x="17.75" y="9.75" width="4.5" height="12.5" rx="1" fill="none" stroke="var(--color-action)" strokeWidth="1.5" />
       </svg>
-      StudyPlanner
+      <span className={compact ? "max-sm:sr-only" : ""}>StudyPlanner</span>
     </span>
+  );
+}
+
+export function LanguageSwitch() {
+  const { lang, t } = useI18n();
+  return (
+    <div role="group" aria-label={t.nav.language} className="flex text-sm font-semibold">
+      {(["de", "en"] satisfies Lang[]).map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l}
+          aria-pressed={lang === l}
+          aria-label={l === "de" ? "Deutsch" : "English"}
+          onClick={() => setLang(l)}
+          className={`min-h-10 px-2 ${lang === l ? "text-ink underline decoration-action decoration-3 underline-offset-6" : "text-muted hover:text-ink"}`}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const { pack } = useApp();
+  const { t } = useI18n();
+  const nav = [
+    ["/overview", t.nav.overview],
+    ["/plan", t.nav.plan],
+    ["/check", t.nav.check],
+    ["/simulation", t.nav.simulation],
+    ["/modules", t.nav.modules],
+    ...(pack.data.deadlines?.length ? [["/dates", t.nav.dates]] : []),
+    ...(pack.data.checklist?.length ? [["/start", t.nav.start]] : []),
+  ];
   return (
     <>
-      <a href="#inhalt" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-3">
-        Zum Inhalt
+      <Ready />
+      <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-surface focus:p-3">
+        {t.nav.skip}
       </a>
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-[110rem] flex-wrap items-center gap-x-9 px-4 md:px-8">
+        <div className="mx-auto flex max-w-[110rem] flex-wrap items-center gap-x-8 px-4 md:px-8">
           <Link href="/" className="py-4">
-            <Logo />
+            <Logo compact />
           </Link>
-          <nav aria-label="Hauptnavigation" className="order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 xl:order-none xl:mx-0 xl:w-auto xl:px-0">
-            <ul className="flex gap-6">
-              {NAV.map(({ href, label }) => {
-                const active = path === href || path.startsWith(`${href}/`);
+          <nav
+            aria-label={t.nav.label}
+            className="order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 xl:order-none xl:mx-0 xl:w-auto xl:px-0"
+          >
+            <ul className="flex gap-5">
+              {nav.map(([href, label]) => {
+                const active = path === href || (href === "/modules" && path === "/module");
                 return (
                   <li key={href}>
                     <Link
@@ -60,15 +88,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               })}
             </ul>
           </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            <span className="hidden text-muted sm:inline xl:max-[1399px]:hidden" title="Lena ist erfunden, ihre Module sind echt">Demoprofil {DEMO_STUDENT.name}</span>
-            <button type="button" className="btn" onClick={resetDemo} title="Zurück zum Ausgangszustand">
-              <RotateCcw size={15} aria-hidden /> Zurücksetzen
-            </button>
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <Link href="/programs" className="btn min-w-0 px-3" title={t.nav.program} aria-label={`${t.nav.program}: ${pack.data.short}`}>
+              <span className="max-w-[9.5rem] truncate sm:max-w-[14rem] xl:max-w-[10rem] 2xl:max-w-[18rem]">{pack.data.short}</span>
+              <ChevronsUpDown size={15} aria-hidden className="shrink-0 text-muted" />
+            </Link>
+            <LanguageSwitch />
           </div>
         </div>
       </header>
-      <main id="inhalt" className="mx-auto max-w-[110rem] px-4 py-8 md:px-8">
+      <main id="content" className="mx-auto max-w-[110rem] px-4 py-8 md:px-8">
         {children}
       </main>
     </>
@@ -76,6 +105,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 export function PageTitle({ title, children, actions }: { title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+  usePageTitle(title);
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -83,6 +113,15 @@ export function PageTitle({ title, children, actions }: { title: string; childre
         {children && <p className="mt-1.5 max-w-[68ch] text-muted">{children}</p>}
       </div>
       {actions && <div className="no-print flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Empty({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="panel max-w-xl p-6">
+      <h2 className="text-lg font-bold">{title}</h2>
+      <p className="mt-1 text-muted">{text}</p>
     </div>
   );
 }

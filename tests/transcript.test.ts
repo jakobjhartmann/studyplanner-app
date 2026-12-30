@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { joinLines } from "@/lib/transcript/extract";
-import { parseTranscript, planFromTranscript } from "@/lib/transcript/parse";
+import { parseTranscript as parse, planFromTranscript } from "@/lib/transcript/muenster";
+import { muenster } from "./packs";
+
+const parseTranscript = (text: string) => parse(muenster, text);
 
 /** Invented, in the layout of a real transcript. */
 const SAMPLE = `
@@ -70,7 +73,7 @@ describe("transcript", () => {
       const failed = parseTranscript(`QM 02 - Data Science 1\n${row}`);
       expect(failed.recognized).toMatchObject([{ failed: true, semester: "2026-1" }]);
       const entries = planFromTranscript(failed, "2026-2").semesters.flatMap((s) => s.entries);
-      expect(entries).toEqual([{ id: "QM2-1#1", moduleId: "QM2-1", status: "nicht_bestanden" }]);
+      expect(entries).toEqual([{ id: "QM2-1#1", moduleId: "QM2-1", status: "failed" }]);
     }
   });
 

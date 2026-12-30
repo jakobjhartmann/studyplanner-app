@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, typecheck, test, build]
+        task: [packs, lint, typecheck, test, build]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,3 +20,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ${{ matrix.task }}
+      - name: Generated files are committed
+        if: matrix.task == 'packs'
+        run: git diff --exit-code

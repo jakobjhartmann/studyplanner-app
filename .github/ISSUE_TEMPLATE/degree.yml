@@ -1,0 +1,30 @@
+name: Request or offer a degree
+description: Your degree is missing, or you have a study pack but do not want to open a pull request.
+labels: [study pack]
+body:
+  - type: input
+    id: degree
+    attributes:
+      label: University and degree
+      placeholder: Heidelberg University, B.Sc. Informatik
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Public sources
+      description: Links to the module handbook, the exam regulations and, if they are public, grade statistics.
+    validations:
+      required: true
+  - type: textarea
+    id: pack
+    attributes:
+      label: Study pack
+      description: If you already have one, paste the JSON or attach the file. Never attach a transcript.
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Before you send this
+      options:
+        - label: Nothing in here is personal data.
+          required: true

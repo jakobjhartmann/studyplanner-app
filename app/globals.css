@@ -13,12 +13,13 @@
   --color-alert: #c22f1c;
   --color-alert-soft: #fdecea;
 
-  --color-bwl: #1d5fbf;
-  --color-vwl: #8e2a6b;
-  --color-methoden: #e0a526;
-  --color-skills: #4e9a3d;
-  --color-spez: #a98be8;
-  --color-thesis: #14213d;
+  /* Areas get these in order. Checked for colour-blind readers, all pairs. */
+  --color-tone-0: #1d5fbf;
+  --color-tone-1: #8e2a6b;
+  --color-tone-2: #e0a526;
+  --color-tone-3: #4e9a3d;
+  --color-tone-4: #a98be8;
+  --color-tone-5: #14213d;
 }
 
 :root {
@@ -27,13 +28,22 @@
   --u: clamp(13px, 1.6vh, 17px);
 }
 
-/* Fill and text for passed modules, tint for planned ones. */
-[data-area="BWL"] { --area: var(--color-bwl); --on-area: #fff; }
-[data-area="VWL_RECHT"] { --area: var(--color-vwl); --on-area: #fff; }
-[data-area="METHODEN"] { --area: var(--color-methoden); --on-area: var(--color-ink); }
-[data-area="SKILLS"] { --area: var(--color-skills); --on-area: var(--color-ink); }
-[data-area="SPEZ"] { --area: var(--color-spez); --on-area: var(--color-ink); }
-[data-area="THESIS"] { --area: var(--color-thesis); --on-area: #fff; }
+/* The colour of an area follows from its position in the pack. From the seventh area on, the same
+   hues come back with stripes, because more hues would no longer be told apart. */
+:is([data-tone="0"], [data-tone="6"]) { --area: var(--color-tone-0); --on-area: #fff; }
+:is([data-tone="1"], [data-tone="7"]) { --area: var(--color-tone-1); --on-area: #fff; }
+:is([data-tone="2"], [data-tone="8"]) { --area: var(--color-tone-2); --on-area: var(--color-ink); }
+:is([data-tone="3"], [data-tone="9"]) { --area: var(--color-tone-3); --on-area: var(--color-ink); }
+:is([data-tone="4"], [data-tone="10"]) { --area: var(--color-tone-4); --on-area: var(--color-ink); }
+:is([data-tone="5"], [data-tone="11"]) { --area: var(--color-tone-5); --on-area: #fff; }
+[data-tone] { --stripes: linear-gradient(transparent, transparent); }
+:is([data-tone="6"], [data-tone="7"], [data-tone="8"], [data-tone="9"], [data-tone="10"], [data-tone="11"]) {
+  --stripes: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.3) 0 3px, transparent 3px 9px);
+}
+
+/* Hidden until the saved plan and language are in place. Shows up anyway if scripts fail. */
+.pending body { animation: reveal 0s 2s both; }
+@keyframes reveal { from { visibility: hidden; } to { visibility: visible; } }
 
 @layer base {
   body {
@@ -66,15 +76,19 @@
   .link { color: var(--color-action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .link:hover { text-decoration-thickness: 2px; }
 
+  .swatch { display: inline-block; flex-shrink: 0; width: 0.75rem; height: 0.75rem; border-radius: 3px; background: var(--stripes), var(--area); }
+  .fill { background: var(--stripes), var(--area); }
+  .tint { background: var(--stripes), color-mix(in srgb, var(--area) 28%, white); }
+
   /* A module, drawn to scale. */
   .module {
     position: relative; display: flex; justify-content: space-between; gap: 0.375rem; overflow: hidden;
-    min-height: max(2.75rem, var(--ects) * 7.4px); padding: 0.4rem 0.55rem; border-radius: 5px; text-align: left; font-size: 0.8125rem; line-height: 1.2;
-    background: color-mix(in srgb, var(--area) 17%, white); color: var(--color-ink);
+    min-height: max(2.75rem, var(--credits) * 7.4px); padding: 0.4rem 0.55rem; border-radius: 5px; text-align: left; font-size: 0.8125rem; line-height: 1.2;
+    background: var(--stripes), color-mix(in srgb, var(--area) 17%, white); color: var(--color-ink);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--area) 60%, white);
   }
-  .module[data-status="bestanden"] { background: var(--area); color: var(--on-area); box-shadow: none; }
-  .module[data-status="nicht_bestanden"] {
+  .module[data-status="passed"] { background: var(--stripes), var(--area); color: var(--on-area); box-shadow: none; }
+  .module[data-status="failed"] {
     min-height: 0; background: repeating-linear-gradient(135deg, var(--color-alert-soft) 0 6px, #fff 6px 12px);
     color: var(--color-alert); box-shadow: inset 0 0 0 1.5px var(--color-alert);
   }
@@ -82,14 +96,15 @@
   .module[data-selected="true"] { outline: 3px solid var(--color-ink); outline-offset: 1px; }
 
   @media (min-width: 768px) {
-    .module { height: calc(var(--ects) * var(--u) - 3px); min-height: 0; }
+    .module { height: calc(var(--credits) * var(--u) - 3px); min-height: 0.7rem; }
     .module[data-compact="true"] { padding-block: 0.15rem; }
-    .module[data-status="nicht_bestanden"] { height: 1.6rem; padding-block: 0.3rem; }
+    .module[data-compact="tiny"] { padding-block: 0; font-size: 0.6875rem; line-height: 1.1; align-items: center; }
+    .module[data-status="failed"] { height: 1.6rem; padding-block: 0.3rem; }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *:not(body), *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 @media print {

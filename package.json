@@ -1,8 +1,10 @@
 {
   "name": "studyplanner",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "A degree planner that knows the exam regulations.",
+  "license": "MIT",
+  "type": "module",
+  "description": "An open-source degree planner that checks your plan against the rules of your degree.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,7 +12,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run packs && npm run lint && npm run typecheck && npm test && npm run build",
+    "packs": "node scripts/packs.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -18,7 +21,8 @@
     "next": "^16.5.3",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

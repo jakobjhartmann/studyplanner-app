@@ -1,0 +1,1347 @@
+{
+  "format": "studypack/1",
+  "id": "heidelberg-informatik-2015",
+  "university": "Universität Heidelberg",
+  "degree": "B.Sc. Informatik (Fachanteil 100 %)",
+  "short": "Informatik, Uni Heidelberg",
+  "regulation": "PO vom 26.03.2015, geändert am 29.09.2021 und 05.10.2022",
+  "credits": {
+    "total": 180,
+    "perSemester": 30,
+    "gradeWeightTotal": 214.2857
+  },
+  "areas": [
+    {
+      "id": "PFLICHT",
+      "name": {
+        "de": "Pflichtmodule Informatik",
+        "en": "Compulsory modules in computer science"
+      },
+      "short": {
+        "de": "Pflicht",
+        "en": "Compulsory"
+      },
+      "credits": 80
+    },
+    {
+      "id": "MATH1",
+      "name": {
+        "de": "Mathematische Grundlagen 1",
+        "en": "Foundations of mathematics 1"
+      },
+      "short": {
+        "de": "Mathe 1",
+        "en": "Maths 1"
+      },
+      "credits": 8
+    },
+    {
+      "id": "MATH2",
+      "name": {
+        "de": "Mathematische Grundlagen 2",
+        "en": "Foundations of mathematics 2"
+      },
+      "short": {
+        "de": "Mathe 2",
+        "en": "Maths 2"
+      },
+      "credits": 8
+    },
+    {
+      "id": "MATH3",
+      "name": {
+        "de": "Mathematische Grundlagen 3",
+        "en": "Foundations of mathematics 3"
+      },
+      "short": {
+        "de": "Mathe 3",
+        "en": "Maths 3"
+      },
+      "credits": 8
+    },
+    {
+      "id": "WAHL",
+      "name": {
+        "de": "Wahlbereich Informatik",
+        "en": "Electives in computer science"
+      },
+      "short": {
+        "de": "Wahlbereich",
+        "en": "Electives"
+      },
+      "credits": 22
+    },
+    {
+      "id": "ANW",
+      "name": {
+        "de": "Anwendungsgebiet",
+        "en": "Field of application"
+      },
+      "short": {
+        "de": "Anwendung",
+        "en": "Application"
+      },
+      "credits": 24
+    },
+    {
+      "id": "UEKANW",
+      "name": {
+        "de": "Übergreifende Kompetenzen im Anwendungsgebiet",
+        "en": "Key competences in the field of application"
+      },
+      "short": {
+        "de": "ÜK Anwendung",
+        "en": "Skills (application)"
+      },
+      "credits": 6
+    },
+    {
+      "id": "UEK",
+      "name": {
+        "de": "Freie Übergreifende Kompetenzen",
+        "en": "Free key competences"
+      },
+      "short": {
+        "de": "Freie ÜK",
+        "en": "Free skills"
+      },
+      "credits": 8
+    },
+    {
+      "id": "THESIS",
+      "name": {
+        "de": "Bachelorarbeit und Kolloquium",
+        "en": "Bachelor thesis and colloquium"
+      },
+      "short": {
+        "de": "Arbeit",
+        "en": "Thesis"
+      },
+      "credits": 16
+    }
+  ],
+  "modules": [
+    {
+      "id": "IPI",
+      "code": "IPI",
+      "name": "Einführung in die Praktische Informatik",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "winter"
+    },
+    {
+      "id": "IPK",
+      "code": "IPK",
+      "name": "Programmierkurs",
+      "credits": 4,
+      "area": "PFLICHT",
+      "term": "both"
+    },
+    {
+      "id": "ITE",
+      "code": "ITE",
+      "name": "Einführung in die Technische Informatik",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "winter"
+    },
+    {
+      "id": "IAD",
+      "code": "IAD",
+      "name": "Algorithmen und Datenstrukturen",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK"
+        ]
+      }
+    },
+    {
+      "id": "IBN",
+      "code": "IBN",
+      "name": "Betriebssysteme und Netzwerke",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI"
+        ]
+      }
+    },
+    {
+      "id": "ISE",
+      "code": "ISE",
+      "name": "Einführung ins Software Engineering",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK",
+          "IAD"
+        ]
+      }
+    },
+    {
+      "id": "ITH",
+      "code": "ITH",
+      "name": "Einführung in die Theoretische Informatik",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "summer"
+    },
+    {
+      "id": "IDB",
+      "code": "IDB",
+      "name": "Datenbanken",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK",
+          "IAD"
+        ]
+      }
+    },
+    {
+      "id": "IBS",
+      "code": "IBS",
+      "name": "Bachelor-Seminar",
+      "credits": 6,
+      "area": "PFLICHT",
+      "term": "both",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI"
+        ]
+      }
+    },
+    {
+      "id": "IAP",
+      "code": "IAP",
+      "name": "Anfängerpraktikum",
+      "credits": 6,
+      "area": "PFLICHT",
+      "term": "both",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK"
+        ]
+      }
+    },
+    {
+      "id": "IFP",
+      "code": "IFP",
+      "name": "Fortgeschrittenenpraktikum",
+      "credits": 8,
+      "area": "PFLICHT",
+      "term": "both",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IAP",
+          "ISE"
+        ]
+      }
+    },
+    {
+      "id": "IBa_100",
+      "code": "IBa_100",
+      "name": "Bachelorarbeit",
+      "credits": 12,
+      "area": "THESIS",
+      "term": "both",
+      "gradeWeight": 48.2143,
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IBS",
+          "IFP"
+        ]
+      }
+    },
+    {
+      "id": "IBK",
+      "code": "IBK",
+      "name": "Bachelor-Kolloquium",
+      "credits": 4,
+      "area": "THESIS",
+      "term": "both",
+      "gradeWeight": 16.0714
+    },
+    {
+      "id": "IMI1",
+      "code": "IMI1",
+      "name": "Mathematik für die Informatik 1",
+      "credits": 8,
+      "area": "MATH1",
+      "term": "winter"
+    },
+    {
+      "id": "LA1",
+      "code": "LA1",
+      "name": "Lineare Algebra I",
+      "credits": 8,
+      "area": "MATH1",
+      "term": "winter"
+    },
+    {
+      "id": "IMI2",
+      "code": "IMI2",
+      "name": "Mathematik für die Informatik 2",
+      "credits": 8,
+      "area": "MATH2",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IMI1"
+        ]
+      }
+    },
+    {
+      "id": "Ana1",
+      "code": "Ana1",
+      "name": "Analysis I",
+      "credits": 8,
+      "area": "MATH2",
+      "term": "winter"
+    },
+    {
+      "id": "Num0",
+      "code": "Num0",
+      "name": "Einführung in die Numerik",
+      "credits": 8,
+      "area": "MATH3",
+      "term": "both",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "Ana1",
+          "Ana2",
+          "LA1",
+          "IPI",
+          "IPK"
+        ]
+      }
+    },
+    {
+      "id": "EWT",
+      "code": "EWT",
+      "name": "Einführung in die Wahrscheinlichkeitstheorie und Statistik",
+      "credits": 8,
+      "area": "MATH3",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "Ana1",
+          "Ana2",
+          "LA1",
+          "LA2"
+        ]
+      }
+    },
+    {
+      "id": "LA2",
+      "code": "LA2",
+      "name": "Lineare Algebra II",
+      "credits": 8,
+      "area": "MATH3",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "LA1"
+        ]
+      }
+    },
+    {
+      "id": "Ana2",
+      "code": "Ana2",
+      "name": "Analysis II",
+      "credits": 8,
+      "area": "MATH3",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "Ana1",
+          "LA1"
+        ]
+      }
+    },
+    {
+      "id": "IAI",
+      "code": "IAI",
+      "name": "Artificial Intelligence",
+      "credits": 8,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IAD",
+          "ITH"
+        ]
+      }
+    },
+    {
+      "id": "IADS2",
+      "code": "IADS2",
+      "name": "Algorithms and Data Structures 2",
+      "credits": 8,
+      "area": "WAHL",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK",
+          "IAD"
+        ]
+      }
+    },
+    {
+      "id": "ICCS",
+      "code": "ICCS",
+      "name": "Computational Cognitive Science",
+      "credits": 6,
+      "area": "WAHL"
+    },
+    {
+      "id": "ICG",
+      "code": "ICG",
+      "name": "Computer Graphics",
+      "credits": 8,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK",
+          "IAD"
+        ]
+      }
+    },
+    {
+      "id": "IDSTA",
+      "code": "IDSTA",
+      "name": "Data Science for Text Analytics",
+      "credits": 6,
+      "area": "WAHL",
+      "term": "winter"
+    },
+    {
+      "id": "IDS1",
+      "code": "IDS1",
+      "name": "Discrete Structures 1",
+      "credits": 8,
+      "area": "WAHL",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI"
+        ]
+      }
+    },
+    {
+      "id": "IIuG",
+      "code": "IIuG",
+      "name": "Informatik und Gesellschaft",
+      "credits": 2,
+      "area": "WAHL",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI"
+        ]
+      }
+    },
+    {
+      "id": "IITS1",
+      "code": "IITS1",
+      "name": "IT-Sicherheit 1",
+      "credits": 6,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IAD"
+        ]
+      }
+    },
+    {
+      "id": "IEPK",
+      "code": "IEPK",
+      "name": "Einführung in die Programmierung mit Kotlin",
+      "credits": 2,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK"
+        ]
+      }
+    },
+    {
+      "id": "IOPSC",
+      "code": "IOPSC",
+      "name": "Object-Oriented Programming for Scientific Computing",
+      "credits": 6,
+      "area": "WAHL"
+    },
+    {
+      "id": "IRA",
+      "code": "IRA",
+      "name": "Randomized Algorithms",
+      "credits": 6,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IAD"
+        ]
+      }
+    },
+    {
+      "id": "IVCH",
+      "code": "IVCH",
+      "name": "Visualisierung im Bereich Cultural Heritage",
+      "credits": 2,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI",
+          "IPK"
+        ]
+      }
+    },
+    {
+      "id": "R-STOCH",
+      "name": "Die Programmiersprache R und ihre Anwendungen in der Stochastik",
+      "credits": 8,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "IPI"
+        ]
+      }
+    },
+    {
+      "id": "LTFP",
+      "name": "Logic, Type Theory and Functional Programming",
+      "credits": 8,
+      "area": "WAHL",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "Ana1",
+          "Ana2",
+          "LA1",
+          "LA2"
+        ]
+      }
+    },
+    {
+      "id": "MLat",
+      "code": "MLat",
+      "name": "Introduction to LaTeX",
+      "credits": 3,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "IInd",
+      "code": "IInd",
+      "name": "Industriepraktikum",
+      "credits": 4,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "IBil",
+      "code": "IBil",
+      "name": "Bildung durch Sommerschule, Ferienkurs oder Konferenz",
+      "credits": 1,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "IAus",
+      "code": "IAus",
+      "name": "Auslandsstudium",
+      "credits": 4,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "UEK-ENTR",
+      "name": "Entrepreneurship (Master Technische Informatik)",
+      "credits": 6,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "UEK-PHYSPRAK",
+      "name": "Physikalisches Praktikum für Anfänger",
+      "credits": 4,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "UEK-FREI-1",
+      "name": "Freie Übergreifende Kompetenz 1",
+      "credits": 4,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "UEK-FREI-2",
+      "name": "Freie Übergreifende Kompetenz 2",
+      "credits": 4,
+      "area": "UEK",
+      "gradeWeight": 0
+    },
+    {
+      "id": "UEK-INTER",
+      "name": "Interdisziplinäres Arbeiten (integriert in das Anwendungsgebiet)",
+      "credits": 6,
+      "area": "UEKANW",
+      "gradeWeight": 0
+    },
+    {
+      "id": "PHY-EX1",
+      "name": "Experimentalphysik I",
+      "credits": 7,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "PHY-EX2",
+      "name": "Experimentalphysik II",
+      "credits": 7,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "PHY-TH1",
+      "name": "Theoretische Physik I",
+      "credits": 8,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "PHY-TH2",
+      "name": "Theoretische Physik II",
+      "credits": 8,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PHY-TH1"
+        ]
+      }
+    },
+    {
+      "id": "AST-1",
+      "name": "Einführung in die Astronomie I",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "AST-2",
+      "name": "Einführung in die Astronomie II",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "AST-PR",
+      "name": "Astrophysikalisches Praktikum I",
+      "credits": 2,
+      "area": "ANW",
+      "term": "both"
+    },
+    {
+      "id": "BIO-1",
+      "name": "Grundvorlesung Biologie I",
+      "credits": 5,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "BIO-2-9LP",
+      "name": "Grundvorlesung Biologie II (9 LP, Variante 1 und 3)",
+      "credits": 9,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "BIO-2-6LP",
+      "name": "Grundvorlesung Biologie II (6 LP, Variante 2)",
+      "credits": 6,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "BIO-3",
+      "name": "Grundvorlesung Biologie III",
+      "credits": 9,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "BIO-4",
+      "name": "Grundvorlesung Biologie IV",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "BIO-METH",
+      "name": "Grundkurs Methoden der molekularen Biowissenschaften",
+      "credits": 6,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "CHE-AC1",
+      "name": "Einführung in die Allgemeine Chemie (AC I)",
+      "credits": 6,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "CHE-ACPR",
+      "name": "Anorganisch-Chemisches Praktikum für Geowissenschaftler, Geographen und Mathematiker",
+      "credits": 8,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "CHE-AC1"
+        ]
+      }
+    },
+    {
+      "id": "CHE-PC1",
+      "name": "Einführung in die Physikalische Chemie I (PC I)",
+      "credits": 9,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "CHE-ACPR"
+        ]
+      }
+    },
+    {
+      "id": "CHE-OC",
+      "name": "Organische Chemie für Biowissenschaftler",
+      "credits": 10,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "CHE-ACPR"
+        ]
+      }
+    },
+    {
+      "id": "CL-EINF",
+      "name": "Einführung in die Computerlinguistik",
+      "credits": 6,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "CL-SYN",
+      "name": "Formale Syntax",
+      "credits": 6,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "CL-EINF"
+        ]
+      }
+    },
+    {
+      "id": "CL-SEM",
+      "name": "Formale Semantik",
+      "credits": 6,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "CL-SYN"
+        ]
+      }
+    },
+    {
+      "id": "CL-STAT",
+      "name": "Statistical Methods for Computational Linguistics",
+      "credits": 6,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "CL-SYN"
+        ]
+      }
+    },
+    {
+      "id": "GEO-PHYS1",
+      "name": "Grundlagen der Physischen Geographie 1",
+      "credits": 10,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GEO-HUM1",
+      "name": "Grundlagen der Humangeographie 1",
+      "credits": 10,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GEO-METH3",
+      "name": "Methoden in der Geographie III: Geographische Informationssysteme",
+      "credits": 10,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GEO-METH2",
+      "name": "Methoden in der Geographie II: Kartographie",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GW-SYS",
+      "name": "System Erde",
+      "credits": 5,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GW-BAU",
+      "name": "Bausteine der Erde für Nebenfächler",
+      "credits": 2,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GW-KART",
+      "name": "Geologische Karten und Profile",
+      "credits": 3,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-ERD1",
+      "name": "Erdgeschichte 1",
+      "credits": 3,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-ERD2",
+      "name": "Erdgeschichte 2",
+      "credits": 3,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GW-PAL",
+      "name": "Einführung in die Paläontologie",
+      "credits": 3,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GW-ROE",
+      "name": "Grundlagen der Röntgenbeugung und Röntgenspektralanalyse",
+      "credits": 2,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-GEL-3LP",
+      "name": "Geländeübung (3 LP, Variante 1 und 2)",
+      "credits": 3,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-GEL-4LP",
+      "name": "Geländeübung (4 LP, Variante 3)",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-MIN",
+      "name": "Minerale und Gesteine",
+      "credits": 2,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-LM1",
+      "name": "Lichtmikroskopie 1",
+      "credits": 2,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-LM2",
+      "name": "Lichtmikroskopie 2",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "GW-STR",
+      "name": "Strukturgeologie und Tektonik",
+      "credits": 3,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "GW-GMM",
+      "name": "Geodynamik, Magmatismus, Metamorphose",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer"
+    },
+    {
+      "id": "MI-BE",
+      "name": "Biometrie und Epidemiologie",
+      "credits": 3,
+      "area": "ANW"
+    },
+    {
+      "id": "MI-MED1",
+      "name": "Modul Medizin 1",
+      "credits": 4,
+      "area": "ANW"
+    },
+    {
+      "id": "MI-MED2",
+      "code": "MED2",
+      "name": "Medizin 2",
+      "credits": 3,
+      "area": "ANW"
+    },
+    {
+      "id": "MI-INF1",
+      "name": "Modul Med. Informatik 1",
+      "credits": 6,
+      "area": "ANW"
+    },
+    {
+      "id": "MI-INF2",
+      "name": "Modul Med. Informatik 2",
+      "credits": 8,
+      "area": "ANW"
+    },
+    {
+      "id": "MT-BMS",
+      "name": "Basic Medical Science",
+      "credits": 5,
+      "area": "ANW"
+    },
+    {
+      "id": "MT-SEM",
+      "name": "Seminar Medizintechnik",
+      "credits": 2,
+      "area": "ANW"
+    },
+    {
+      "id": "MT-PRAK",
+      "name": "Praktikum Medizintechnik",
+      "credits": 7,
+      "area": "ANW"
+    },
+    {
+      "id": "MT-RAD",
+      "name": "Basic Radiotherapy",
+      "credits": 5,
+      "area": "ANW",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "MT-BMS"
+        ]
+      }
+    },
+    {
+      "id": "MT-IMG",
+      "name": "Basic Imaging Physics in Medicine",
+      "credits": 5,
+      "area": "ANW",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "MT-BMS"
+        ]
+      }
+    },
+    {
+      "id": "MT-MECH",
+      "name": "Basic Mechatronics in Medicine",
+      "credits": 5,
+      "area": "ANW",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "MT-BMS"
+        ]
+      }
+    },
+    {
+      "id": "PHI-P1",
+      "code": "P1",
+      "name": "Einführung in die Philosophie",
+      "credits": 9,
+      "area": "ANW",
+      "term": "both"
+    },
+    {
+      "id": "PHI-PS1",
+      "name": "Proseminar Philosophie 1",
+      "credits": 6,
+      "area": "ANW",
+      "term": "both"
+    },
+    {
+      "id": "PHI-PS2",
+      "name": "Proseminar Philosophie 2",
+      "credits": 6,
+      "area": "ANW",
+      "term": "both"
+    },
+    {
+      "id": "PHI-VL",
+      "name": "Vorlesung Philosophie",
+      "credits": 3,
+      "area": "ANW",
+      "term": "both"
+    },
+    {
+      "id": "PSY-EINF",
+      "name": "Einführung in die Psychologie und Erkenntnistheorie",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "PSY-ALL1",
+      "name": "Allgemeine Psychologie I",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "PSY-ALL2",
+      "name": "Allgemeine Psychologie II",
+      "credits": 4,
+      "area": "ANW",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-AO",
+      "name": "Einführung in die Arbeits- und Organisationspsychologie",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-PAED",
+      "name": "Einführung in die Pädagogische Psychologie I",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-GES",
+      "name": "Gesundheitspsychologie",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-SOZ",
+      "name": "Einführung in die Sozialpsychologie",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-DIFF",
+      "name": "Differentielle Psychologie I - Grundlagen",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-ENTW1",
+      "name": "Entwicklung über die Lebensspanne: Kindheit und Jugend",
+      "credits": 4,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "PSY-ENTW2",
+      "name": "Entwicklung über die Lebensspanne: Erwachsenenalter und hohes Alter",
+      "credits": 4,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "PSY-EINF",
+          "PSY-ALL1"
+        ]
+      }
+    },
+    {
+      "id": "WI-VWL",
+      "name": "Einführung in die Volkswirtschaftslehre",
+      "credits": 8,
+      "area": "ANW",
+      "term": "winter"
+    },
+    {
+      "id": "WI-MIK",
+      "name": "Mikroökonomik",
+      "credits": 8,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "WI-VWL"
+        ]
+      }
+    },
+    {
+      "id": "WI-MAK",
+      "name": "Makroökonomik",
+      "credits": 8,
+      "area": "ANW",
+      "term": "winter",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "WI-VWL"
+        ]
+      }
+    },
+    {
+      "id": "WI-POL",
+      "name": "Wirtschaftspolitik",
+      "credits": 6,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "WI-MAK"
+        ]
+      }
+    },
+    {
+      "id": "WI-SPIEL",
+      "name": "Spieltheorie",
+      "credits": 6,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "WI-MIK"
+        ]
+      }
+    },
+    {
+      "id": "WI-FIN",
+      "name": "Finanzwissenschaft",
+      "credits": 6,
+      "area": "ANW",
+      "term": "summer",
+      "requires": {
+        "type": "recommended",
+        "modules": [
+          "WI-MIK"
+        ]
+      }
+    },
+    {
+      "id": "ANW-FREI-1",
+      "name": "Anwendungsgebiet: weiteres Modul 1",
+      "credits": 8,
+      "area": "ANW"
+    },
+    {
+      "id": "ANW-FREI-2",
+      "name": "Anwendungsgebiet: weiteres Modul 2",
+      "credits": 8,
+      "area": "ANW"
+    },
+    {
+      "id": "ANW-FREI-3",
+      "name": "Anwendungsgebiet: weiteres Modul 3",
+      "credits": 8,
+      "area": "ANW"
+    }
+  ],
+  "curriculum": {
+    "winter": [
+      [
+        "IPI",
+        "IPK",
+        "ITE",
+        "IMI1"
+      ],
+      [
+        "IAD",
+        "IBN",
+        "IMI2"
+      ],
+      [
+        "ISE",
+        "IBS",
+        "IAP"
+      ],
+      [
+        "ITH",
+        "IDB"
+      ],
+      ["IFP"], ["IBa_100", "IBK"]
+    ]
+  },
+  "sources": [
+    {
+      "title": "Modulhandbuch Bachelorstudiengang Informatik, Fachanteil 100 %, Universität Heidelberg, Fassung vom 15.07.2026",
+      "url": "https://www.informatik.uni-heidelberg.de/c/image/f/default/pdfs/mhbs/MHB_Informatik_BSc_100_aktuell.pdf"
+    },
+    {
+      "title": "Studien- und Prüfungsordnung Bachelorstudiengang Informatik, Universität Heidelberg, 26.03.2015, geändert am 29.09.2021 und 05.10.2022",
+      "url": "https://www.informatik.uni-heidelberg.de/c/image/f/default/pdfs/po_mhb_zula/BSc-PO-Informatik-aktuell.pdf"
+    }
+  ],
+  "retrieved": "2026-12-30",
+  "limits": [
+    {
+      "de": "Einführung in die Praktische Informatik muss bis zum Ende des 3. Fachsemesters bestanden sein. Sonst geht der Prüfungsanspruch verloren.",
+      "en": "Einführung in die Praktische Informatik must be passed by the end of the 3rd semester. Otherwise you lose the right to take exams."
+    },
+    {
+      "de": "Die meisten Prüfungen lassen sich nur einmal wiederholen, Praktische und Technische Informatik sowie Mathematische Grundlagen 1 bis 3 dreimal. Nicht bestandene Pflichtprüfungen sind innerhalb von zwei Semestern zu wiederholen.",
+      "en": "Most exams can be repeated only once; Praktische and Technische Informatik and Foundations of mathematics 1 to 3 three times. Failed compulsory exams must be repeated within two semesters."
+    },
+    {
+      "de": "Im Anwendungsgebiet zählt ein Fach mit einer seiner Varianten, keine Mischung aus mehreren Fächern. Für Mathematik, Informatik und genehmigte weitere Fächer gibt es Platzhalter.",
+      "en": "The field of application is one subject with one of its variants, not a mix of subjects. Use the placeholders for mathematics, computer science and other approved subjects."
+    },
+    {
+      "de": "Die Bachelorarbeit setzt mindestens 120 LP und die bestandene Einführung in die Praktische Informatik voraus.",
+      "en": "The bachelor thesis requires at least 120 credits and a pass in Einführung in die Praktische Informatik."
+    },
+    {
+      "de": "Einige Varianten in Chemie, Physik, Geowissenschaften und Wirtschaftswissenschaften ergeben 22 oder 23 LP und werden auf 24 LP aufgewertet. Im Plan fehlen dann 1 oder 2 LP.",
+      "en": "Some variants in chemistry, physics, geosciences and economics add up to 22 or 23 credits and are raised to 24. The plan is then 1 or 2 credits short."
+    },
+    {
+      "de": "Als Wahlmodule zählen auch bis zu zwei weitere Bachelor-Seminare, ein weiteres Fortgeschrittenenpraktikum, zwei Module (je höchstens 8 LP) aus dem Master Data and Computer Science und 16 LP aus dem Bachelor Mathematik. Sie sind nicht aufgeführt.",
+      "en": "Up to two more Bachelor-Seminare, one more Fortgeschrittenenpraktikum, two modules (8 credits each at most) from the master Data and Computer Science and 16 credits from the bachelor Mathematics also count as electives. They are not listed."
+    },
+    {
+      "de": "Die 6 LP Übergreifende Kompetenzen im Anwendungsgebiet kommen automatisch mit dessen Abschluss. Industriepraktikum und Sommerschule geben 1 LP pro 30 Stunden, hier stehen feste Werte.",
+      "en": "The 6 key competence credits in the field of application come automatically once you complete it. Internship and summer school give 1 credit per 30 hours; the values here are fixed."
+    },
+    {
+      "de": "Auf Antrag bleiben bis zu zwei Pflichtmodule bei der Gesamtnote unberücksichtigt, nicht aber Bachelorarbeit und Kolloquium.",
+      "en": "On request, up to two compulsory modules are left out of the final grade, but not the thesis or the colloquium."
+    }
+  ]
+}

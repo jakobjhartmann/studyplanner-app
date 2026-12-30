@@ -1,51 +1,65 @@
+"use client";
+
 import { AlertTriangle, Check } from "lucide-react";
 import type { CSSProperties } from "react";
-import { getModule } from "@/lib/domain/catalog";
-import { getArea } from "@/lib/domain/regulation";
+import type { Pack } from "@/lib/domain/pack";
 import type { EntryStatus } from "@/lib/domain/types";
-import { formatGrade } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { useApp } from "@/lib/store";
 
 type Props = { moduleId: string; status: EntryStatus; grade?: number; flagged?: boolean; selected?: boolean };
 
+const CLAMP = ["line-clamp-1", "line-clamp-1", "line-clamp-2", "line-clamp-3"];
+/** Lines of text that fit into a block of this height. */
+const lines = (credits: number) => (credits < 3 ? 1 : credits < 5 ? 2 : 3);
+
 /** Attributes that give an element the look and the height of a module. */
-export function blockProps({ moduleId, status, flagged, selected }: Props) {
-  const m = getModule(moduleId);
+export function blockProps(pack: Pack, { moduleId, status, flagged, selected }: Props) {
+  const m = pack.module(moduleId);
   return {
     className: "module w-full select-none",
-    "data-area": m.area,
+    "data-tone": pack.tone(m.area),
+    "data-module": m.id,
     "data-status": status,
-    "data-compact": m.ects < 6 || undefined,
+    "data-compact": m.credits < 2.5 ? "tiny" : m.credits < 5 ? true : undefined,
     "data-flag": flagged || undefined,
     "data-selected": selected || undefined,
-    style: { "--ects": m.ects } as CSSProperties,
+    title: m.name,
+    style: { "--credits": m.credits } as CSSProperties,
   };
 }
 
 export function BlockContent({ moduleId, status, grade, flagged }: Props) {
-  const m = getModule(moduleId);
-  if (status === "nicht_bestanden") {
+  const { pack } = useApp();
+  const { t, text, number, grade: formatGrade } = useI18n();
+  const m = pack.module(moduleId);
+  if (status === "failed") {
     return (
       <>
         <span className="truncate font-semibold">{m.name}</span>
-        <span className="shrink-0">5,0</span>
-        <span className="sr-only">, nicht bestanden</span>
+        <span className="shrink-0">{formatGrade(pack.gradeSteps.at(-1)!)}</span>
+        <span className="sr-only">, {t.plan.failed}</span>
       </>
     );
   }
+  const small = m.credits < 5;
   return (
     <>
-      <span className={`${m.ects < 6 ? "line-clamp-2" : "line-clamp-3"} self-start font-semibold break-words hyphens-auto`} lang="de">
+      <span
+        className={`${CLAMP[lines(m.credits)]} ${m.credits < 2.5 ? "" : "self-start"} font-semibold break-words hyphens-auto`}
+        lang="de"
+      >
         {m.name}
-        <span className="sr-only">, {getArea(m.area).name}</span>
+        <span className="sr-only">, {text(pack.area(m.area).name)}</span>
       </span>
-      <span className={`flex shrink-0 ${m.ects < 6 ? "flex-row-reverse items-start gap-1.5" : "flex-col items-end gap-1"}`}>
-        <span aria-label={`${m.ects} ECTS`}>{m.ects}</span>
-        {status === "bestanden" && (
+      <span className={`flex shrink-0 ${small ? "flex-row-reverse items-start gap-1.5" : "flex-col items-end gap-1"}`}>
+        <span aria-label={t.credits(m.credits)}>{number(m.credits)}</span>
+        {status === "passed" && (
           <span className="flex items-center gap-0.5 font-semibold">
-            {grade ? formatGrade(grade) : <Check size={14} strokeWidth={3} aria-label="bestanden" />}
+            {grade ? formatGrade(grade) : <Check size={14} strokeWidth={3} aria-label={t.plan.passed} />}
           </span>
         )}
-        {flagged && <AlertTriangle size={15} strokeWidth={2.5} className="text-alert" aria-label="Hinweis" />}
+        {flagged && <AlertTriangle size={15} strokeWidth={2.5} className="text-alert" aria-label={t.plan.hint} />}
       </span>
     </>
   );

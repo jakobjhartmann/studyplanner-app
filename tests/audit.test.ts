@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { demoPlan } from "@/lib/demo";
-import { audit } from "@/lib/domain/audit";
-import { MODULES, getModule } from "@/lib/domain/catalog";
-import { addModule, moveEntry, removeEntry, setResult } from "@/lib/domain/plan";
-import { AREAS, CURRICULUM, SEMESTER_ECTS, TOTAL_ECTS } from "@/lib/domain/regulation";
+import { audit as auditPlan } from "@/lib/domain/audit";
+import { addModule, moveEntry, newPlan, removeEntry, setResult } from "@/lib/domain/plan";
 import { nextSemester, semesterId } from "@/lib/domain/semester";
 import type { Plan, SemesterId, Term } from "@/lib/domain/types";
+import { lena, muenster } from "./packs";
+
+const audit = (plan: Plan) => auditPlan(muenster, plan);
+const CURRICULUM = muenster.data.curriculum as Record<Term, string[][]>;
 
 /** Electives that fit the official curriculum of each start term. */
 const ELECTIVES: Record<Term, Record<number, string[]>> = {
-  WiSe: { 4: ["TRB1", "TRB4", "TRB8", "TRB14", "TRB15"], 5: ["TRB3", "TRB36", "TRB37"] },
-  SoSe: { 4: ["TRB3", "TRB7", "TRB8", "TRB36", "TRB37"], 5: ["TRB1", "TRB14", "TRB15"] },
+  winter: { 4: ["TRB1", "TRB4", "TRB8", "TRB14", "TRB15"], 5: ["TRB3", "TRB36", "TRB37"] },
+  summer: { 4: ["TRB3", "TRB7", "TRB8", "TRB36", "TRB37"], 5: ["TRB1", "TRB14", "TRB15"] },
 };
 
 function officialPlan(start: Term): Plan {
@@ -20,7 +21,7 @@ function officialPlan(start: Term): Plan {
     const entries = [...modules, ...(ELECTIVES[start][i] ?? [])].map((m) => ({
       id: m,
       moduleId: m,
-      status: "geplant" as const,
+      status: "planned" as const,
     }));
     const semester = { id, entries };
     id = nextSemester(id);
@@ -29,33 +30,23 @@ function officialPlan(start: Term): Plan {
   return { current: first, semesters };
 }
 
-describe("regulation", () => {
-  it("adds up to 180 ECTS", () => {
-    expect(AREAS.reduce((n, a) => n + a.required, 0)).toBe(TOTAL_ECTS);
-  });
-
-  it("only references modules that exist", () => {
-    const ids = new Set(MODULES.map((m) => m.id));
-    const referenced = [...Object.values(CURRICULUM).flat(2), ...MODULES.flatMap((m) => m.requires?.modules ?? [])];
-    expect(referenced.filter((id) => !ids.has(id))).toEqual([]);
-  });
-
+describe("Münster pack", () => {
   it("covers every compulsory area in both curricula", () => {
-    for (const start of ["WiSe", "SoSe"] as const) {
-      for (const area of AREAS.filter((a) => a.id !== "SPEZ")) {
-        const ects = CURRICULUM[start].flat().map(getModule).filter((m) => m.area === area.id).reduce((n, m) => n + m.ects, 0);
-        expect(ects, `${start} ${area.id}`).toBe(area.required);
+    for (const start of ["winter", "summer"] as const) {
+      for (const area of muenster.areas.filter((a) => a.id !== "SPEZ")) {
+        const modules = CURRICULUM[start].flat().map(muenster.module).filter((m) => m.area === area.id);
+        expect(modules.reduce((n, m) => n + m.credits, 0), `${start} ${area.id}`).toBe(area.credits);
       }
     }
   });
 });
 
 describe("audit of the official curriculum", () => {
-  it.each(["WiSe", "SoSe"] as const)("finds nothing to complain about when starting in the %s", (start) => {
+  it.each(["winter", "summer"] as const)("finds nothing to complain about when starting in the %s", (start) => {
     const result = audit(officialPlan(start));
     expect(result.findings).toEqual([]);
-    expect(Object.values(result.loads)).toEqual(Array(6).fill(SEMESTER_ECTS));
-    expect(result.covered).toBe(TOTAL_ECTS);
+    expect(Object.values(result.loads)).toEqual(Array(6).fill(muenster.perSemester));
+    expect(result.covered).toBe(muenster.total);
     expect(result.complete).toBe(true);
   });
 });
@@ -64,17 +55,18 @@ describe("Lena's failed exam", () => {
   const kinds = (plan: Plan) => audit(plan).findings.map((f) => f.kind);
 
   it("starts as an open retake that three modules wait for", () => {
-    const result = audit(demoPlan());
+    const result = audit(lena());
     expect(result.earned).toBe(60);
     expect(result.covered).toBe(174);
     expect(result.openRetakes).toEqual(["QM2-1"]);
-    expect(result.findings).toHaveLength(1);
-    expect(result.findings[0].detail).toContain("Corporate Finance, Marketing Analytics und Operations Management");
+    expect(result.findings).toEqual([
+      { kind: "retake", moduleId: "QM2-1", waiting: ["BWL9", "BWL10", "TRB14"], entryIds: [expect.stringContaining("QM2-1#")] },
+    ]);
     expect(result.graduation).toBeNull();
   });
 
   it("is too late in summer, although the semester has room", () => {
-    const plan = addModule(demoPlan(), "QM2-1", "2027-1");
+    const plan = addModule(lena(), "QM2-1", "2027-1");
     const result = audit(plan);
     expect(result.loads["2027-1"]).toBe(30);
     expect(kinds(plan)).toEqual(["order"]);
@@ -82,13 +74,13 @@ describe("Lena's failed exam", () => {
   });
 
   it("overloads this winter", () => {
-    const plan = addModule(demoPlan(), "QM2-1", "2026-2");
+    const plan = addModule(lena(), "QM2-1", "2026-2");
     expect(audit(plan).loads["2026-2"]).toBe(36);
     expect(kinds(plan)).toEqual(["overload"]);
   });
 
   it("works out once commercial law moves to summer", () => {
-    const plan = moveEntry(addModule(demoPlan(), "QM2-1", "2026-2"), "TRB8", "2027-1");
+    const plan = moveEntry(addModule(lena(), "QM2-1", "2026-2"), "TRB8", "2027-1");
     const result = audit(plan);
     expect(result.findings).toEqual([]);
     expect(result.complete).toBe(true);
@@ -98,15 +90,21 @@ describe("Lena's failed exam", () => {
 
 describe("single rules", () => {
   it("flags a first attempt outside the lecture term, but not a retake", () => {
-    const first = moveEntry(demoPlan(), "BWL5", "2027-1");
-    expect(audit(first).findings.map((f) => f.title)).toContain("Controlling läuft nur im Wintersemester");
+    const first = moveEntry(lena(), "BWL5", "2027-1");
+    expect(audit(first).findings).toContainEqual({
+      kind: "term",
+      moduleId: "BWL5",
+      term: "winter",
+      semesterId: "2027-1",
+      entryIds: ["BWL5"],
+    });
     // Data Science 1 is a summer lecture; the retake in winter is fine.
-    const retake = addModule(demoPlan(), "QM2-1", "2026-2");
+    const retake = addModule(lena(), "QM2-1", "2026-2");
     expect(audit(retake).findings.some((f) => f.kind === "term")).toBe(false);
   });
 
   it("does not count failed attempts", () => {
-    const failedAgain = setResult(addModule(demoPlan(), "QM2-1", "2026-2"), "QM2-1", "nicht_bestanden");
+    const failedAgain = setResult(addModule(lena(), "QM2-1", "2026-2"), "QM2-1", "failed");
     expect(audit(failedAgain).loads["2026-2"]).toBe(30);
     expect(audit(failedAgain).openRetakes).toEqual(["QM2-1"]);
     const ids = failedAgain.semesters.flatMap((s) => s.entries.map((e) => e.id));
@@ -114,14 +112,31 @@ describe("single rules", () => {
   });
 
   it("ignores overload in past semesters", () => {
-    const plan = moveEntry(demoPlan(), "BWL1", "2026-1");
+    const plan = moveEntry(lena(), "BWL1", "2026-1");
     expect(audit(plan).findings.some((f) => f.kind === "overload")).toBe(false);
   });
 
   it("caps an overfull area instead of letting it hide a gap elsewhere", () => {
-    const plan = addModule(removeEntry(demoPlan(), "BWL6"), "TRB7", "2027-1");
+    const plan = addModule(removeEntry(lena(), "BWL6"), "TRB7", "2027-1");
     const result = audit(plan);
     expect(result.areas.find((a) => a.id === "BWL")!.missing).toBe(6);
     expect(result.covered).toBe(168);
+  });
+});
+
+describe("new plan", () => {
+  it("fills in the official curriculum and counts past semesters as passed", () => {
+    const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true });
+    expect(plan.semesters.map((s) => s.id)).toEqual(["2025-2", "2026-1", "2026-2", "2027-1", "2027-2", "2028-1"]);
+    expect(plan.semesters[0].entries.every((e) => e.status === "passed")).toBe(true);
+    expect(plan.semesters[2].entries.every((e) => e.status === "planned")).toBe(true);
+    expect(audit(plan).findings).toEqual([]);
+  });
+
+  it("stays empty without prefill, and reaches the current semester of a long degree", () => {
+    const plan = newPlan(muenster, { start: "2021-2", current: "2026-2", prefill: false });
+    expect(plan.semesters).toHaveLength(11);
+    expect(plan.semesters.at(-1)!.id).toBe("2026-2");
+    expect(plan.semesters.flatMap((s) => s.entries)).toEqual([]);
   });
 });

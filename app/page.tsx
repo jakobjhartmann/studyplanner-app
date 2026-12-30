@@ -1,78 +1,89 @@
-import Link from "next/link";
-import { Planner } from "@/components/Planner";
-import { Logo } from "@/components/Shell";
-import { MODULES } from "@/lib/domain/catalog";
+"use client";
 
-const RULES = [
-  {
-    title: "Reihenfolge",
-    text: "Baut ein Modul auf einem anderen auf, sagt dir der Plan, wenn die Reihenfolge nicht stimmt.",
-  },
-  {
-    title: "Belastung",
-    text: "Der Regelplan sieht 30 ECTS pro Semester vor. Alles darüber ragt sichtbar über die Linie.",
-  },
-  {
-    title: "Angebot",
-    text: "Viele Vorlesungen laufen nur im Winter oder nur im Sommer. Für den Zweitversuch reicht die Klausur.",
-  },
-  {
-    title: "Endnote",
-    text: "Gewichtet wie im Modulhandbuch: Die Bachelorarbeit zählt 11,7 Prozent, fast doppelt so viel wie ihre ECTS vermuten lassen.",
-  },
-];
+import Link from "next/link";
+import { useMemo } from "react";
+import { Planner } from "@/components/Planner";
+import { Ready, usePageTitle } from "@/components/Ready";
+import { LanguageSwitch, Logo } from "@/components/Shell";
+import { audit } from "@/lib/domain/audit";
+import { useI18n } from "@/lib/i18n";
+import { REPO_URL } from "@/lib/site";
+import { useApp } from "@/lib/store";
 
 export default function Home() {
+  const { pack, plan, demo } = useApp();
+  const { t } = useI18n();
+  usePageTitle("");
+  const failed = useMemo(() => audit(pack, plan).openRetakes[0], [pack, plan]);
+  // Keep the story on screen after the retake has been planned.
+  const story = failed ?? plan.semesters.flatMap((s) => s.entries).find((e) => e.status === "failed")?.moduleId;
+
   return (
     <>
-      <header className="mx-auto flex max-w-[110rem] items-center justify-between px-4 py-5 md:px-8">
-        <Logo />
-        <Link href="/uebersicht" className="btn btn-primary">
-          Demo öffnen
-        </Link>
+      <Ready />
+      <header className="mx-auto flex max-w-[110rem] items-center justify-between gap-4 px-4 py-5 md:px-8">
+        <Logo compact />
+        <div className="flex items-center gap-3">
+          <LanguageSwitch />
+          <Link href="/overview" className="btn btn-primary whitespace-nowrap max-sm:px-3">
+            {t.home.open}
+          </Link>
+        </div>
       </header>
       <main className="mx-auto max-w-[110rem] px-4 md:px-8">
         <div className="grid items-end gap-x-10 gap-y-5 pt-4 pb-4 lg:grid-cols-[auto_minmax(0,1fr)]">
-          <h1 className="text-[clamp(2.25rem,5vw,3.75rem)] max-w-[18ch] leading-[1.02] font-bold tracking-[-0.03em]">
-            Geht dein Studium noch auf?
-          </h1>
+          <h1 className="max-w-[18ch] text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.03em]">{t.home.title}</h1>
           <p className="max-w-[56ch] pb-1.5 text-lg text-muted">
-            Lena studiert BWL in Münster und ist durch Data Science 1 gefallen. Finde ein Semester für den zweiten
-            Versuch. Jedes Modul ist so hoch wie seine ECTS, die Linie liegt bei 30.
+            {demo && story ? t.home.demoLead(pack.data.demo!.name, pack.module(story).name) : t.home.ownLead(pack.data.short)}
           </p>
         </div>
-        <Planner catalog={false} />
+        <Planner catalog={!demo} />
 
-        <section className="mt-20 border-t-2 border-ink pt-8" aria-labelledby="regeln">
-          <h2 id="regeln" className="max-w-[24ch] text-3xl font-bold">
-            Was der Plan bei jedem Zug prüft
+        <section className="mt-20 rounded-xl bg-ink p-6 text-white md:p-10" aria-labelledby="any">
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+            <div>
+              <h2 id="any" className="max-w-[16ch] text-4xl leading-tight font-bold">
+                {t.home.anyTitle}
+              </h2>
+              <p className="mt-4 max-w-[52ch] text-[#c6d0e0]">{t.home.anyText}</p>
+              <Link href="/programs" className="btn mt-6 border-white bg-white">
+                {t.home.anyAction}
+              </Link>
+            </div>
+            <ol className="grid gap-6 sm:grid-cols-3">
+              {t.steps.map(([title, text], i) => (
+                <li key={title} className="border-t-4 border-tone-2 pt-4">
+                  <p className="text-3xl font-bold text-tone-2">{i + 1}</p>
+                  <h3 className="mt-2 text-lg font-bold">{title}</h3>
+                  <p className="mt-1.5 text-[#c6d0e0]">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="mt-16" aria-labelledby="rules">
+          <h2 id="rules" className="max-w-[24ch] text-3xl font-bold">
+            {t.home.rulesTitle}
           </h2>
           <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
-            {RULES.map((r) => (
-              <div key={r.title}>
-                <dt className="text-lg font-bold">{r.title}</dt>
-                <dd className="mt-1.5 text-muted">{r.text}</dd>
+            {t.home.rules.map(([title, text]) => (
+              <div key={title}>
+                <dt className="text-lg font-bold">{title}</dt>
+                <dd className="mt-1.5 text-muted">{text}</dd>
               </div>
             ))}
           </dl>
         </section>
-
-        <section className="mt-20 mb-16 grid gap-6 border-t-2 border-ink pt-8 lg:grid-cols-2" aria-labelledby="daten">
-          <h2 id="daten" className="max-w-[24ch] text-3xl font-bold">
-            Echte Module, erfundene Studentin
-          </h2>
-          <div className="max-w-[65ch] text-muted">
-            <p>
-              Die {MODULES.length} Module stammen aus dem Modulhandbuch BWL der Uni Münster (PO 2022), die Bestehensquoten aus
-              den Prüfungsstatistiken von sechs Semestern. Was du änderst, bleibt in deinem Browser.
-            </p>
-            <p className="mt-3">
-              StudyPlanner ist ein privates Projekt und kein Angebot der Universität. Verbindlich ist immer die
-              Prüfungsordnung.
-            </p>
-          </div>
-        </section>
       </main>
+      <footer className="mx-auto mt-16 max-w-[110rem] px-4 pb-12 text-[0.9375rem] text-muted md:px-8">
+        <p className="max-w-[80ch] border-t border-line pt-6">{t.home.note(pack.modules.length, pack.data.short)}</p>
+        {REPO_URL && (
+          <a href={REPO_URL} className="link mt-3 inline-block">
+            {t.home.source}
+          </a>
+        )}
+      </footer>
     </>
   );
 }

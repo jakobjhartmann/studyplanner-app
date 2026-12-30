@@ -9,4 +9,4 @@ next-env.d.ts
 .context/
 # Transcripts are personal data and never belong in this repo.
 *.pdf
-!public/beispiel-leistungsnachweis.pdf
+!public/sample-transcript.pdf

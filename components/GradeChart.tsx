@@ -1,38 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { GRADE_STEPS, summarize, type ExamStatistic } from "@/lib/domain/statistics";
-import { formatGrade, formatPercent } from "@/lib/format";
+import type { ExamStatistic } from "@/lib/domain/pack";
+import { compareSemesters } from "@/lib/domain/semester";
+import { summarize } from "@/lib/domain/statistics";
+import type { SemesterId } from "@/lib/domain/types";
+import { useI18n } from "@/lib/i18n";
+import { useApp } from "@/lib/store";
 
-const ALL = "alle";
+const ALL = "all";
 
 export function GradeChart({ exams }: { exams: ExamStatistic[] }) {
-  const [choice, setChoice] = useState(exams.at(-1)!.semester);
+  const { pack } = useApp();
+  const { t, grade: formatGrade, percent } = useI18n();
+  const semesters = exams.map((e) => e.semester as SemesterId).sort(compareSemesters);
+  const [choice, setChoice] = useState<string>(semesters.at(-1)!);
   const [active, setActive] = useState<number | null>(null);
   const shown = choice === ALL ? exams : exams.filter((e) => e.semester === choice);
-  const counts = GRADE_STEPS.map((_, i) => shown.reduce((n, e) => n + e.grades[i], 0));
-  const summary = summarize(shown)!;
-  const max = Math.max(...counts);
+  const counts = pack.gradeSteps.map((_, i) => shown.reduce((n, e) => n + e.counts[i], 0));
+  const summary = summarize(pack, shown);
+  const max = Math.max(1, ...counts);
 
   return (
     <section className="panel p-5" aria-labelledby="chart-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="chart-title" className="text-xl font-bold">
-            {formatPercent(summary.failRate)} sind durchgefallen
+            {t.module.failedShare(percent(summary?.failRate ?? 0))}
           </h2>
           <p className="mt-1 text-muted">
-            {summary.failed.toLocaleString("de-DE")} von {summary.participants.toLocaleString("de-DE")} Teilnahmen
-            {summary.passedAverage && `, Schnitt der Bestandenen ${formatGrade(summary.passedAverage, 2)}`}
+            {t.module.participants(summary?.failed ?? 0, summary?.participants ?? 0, summary?.passedAverage ? formatGrade(summary.passedAverage, 2) : null)}
           </p>
         </div>
         <label>
-          <span className="sr-only">Prüfungssemester</span>
+          <span className="sr-only">{t.module.examSemester}</span>
           <select className="field" value={choice} onChange={(e) => setChoice(e.target.value)}>
-            {[...exams].reverse().map((e) => (
-              <option key={e.semester}>{e.semester}</option>
+            {[...semesters].reverse().map((id) => (
+              <option key={id} value={id}>
+                {t.semester(id)}
+              </option>
             ))}
-            {exams.length > 1 && <option value={ALL}>Alle Semester</option>}
+            {exams.length > 1 && <option value={ALL}>{t.module.allSemesters}</option>}
           </select>
         </label>
       </div>
@@ -40,7 +48,7 @@ export function GradeChart({ exams }: { exams: ExamStatistic[] }) {
         {counts.map((n, i) => {
           const failed = i === counts.length - 1;
           return (
-            <div key={GRADE_STEPS[i]} className="relative flex h-full flex-1 items-end" onMouseEnter={() => setActive(i)}>
+            <div key={pack.gradeSteps[i]} className="relative flex h-full flex-1 items-end" onMouseEnter={() => setActive(i)}>
               <div
                 className={`relative w-full rounded-t-[4px] transition-[height] ${failed ? "bg-alert" : "bg-action"} ${active !== null && active !== i ? "opacity-45" : ""}`}
                 style={{ height: `${(n / max) * 100}%` }}
@@ -54,25 +62,25 @@ export function GradeChart({ exams }: { exams: ExamStatistic[] }) {
         })}
       </div>
       <div className="mt-1.5 flex gap-[3px] text-center text-sm text-muted" aria-hidden>
-        {GRADE_STEPS.map((g) => (
+        {pack.gradeSteps.map((g) => (
           <span key={g} className="flex-1">
             {formatGrade(g)}
           </span>
         ))}
       </div>
       <details className="mt-5 text-[0.9375rem]">
-        <summary className="font-semibold text-action">Als Tabelle</summary>
+        <summary className="font-semibold text-action">{t.module.table}</summary>
         <table className="mt-3 w-full max-w-sm">
           <thead className="text-left text-muted">
             <tr>
-              <th className="py-1 font-semibold">Note</th>
-              <th className="py-1 text-right font-semibold">Anzahl</th>
+              <th className="py-1 font-semibold">{t.module.grade}</th>
+              <th className="py-1 text-right font-semibold">{t.module.count}</th>
             </tr>
           </thead>
           <tbody>
             {counts.map((n, i) => (
-              <tr key={GRADE_STEPS[i]} className="border-t border-line">
-                <td className="py-1">{formatGrade(GRADE_STEPS[i])}</td>
+              <tr key={pack.gradeSteps[i]} className="border-t border-line">
+                <td className="py-1">{formatGrade(pack.gradeSteps[i])}</td>
                 <td className="py-1 text-right">{n}</td>
               </tr>
             ))}
