@@ -8,7 +8,7 @@ A degree planner that knows your module handbook. It shows what you have passed,
 - **Reads your transcript** and compares its totals with those of the exam office.
 - **Runs on your own computer.** There is no account and no website. Your plan is stored in your browser.
 
-The pictures show an invented student of Business Administration in Münster (exam regulations 2022). Module names are the official English titles from the handbook. The app can be switched to German.
+The pictures show an invented student of Business Administration in Münster (exam regulations 2022). Module names are the English titles from the handbook, except for a few it does not translate. The app can be switched to German.
 
 ## Start it
 
