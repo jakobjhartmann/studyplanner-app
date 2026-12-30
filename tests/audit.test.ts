@@ -53,39 +53,57 @@ describe("audit of the official curriculum", () => {
 });
 
 describe("Lena's failed exam", () => {
-  const kinds = (plan: Plan) => audit(plan).findings.map((f) => f.kind);
-
-  it("starts as an open retake that three modules wait for", () => {
+  it("starts as an open retake and claims nothing about other modules", () => {
     const result = audit(lena());
     expect(result.earned).toBe(60);
     expect(result.covered).toBe(174);
     expect(result.openRetakes).toEqual(["QM2-1"]);
     expect(result.findings).toEqual([
-      { kind: "retake", moduleId: "QM2-1", waiting: ["BWL9", "BWL10", "TRB14"], entryIds: [expect.stringContaining("QM2-1#")] },
+      { kind: "retake", severity: "problem", moduleId: "QM2-1", entryIds: [expect.stringContaining("QM2-1#")] },
     ]);
     expect(result.graduation).toBeNull();
   });
 
-  it("is too late in summer, although the semester has room", () => {
-    const plan = addModule(lena(), "QM2-1", "2027-1");
-    const result = audit(plan);
+  it("fits into the summer, although modules that recommend it run in the same semester", () => {
+    const result = audit(addModule(lena(), "QM2-1", "2027-1"));
     expect(result.loads["2027-1"]).toBe(30);
-    expect(kinds(plan)).toEqual(["order"]);
-    expect(result.complete).toBe(false);
-  });
-
-  it("overloads this winter", () => {
-    const plan = addModule(lena(), "QM2-1", "2026-2");
-    expect(audit(plan).loads["2026-2"]).toBe(36);
-    expect(kinds(plan)).toEqual(["overload"]);
-  });
-
-  it("works out once commercial law moves to summer", () => {
-    const plan = moveEntry(addModule(lena(), "QM2-1", "2026-2"), "TRB8", "2027-1");
-    const result = audit(plan);
     expect(result.findings).toEqual([]);
     expect(result.complete).toBe(true);
     expect(result.graduation).toBe("2028-1");
+  });
+
+  it("makes this winter full, which is worth a note and not a problem", () => {
+    const plan = addModule(lena(), "QM2-1", "2026-2");
+    expect(audit(plan).findings).toMatchObject([{ kind: "load", severity: "note", load: 36 }]);
+    expect(audit(plan).complete).toBe(true);
+  });
+});
+
+describe("what the handbook says about earlier modules", () => {
+  const first = (plan: Plan, kind: string) => audit(plan).findings.find((f) => f.kind === kind);
+
+  it("never turns a recommendation into a finding", () => {
+    // Every module at once, in the first semester. Only the lecture terms and the load may be mentioned.
+    let plan = newPlan(muenster, { start: "2026-2", current: "2026-2", prefill: false });
+    for (const m of muenster.modules.filter((m) => m.requires?.type !== "required")) plan = addModule(plan, m.id, "2026-2");
+    expect(new Set(audit(plan).findings.map((f) => f.kind))).toEqual(new Set(["load", "term"]));
+  });
+
+  it("knows the only module in Münster that demands others", () => {
+    expect(muenster.modules.filter((m) => m.requires?.type === "required").map((m) => m.name)).toEqual(["Empirische Wirtschaftsforschung"]);
+    const early = addModule(lena(), "TRV12", "2026-2");
+    expect(first(early, "admission")).toMatchObject({ severity: "problem", missing: ["QM2-1", "QM2-2"] });
+    const later = addModule(addModule(lena(), "QM2-1", "2027-1"), "TRV12", "2027-2");
+    expect(first(later, "admission")).toBeUndefined();
+  });
+
+  it("does not question what is already passed", () => {
+    const passed = setResult(addModule(lena(), "TRV12", "2026-2"), "TRV12", "passed", 2);
+    expect(first(passed, "admission")).toBeUndefined();
+  });
+
+  it("quotes the handbook with its page", () => {
+    for (const { requires } of muenster.modules) if (requires) expect([requires.quote, requires.page]).toEqual([expect.any(String), expect.any(Number)]);
   });
 });
 
@@ -94,6 +112,7 @@ describe("single rules", () => {
     const first = moveEntry(lena(), "BWL5", "2027-1");
     expect(audit(first).findings).toContainEqual({
       kind: "term",
+      severity: "note",
       moduleId: "BWL5",
       term: "winter",
       semesterId: "2027-1",
@@ -120,12 +139,12 @@ describe("single rules", () => {
     const plan = newPlan(pack, { start: "2030-2", current: "2030-2", prefill: true });
     expect(auditPlan(pack, plan)).toMatchObject({ loads: { "2030-2": 30 }, findings: [] });
     const fuller = addModule(plan, "c", "2030-2");
-    expect(auditPlan(pack, fuller).findings).toMatchObject([{ kind: "overload", load: 50 }]);
+    expect(auditPlan(pack, fuller).findings).toMatchObject([{ kind: "load", load: 50 }]);
   });
 
   it("ignores overload in past semesters", () => {
     const plan = moveEntry(lena(), "BWL1", "2026-1");
-    expect(audit(plan).findings.some((f) => f.kind === "overload")).toBe(false);
+    expect(audit(plan).findings.some((f) => f.kind === "load")).toBe(false);
   });
 
   it("caps an overfull area instead of letting it hide a gap elsewhere", () => {
@@ -147,8 +166,14 @@ describe("time goes on", () => {
 });
 
 describe("new plan", () => {
-  it("fills in the official curriculum and counts past semesters as passed", () => {
+  it("fills in the official curriculum from today on and leaves the past to the student", () => {
     const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true });
+    expect(plan.semesters.map((s) => s.entries.length)).toEqual([0, 0, 5, 5, 0, 1]);
+    expect(audit(plan).earned).toBe(0);
+  });
+
+  it("counts past semesters as passed if the student says so", () => {
+    const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true, passedSoFar: true });
     expect(plan.semesters.map((s) => s.id)).toEqual(["2025-2", "2026-1", "2026-2", "2027-1", "2027-2", "2028-1"]);
     expect(plan.semesters[0].entries.every((e) => e.status === "passed")).toBe(true);
     expect(plan.semesters[2].entries.every((e) => e.status === "planned")).toBe(true);

@@ -39,8 +39,10 @@ Never ask for a transcript of records or a student number. You do not need them.
    - Count a module with its full credits in one area, even if some of them are booked as key skills. Adjust the credits of the areas so that nothing counts twice.
    - If a module comes in several sizes, add one entry per size and put the credits in the name.
    - `term`: `winter`, `summer` or `both`. Leave it out if the handbook is silent or the cycle does not follow winter and summer ("every third semester"). A module offered every second winter is `winter`.
-   - `requires`: list only modules, not things like "basic maths skills". Use `required` if the handbook demands them ("Voraussetzung", "must have passed") and `recommended` if it advises them ("empfohlen").
-     The list means "all of these, in an earlier semester". Leave out alternatives ("one of the following") and modules usually taken in the same semester, such as a thesis and its colloquium. Match modules by name if the codes differ.
+   - `requires`: what the handbook says about earlier modules, nothing else. The order of the chapters, the number in a name ("Analytics 2") or the place in the model plan is not a prerequisite. If the field says "none" or is empty, leave `requires` out.
+     Use `required` only if the regulations refuse admission without the other module ("Zulassungsvoraussetzung", "must have passed"). Everything softer is `recommended`: "empfohlen", "sollte", "Kenntnisse aus", "helpful". When in doubt, use `recommended`. The app blocks a plan for `required` and only shows the text for `recommended`.
+     Always add `quote`, the exact words of the handbook, and `page`, the page of the PDF.
+     `modules` means "all of these, in an earlier semester". Leave it out for alternatives ("one of the following"), for general knowledge ("basic maths skills") and for modules usually taken in the same semester, such as a thesis and its colloquium. The quote alone is enough then, also for `required`. Match modules by name if the codes differ.
    - If a condition is about credits ("at least 120 credits before the thesis"), it cannot be expressed. Put it in `limits`.
    - `gradeWeight`: leave it out if the grade counts by credits. Use `0` for ungraded modules. If you use it, all weights use the same unit, and `credits.gradeWeightTotal` is the sum over a complete degree.
      Example: all modules together count 70 %, the thesis 30 %, and 150 graded credits are not the thesis. The modules keep their credits as weight, the thesis gets 150 × 30 / 70 = 64.29, and the total is 214.29.
@@ -71,7 +73,7 @@ Never ask for a transcript of records or a student number. You do not need them.
   ],
   "modules": [
     { "id": "INF-1", "code": "INF 1", "name": "Einführung in die Programmierung", "credits": 9, "area": "CORE", "term": "winter" },
-    { "id": "INF-2", "code": "INF 2", "name": "Datenstrukturen", "credits": 9, "area": "CORE", "term": "summer", "requires": { "type": "recommended", "modules": ["INF-1"] } },
+    { "id": "INF-2", "code": "INF 2", "name": "Datenstrukturen", "credits": 9, "area": "CORE", "term": "summer", "requires": { "type": "recommended", "modules": ["INF-1"], "quote": "Empfohlen: INF 1", "page": 14 } },
     { "id": "BA", "name": "Bachelorarbeit", "credits": 12, "area": "THESIS", "term": "both" }
   ],
   "curriculum": { "winter": [["INF-1"], ["INF-2"], ["BA"]] },
@@ -86,6 +88,7 @@ Never ask for a transcript of records or a student number. You do not need them.
 - Does every area offer enough modules to reach its credits?
 - Does every id in `requires`, `curriculum` and `statistics` exist in `modules`?
 - Is every module of the handbook in the list?
+- Does every `requires` have a quote that really says so, and is `required` only used where admission is refused?
 
 If the app reports errors, fix exactly those and return the whole file again.
 

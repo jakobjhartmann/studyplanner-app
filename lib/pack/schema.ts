@@ -71,9 +71,17 @@ const shape = z
             term: z.enum(TERMS).optional().describe("When the lecture runs. Leave out if the handbook does not say"),
             gradeWeight: z.number().min(0).max(120).optional().describe("Default: credits. 0 for ungraded modules"),
             requires: z
-              .object({ type: z.enum(["recommended", "required"]), modules: z.array(id).min(1).max(40) })
+              .object({
+                type: z
+                  .enum(["recommended", "required"])
+                  .describe('"required" only if the regulations refuse admission without it. Everything else is "recommended"'),
+                modules: z.array(id).min(1).max(40).optional().describe("All of these, in an earlier semester. Leave out what cannot be said that way, the quote is enough then"),
+                quote: line(400).optional().describe("The handbook's own words"),
+                page: z.number().int().positive().optional().describe("Page of the PDF the quote is on"),
+              })
               .strict()
-              .optional(),
+              .optional()
+              .describe("What the handbook says about earlier modules. The order of the chapters or of the model plan says nothing"),
           })
           .strict(),
       )
@@ -156,7 +164,8 @@ export const packSchema = shape.superRefine((p, ctx) => {
 
   p.modules.forEach((m, i) => {
     if (!areas.has(m.area)) fail(["modules", i, "area"], `area "${m.area}" does not exist`);
-    m.requires?.modules.forEach((r) => {
+    if (m.requires && !m.requires.modules && !m.requires.quote) fail(["modules", i, "requires"], "needs modules or a quote");
+    m.requires?.modules?.forEach((r) => {
       if (r === m.id) fail(["modules", i, "requires"], "a module cannot require itself");
       else if (!modules.has(r)) fail(["modules", i, "requires"], `module "${r}" does not exist`);
     });

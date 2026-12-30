@@ -29,12 +29,13 @@ const lines = [
   "6,0 2,7",
   "WiSe25/26 Analysis für WIWI 6,0 2,7 B",
   "QM 02 - Data Science 1",
-  "6,0 5,0",
   "SoSe26 Data Science 1 6,0 5,0",
   "Schlüsselqualifikationen",
   "SK - Schlüsselqualifikation",
   "WiSe25/26 Wirtschafts- und Unternehmensethik 3,0 1,7 A",
   "SoSe26 Praktikum 6,0 Bestanden",
+  "Bisher erreichte Leistungspunkte* 45 / 180",
+  "Vorläufige Durchschnittsnote** 2,1",
 ];
 
 const escape = (s) => s.replace(/[\\()]/g, "\\$&");

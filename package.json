@@ -4,12 +4,14 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "description": "An open-source degree planner that checks your plan against the rules of your degree.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "serve out",
+    "start": "node scripts/start.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -33,7 +35,6 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "playwright-core": "^1.66.1",
-    "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

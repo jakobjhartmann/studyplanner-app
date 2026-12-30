@@ -16,10 +16,10 @@ export function nearestGrade(pack: Pack, value: number): number {
 function split(pack: Pack, plan: Plan) {
   const passed: Weighted[] = [];
   const open: { moduleId: string; weight: number }[] = [];
-  for (const { moduleId, status, grade } of plan.semesters.flatMap((s) => s.entries)) {
+  for (const { moduleId, status, grade, pending } of plan.semesters.flatMap((s) => s.entries)) {
     const weight = pack.weight(moduleId);
     if (weight === 0) continue;
-    if (status === "passed" && grade !== undefined) passed.push({ grade, weight });
+    if (status === "passed" && grade !== undefined && !pending) passed.push({ grade, weight });
     if (status === "planned") open.push({ moduleId, weight });
   }
   return { passed, open };

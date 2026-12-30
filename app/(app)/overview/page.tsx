@@ -28,9 +28,9 @@ export default function OverviewPage() {
         {t.overview.status(t.semester(plan.current), pack.data.short, day(today), demo)}
       </PageTitle>
 
-      <section aria-label={t.overview.progress(result.earned, pack.total)} className="mb-8">
+      <section aria-label={t.overview.progress(result.earned - result.pending, pack.total)} className="mb-8">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-6">
-          <p className="text-xl font-bold">{t.overview.progress(result.earned, pack.total)}</p>
+          <p className="text-xl font-bold">{t.overview.progress(result.earned - result.pending, pack.total)}</p>
           {grade !== null && <p className="text-xl font-bold">{t.overview.average(formatGrade(grade, 2))}</p>}
         </div>
         <div className="flex h-10 gap-[2px] overflow-hidden rounded-[3px] bg-white ring-1 ring-line" aria-hidden>
@@ -46,6 +46,7 @@ export default function OverviewPage() {
               />
             ))}
         </div>
+        {result.pending > 0 && <p className="mt-2 text-[0.9375rem] text-muted">{t.overview.pending(result.pending)}</p>}
         <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
           {result.areas.map((a) => (
             <li key={a.id} data-tone={pack.tone(a.id)} className="flex items-center gap-1.5">

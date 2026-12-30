@@ -2,14 +2,20 @@ import type { Pack } from "./pack";
 import { compareSemesters, termOf } from "./semester";
 import type { Entry, Plan, SemesterId, Term } from "./types";
 
-/** What is wrong, as data. The words come from lib/i18n. */
+/**
+ * What stands out in a plan, as data. The words come from lib/i18n.
+ *
+ * A problem keeps the student from the degree. A note is worth knowing and nothing more. Handbooks
+ * recommend a lot, but only the regulations can refuse something, so a recommendation is neither.
+ */
 export type Finding = {
+  severity: "problem" | "note";
   /** Entries to highlight on the board. */
   entryIds: string[];
 } & (
-  | { kind: "retake"; moduleId: string; waiting: string[] }
-  | { kind: "overload"; semesterId: SemesterId; load: number }
-  | { kind: "order"; moduleId: string; dependents: string[]; strict: boolean; semesterId: SemesterId }
+  | { kind: "retake"; moduleId: string }
+  | { kind: "admission"; moduleId: string; missing: string[]; semesterId: SemesterId }
+  | { kind: "load"; semesterId: SemesterId; load: number }
   | { kind: "term"; moduleId: string; term: Term; semesterId: SemesterId }
 );
 
@@ -24,6 +30,8 @@ export type AreaProgress = {
 
 export type Audit = {
   earned: number;
+  /** The part of `earned` the exam office counts later, once the module around it is finished. */
+  pending: number;
   /** Earned plus planned, each area counted up to what it requires. */
   covered: number;
   areas: AreaProgress[];
@@ -33,7 +41,7 @@ export type Audit = {
   /** Failed modules without a retake in the plan. */
   openRetakes: string[];
   graduation: SemesterId | null;
-  /** Everything required is planned and nothing is in conflict. */
+  /** Everything required is planned and no problem is left. */
   complete: boolean;
 };
 
@@ -64,42 +72,34 @@ export function audit(pack: Pack, plan: Plan): Audit {
 
   const findings: Finding[] = openRetakes.map((moduleId) => ({
     kind: "retake",
+    severity: "problem",
     moduleId,
-    waiting: open.map((o) => o.entry.moduleId).filter((id) => pack.module(id).requires?.modules.includes(moduleId)),
     entryIds: failed.filter((f) => f.entry.moduleId === moduleId).map((f) => f.entry.id),
   }));
 
-  for (const { id } of semesters) {
-    if (compareSemesters(id, plan.current) >= 0 && loads[id] > pack.heaviest) {
-      findings.push({ kind: "overload", semesterId: id, load: loads[id], entryIds: [] });
-    }
-  }
-
-  // One finding per missing prerequisite, so a single misplaced module reads as a single problem.
-  const start = semesters[0] ? termOf(semesters[0].id) : "winter";
-  const tooLate = new Map<string, { dependents: string[]; semester: SemesterId; strict: boolean }>();
+  // Only what is still planned. What somebody has passed was allowed.
   for (const { entry, semester } of open) {
     const { requires } = pack.module(entry.moduleId);
-    for (const needed of requires?.modules ?? []) {
-      const at = semesterOf.get(needed);
-      if (!at || compareSemesters(at, semester) < 0) continue;
-      if (pack.curriculumAllows(start, needed, entry.moduleId)) continue;
-      const known = tooLate.get(needed) ?? { dependents: [], semester: at, strict: false };
-      known.dependents.push(entry.moduleId);
-      known.strict ||= requires!.type === "required";
-      tooLate.set(needed, known);
-    }
+    if (requires?.type !== "required") continue;
+    const missing = (requires.modules ?? []).filter((id) => {
+      const at = semesterOf.get(id);
+      return !at || compareSemesters(at, semester) >= 0;
+    });
+    if (missing.length === 0) continue;
+    findings.push({ kind: "admission", severity: "problem", moduleId: entry.moduleId, missing, semesterId: semester, entryIds: [entry.id] });
   }
-  for (const [moduleId, { dependents, semester, strict }] of tooLate) {
-    // Passed and planned entries carry the module's own id.
-    findings.push({ kind: "order", moduleId, dependents, strict, semesterId: semester, entryIds: [...dependents, moduleId] });
+
+  for (const { id } of semesters) {
+    if (compareSemesters(id, plan.current) >= 0 && loads[id] > pack.heaviest) {
+      findings.push({ kind: "load", severity: "note", semesterId: id, load: loads[id], entryIds: [] });
+    }
   }
 
   for (const { entry, semester } of open) {
     const { id: moduleId, term } = pack.module(entry.moduleId);
-    // A retake only needs the exam, and exams usually run every semester. Only first attempts need the lecture.
-    if (failedIds.has(moduleId) || !term || term === "both" || term === termOf(semester)) continue;
-    findings.push({ kind: "term", moduleId, term, semesterId: semester, entryIds: [entry.id] });
+    // A retake only needs the exam. Only first attempts need the lecture.
+    if (failedIds.has(moduleId) || entry.parts || !term || term === "both" || term === termOf(semester)) continue;
+    findings.push({ kind: "term", severity: "note", moduleId, term, semesterId: semester, entryIds: [entry.id] });
   }
 
   const covered = areas.reduce((n, a) => n + Math.min(a.required, a.earned + a.planned), 0);
@@ -107,12 +107,13 @@ export function audit(pack: Pack, plan: Plan): Audit {
 
   return {
     earned: areas.reduce((n, a) => n + a.earned, 0),
+    pending: counting.filter(({ entry }) => entry.pending).reduce((n, { entry }) => n + creditsOf(entry), 0),
     covered,
     areas,
     loads,
     findings,
     openRetakes,
     graduation: reached ? (semesters.filter((s) => loads[s.id] > 0).at(-1)?.id ?? null) : null,
-    complete: reached && findings.length === 0,
+    complete: reached && findings.every((f) => f.severity !== "problem"),
   };
 }

@@ -9,8 +9,18 @@ const today = muenster.data.demo!.today;
 
 describe("saved profile", () => {
   it("survives a round trip", () => {
-    const profile = { plan: lena(), demo: true, assumptions: { BA: 1.3 }, checklist: ["o-woche"] };
+    const profile = { plan: lena(), demo: true, assumptions: { BA: 1.3 }, checklist: ["o-woche"], own: [] };
     expect(parseProfile(muenster, JSON.parse(JSON.stringify(profile)))).toEqual(profile);
+  });
+
+  it("keeps own achievements and drops entries that belong to nothing", () => {
+    const own = [{ id: "own:schwedisch", name: "Schwedisch", credits: 6, area: "SPEZ" }, { id: "own:x", name: "X", credits: 6, area: "GONE" }];
+    const plan = lena();
+    plan.semesters[0].entries.push(...own.map((m) => ({ id: m.id, moduleId: m.id, status: "passed" as const })));
+    const profile = parseProfile(muenster, { plan, own })!;
+    expect(profile.own).toEqual([own[0]]);
+    expect(profile.plan.semesters[0].entries.map((e) => e.id)).toContain("own:schwedisch");
+    expect(profile.plan.semesters[0].entries.map((e) => e.id)).not.toContain("own:x");
   });
 
   it.each([null, "", {}, { plan: null }, { plan: { current: "2026-2", semesters: [] } }, { plan: { current: "2026-2", semesters: [null] } }])(

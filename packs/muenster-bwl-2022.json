@@ -37,7 +37,7 @@
       "credits": 6,
       "area": "BWL",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["BWL1"]}
+      "requires": {"type": "recommended", "quote": "Der erfolgreiche Besuch der Einführung in die BWL wird empfohlen.", "page": 19}
     },
     {
       "id": "BWL5",
@@ -46,7 +46,7 @@
       "credits": 6,
       "area": "BWL",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["BWL2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Kenntnisse aus dem Modul Grundlagen des Rechnungswesens.", "page": 24}
     },
     {"id": "BWL6", "code": "BWL 6", "name": "Management & Governance", "credits": 6, "area": "BWL", "term": "winter"},
     {"id": "BWL7", "code": "BWL 7", "name": "Strategy Science", "credits": 6, "area": "BWL", "term": "summer"},
@@ -57,7 +57,7 @@
       "credits": 6,
       "area": "BWL",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Kenntnisse aus dem Modul Grundlagen des Rechnungswesens.", "page": 33}
     },
     {
       "id": "BWL9",
@@ -66,7 +66,7 @@
       "credits": 6,
       "area": "BWL",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL1", "BWL2", "BWL8", "VWL1", "VWL2", "QM2-1"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Kenntnisse aus den Modulen Grundlagen der Betriebswirtschaftslehre, Grundlagen des Rechnungswesens, Bilanzen und Steuern, Mikroökonomik, Makroökonomik und Statistik.", "page": 36}
     },
     {
       "id": "BWL10",
@@ -75,7 +75,7 @@
       "credits": 6,
       "area": "BWL",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL3", "QM1", "QM2-1", "QM2-2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module Marketing Management, Analysis, Data Science I und Data Science II.", "page": 39}
     },
     {"id": "VWL1", "code": "VWL 1", "name": "Einführung in die VWL & Mikroökonomik", "credits": 9, "area": "VWL_RECHT", "term": "both"},
     {"id": "VWL2", "code": "VWL 2", "name": "Grundlagen der Makroökonomik", "credits": 6, "area": "VWL_RECHT", "term": "winter"},
@@ -85,7 +85,15 @@
     {"id": "QM2-2", "code": "QM 2", "name": "Data Science 2", "credits": 6, "area": "METHODEN", "term": "winter"},
     {"id": "SK-ETHIK", "code": "SK", "name": "Wirtschafts- und Unternehmensethik", "credits": 3, "area": "SKILLS", "gradeWeight": 6},
     {"id": "SK-1", "code": "SK", "name": "Schlüsselqualifikation I", "credits": 6, "area": "SKILLS", "term": "both", "gradeWeight": 0},
-    {"id": "SK-2", "code": "SK", "name": "Schlüsselqualifikation II oder Praktikum", "credits": 6, "area": "SKILLS", "term": "both", "gradeWeight": 0},
+    {
+      "id": "SK-2",
+      "code": "SK",
+      "name": "Schlüsselqualifikation II oder Praktikum",
+      "credits": 6,
+      "area": "SKILLS",
+      "term": "both",
+      "gradeWeight": 0
+    },
     {
       "id": "TRB1",
       "code": "TRB 1",
@@ -93,7 +101,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["BWL2", "BWL5", "BWL8"]}
+      "requires": {"type": "recommended", "quote": "Recommended: Knowledge from Foundations of Accounting, Management Accounting and Financial Accounting and Taxation", "page": 72}
     },
     {
       "id": "TRB2",
@@ -102,7 +110,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL5"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Erfolgreicher Abschluss der Veranstaltung \"Controlling\". Die Zahl der Teilnehmenden kann beschränkt werden.", "page": 76}
     },
     {
       "id": "TRB3",
@@ -111,7 +119,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL3", "BWL10"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module \"Marketing Management\" und \"Marketing Analytics\".", "page": 78}
     },
     {
       "id": "TRB4",
@@ -120,7 +128,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["BWL5", "BWL8", "BWL9"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module des zweiten Studienjahrs, insbesondere Controlling, Bilanzen und Steuern sowie Corporate Finance.", "page": 80}
     },
     {
       "id": "TRB5",
@@ -129,7 +137,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL4"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Erfolgreicher Abschluss der Veranstaltung \"Investition und Finanzierung\".", "page": 83}
     },
     {
       "id": "TRB6",
@@ -138,7 +146,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "required", "modules": ["BWL9"]}
+      "requires": {"type": "recommended", "quote": "Vorausgesetzt werden die Inhalte des Moduls \"Corporate Finance\". Die Zahl der Teilnehmenden kann beschränkt werden.", "page": 85}
     },
     {"id": "TRB7", "code": "TRB 7", "name": "Grundlagen des Innovationsmanagements", "credits": 6, "area": "SPEZ", "term": "summer"},
     {"id": "TRB8", "code": "TRB 8", "name": "Handels- und Gesellschaftsrecht", "credits": 6, "area": "SPEZ", "term": "both"},
@@ -151,7 +159,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["BWL2", "BWL8"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Kenntnisse aus den Modulen Grundlagen des Rechnungswesens und Bilanzen und Steuern", "page": 99}
     },
     {"id": "TRB12", "code": "TRB 12", "name": "Marketing Strategy in Action", "credits": 6, "area": "SPEZ", "term": "summer"},
     {
@@ -161,7 +169,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["VWL1"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Inhaltliche Kenntnisse aus dem Kernbereich Betriebswirtschaftslehre und Grundlagen der Mikroökonomik.", "page": 105}
     },
     {
       "id": "TRB14",
@@ -170,7 +178,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["QM1", "QM2-1"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Kenntnisse aus dem Modul \"Analysis für Wirtschaftswissenschaften\" sowie der Veranstaltung \"Data Science I\".", "page": 109}
     },
     {"id": "TRB15", "code": "TRB 15", "name": "Preismanagement", "credits": 6, "area": "SPEZ", "term": "winter"},
     {"id": "TRB16", "code": "TRB 16", "name": "Principles of Entrepreneurship", "credits": 6, "area": "SPEZ", "term": "summer"},
@@ -187,7 +195,7 @@
       "name": "Special Topics in Finance A",
       "credits": 6,
       "area": "SPEZ",
-      "requires": {"type": "recommended", "modules": ["BWL4"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Investition und Finanzierung", "page": 135}
     },
     {
       "id": "TRB25",
@@ -195,7 +203,7 @@
       "name": "Special Topics in Finance B",
       "credits": 6,
       "area": "SPEZ",
-      "requires": {"type": "recommended", "modules": ["BWL4"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Investition und Finanzierung", "page": 138}
     },
     {"id": "TRB26", "code": "TRB 26", "name": "Special Topics in Management A", "credits": 6, "area": "SPEZ"},
     {"id": "TRB27", "code": "TRB 27", "name": "Special Topics in Management B", "credits": 6, "area": "SPEZ"},
@@ -211,7 +219,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "both",
-      "requires": {"type": "recommended", "modules": ["BWL8"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Kenntnisse aus dem Modul Bilanzen und Steuern.", "page": 163}
     },
     {
       "id": "TRB34",
@@ -220,7 +228,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["BWL5", "BWL8", "BWL9"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module des zweiten Studienjahrs, insbesondere Controlling, Bilanzen und Steuern sowie Betriebliche Finanzwirtschaft. Die Zahl der Teilnehmenden an dem „INTOP-Seminar“ kann beschränkt werden.", "page": 166}
     },
     {"id": "TRB35", "code": "TRB 35", "name": "Versicherungsmanagement", "credits": 6, "area": "SPEZ", "term": "summer"},
     {
@@ -230,7 +238,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["BWL9"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Modul Corporate Finance", "page": 173}
     },
     {"id": "TRB37", "code": "TRB 37", "name": "Vertiefung Management", "credits": 6, "area": "SPEZ", "term": "summer"},
     {"id": "TRV1", "code": "TRV 1", "name": "Ausgewählte Kapitel der Mikroökonomie 1", "credits": 6, "area": "SPEZ"},
@@ -250,7 +258,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["VWL1", "VWL2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module Grundlagen der Mikroökonomik, Grundlagen der Makroökonomik.", "page": 198}
     },
     {
       "id": "TRV12",
@@ -259,7 +267,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "required", "modules": ["QM2-1", "QM2-2"]}
+      "requires": {"type": "required", "modules": ["QM2-1", "QM2-2"], "quote": "Voraussetzung: Module Data Science 1 und Data Science 2", "page": 200}
     },
     {"id": "TRV13", "code": "TRV 13", "name": "Energieökonomik", "credits": 6, "area": "SPEZ", "term": "summer"},
     {
@@ -269,7 +277,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["QM2-1", "QM2-2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module Data Science 1 und Data Science 2", "page": 206}
     },
     {
       "id": "TRV15",
@@ -278,7 +286,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["VWL2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Makroökonomik", "page": 209}
     },
     {"id": "TRV16", "code": "TRV 16", "name": "Grundlagen der Industrieökonomik", "credits": 6, "area": "SPEZ", "term": "winter"},
     {
@@ -288,7 +296,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["VWL1", "VWL2", "TRV18"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Mikroökonomik I, Makroökonomik I und Angewandte Wirtschaftsforschung: Wirtschaftspolitik und Regulierung.", "page": 216}
     },
     {"id": "TRV18", "code": "TRV 18", "name": "Grundlagen der Wirtschaftspolitik", "credits": 6, "area": "SPEZ", "term": "summer"},
     {"id": "TRV19", "code": "TRV 19", "name": "Handelstheorie und -politik", "credits": 6, "area": "SPEZ", "term": "winter"},
@@ -300,7 +308,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["VWL2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Grundlagen der Makroökonomik", "page": 227}
     },
     {
       "id": "TRV22",
@@ -309,7 +317,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["QM2-1", "QM2-2", "TRV14"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Module Data Science 1, Data Science 2, Fortgeschrittene Statistik.", "page": 230}
     },
     {
       "id": "TRV23",
@@ -318,11 +326,27 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["QM1", "QM2-1", "VWL1", "VWL2"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Mathematik, Statistik, Mikroökonomik I, Makroökonomik I.", "page": 233}
     },
     {"id": "TRV24", "code": "TRV 24", "name": "Ressourcenökonomik", "credits": 6, "area": "SPEZ", "term": "winter"},
-    {"id": "TRV25", "code": "TRV 25", "name": "Seminar Allgemeine Volkswirtschaftslehre I", "credits": 6, "area": "SPEZ", "term": "both"},
-    {"id": "TRV26", "code": "TRV 26", "name": "Seminar Allgemeine Volkswirtschaftslehre II", "credits": 6, "area": "SPEZ", "term": "both"},
+    {
+      "id": "TRV25",
+      "code": "TRV 25",
+      "name": "Seminar Allgemeine Volkswirtschaftslehre I",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "both",
+      "requires": {"type": "recommended", "quote": "Empfohlen: Inhalten der VWL-Veranstaltungen der ersten drei Semester.", "page": 238}
+    },
+    {
+      "id": "TRV26",
+      "code": "TRV 26",
+      "name": "Seminar Allgemeine Volkswirtschaftslehre II",
+      "credits": 6,
+      "area": "SPEZ",
+      "term": "both",
+      "requires": {"type": "recommended", "quote": "Empfohlen: Inhalten der VWL-Veranstaltungen der ersten drei Semester.", "page": 241}
+    },
     {"id": "TRV27", "code": "TRV 27", "name": "Sozialpolitik", "credits": 6, "area": "SPEZ", "term": "winter"},
     {"id": "TRV28", "code": "TRV 28", "name": "Spieltheorie", "credits": 6, "area": "SPEZ", "term": "summer"},
     {"id": "TRV29", "code": "TRV 29", "name": "Sportökonomik", "credits": 6, "area": "SPEZ", "term": "summer"},
@@ -334,7 +358,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "winter",
-      "requires": {"type": "recommended", "modules": ["VWL1", "TRV16", "TRV28"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Grundlagen der Mikroökonomik, Industrieökonomik, Spieltheorie", "page": 256}
     },
     {
       "id": "TRV32",
@@ -343,7 +367,7 @@
       "credits": 6,
       "area": "SPEZ",
       "term": "summer",
-      "requires": {"type": "recommended", "modules": ["VWL1", "TRV16", "TRV28"]}
+      "requires": {"type": "recommended", "quote": "Empfohlen: Mikroökonomik, Industrieökonomik, Spieltheorie", "page": 259}
     },
     {"id": "TRV33", "code": "TRV 33", "name": "Wettbewerb und Regulierung", "credits": 6, "area": "SPEZ", "term": "summer"},
     {"id": "TRW1", "code": "TRW 1", "name": "Datenmanagement", "credits": 6, "area": "SPEZ", "term": "summer"},

@@ -49,7 +49,7 @@ const jumpBetweenSemesters: KeyboardCoordinateGetter = (event, { context, curren
   return next ? { x: next.rect.left + 4, y: next.rect.top + next.rect.height / 3 } : currentCoordinates;
 };
 
-export function Planner({ catalog = true }: { catalog?: boolean }) {
+export function Planner() {
   const { pack, plan } = useApp();
   const { t } = useI18n();
   const result = useMemo(() => audit(pack, plan), [pack, plan]);
@@ -113,7 +113,7 @@ export function Planner({ catalog = true }: { catalog?: boolean }) {
           {open ? (
             <EntryDetail key={open.entry.id} {...open} onClose={() => setSelected(null)} />
           ) : (
-            catalog && <ModulePicker retakes={result.openRetakes} />
+            <ModulePicker audit={result} />
           )}
         </div>
       </div>

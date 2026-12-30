@@ -65,6 +65,16 @@ describe("reading a pack", () => {
     expect(result.ok && result.data.grades).toEqual({ passing: [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4], fail: 5 });
   });
 
+  it.each(["required", "recommended"] as const)("wants modules or the handbook's words for something %s", (type) => {
+    const pack = tiny();
+    pack.modules[1].requires = { type };
+    expect(readPack(JSON.stringify(pack))).toMatchObject({ ok: false });
+    pack.modules[1].requires = { type, quote: "One of the two basic modules", page: 4 };
+    expect(readPack(JSON.stringify(pack))).toMatchObject({ ok: true });
+    // Without a list there is nothing to check, so the plan stays quiet.
+    expect(audit(createPack(pack), newPlan(createPack(pack), { start: "2030-2", current: "2030-2", prefill: true })).findings).toEqual([]);
+  });
+
   const broken: [string, (p: PackData) => void, RegExp][] = [
     ["wrong format", (p) => void (p.format = "studypack/9" as never), /format/],
     ["areas that do not add up", (p) => void (p.areas[0].credits = 25), /add up to 55 credits, credits.total says 60/],
@@ -116,7 +126,7 @@ describe("a degree of another shape", () => {
     plan = addModule(plan, "a", "2031-1");
     plan = addModule(plan, "c", "2030-2");
     const result = audit(pack, plan);
-    expect(result.findings.map((f) => f.kind)).toEqual(["overload", "order", "term"]);
+    expect(result.findings.map((f) => f.kind)).toEqual(["admission", "load", "term"]);
     expect(result.areas.map((a) => a.missing)).toEqual([0, 0, 10]);
     expect(typicalGrade(pack, "a")).toBe(2);
     expect(project(pack, plan, () => 2)).toEqual({ expected: 2, best: 1, worst: 3 });
@@ -126,10 +136,9 @@ describe("a degree of another shape", () => {
 
 describe("texts", () => {
   it("say the same in both languages", () => {
-    const plan = addModule(lena(), "QM2-1", "2027-1");
-    const [finding] = audit(muenster, plan).findings;
-    expect(i18n("de").t.finding(muenster, finding)[0]).toBe("Data Science 1 kommt zu spät");
-    expect(i18n("en").t.finding(muenster, finding)[0]).toContain("Data Science 1");
+    const [finding] = audit(muenster, lena()).findings;
+    expect(i18n("de").t.finding(muenster, finding)[0]).toBe("Data Science 1 ist noch offen");
+    expect(i18n("en").t.finding(muenster, finding)[0]).toBe("Data Science 1 is still open");
     expect(i18n("en").t.semester("2026-2")).not.toBe(i18n("de").t.semester("2026-2"));
     expect(i18n("de").grade(2.3)).toBe("2,3");
     expect(i18n("en").grade(2.3)).toBe("2.3");

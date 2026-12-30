@@ -232,6 +232,7 @@
             "maximum": 120
           },
           "requires": {
+            "description": "What the handbook says about earlier modules. The order of the chapters or of the model plan says nothing",
             "type": "object",
             "properties": {
               "type": {
@@ -239,9 +240,11 @@
                 "enum": [
                   "recommended",
                   "required"
-                ]
+                ],
+                "description": "\"required\" only if the regulations refuse admission without it. Everything else is \"recommended\""
               },
               "modules": {
+                "description": "All of these, in an earlier semester. Leave out what cannot be said that way, the quote is enough then",
                 "minItems": 1,
                 "maxItems": 40,
                 "type": "array",
@@ -249,11 +252,22 @@
                   "type": "string",
                   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$"
                 }
+              },
+              "quote": {
+                "description": "The handbook's own words",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "page": {
+                "description": "Page of the PDF the quote is on",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
               }
             },
             "required": [
-              "type",
-              "modules"
+              "type"
             ],
             "additionalProperties": false
           }

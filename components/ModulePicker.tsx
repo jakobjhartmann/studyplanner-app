@@ -4,12 +4,14 @@ import { useDraggable } from "@dnd-kit/core";
 import { Search } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import type { Module } from "@/lib/domain/pack";
+import type { Audit } from "@/lib/domain/audit";
 import { addModule, placedModuleIds } from "@/lib/domain/plan";
 import { compareSemesters } from "@/lib/domain/semester";
 import { summaryOf } from "@/lib/domain/statistics";
 import type { SemesterId } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n";
-import { updatePlan, useApp } from "@/lib/store";
+import { addOwn, updatePlan, useApp } from "@/lib/store";
+import { ownModule } from "@/lib/transcript/transcript";
 import { BlockContent, blockProps } from "./ModuleBlock";
 
 const VISIBLE = 12;
@@ -86,15 +88,17 @@ export function RetakeTray({ moduleIds }: { moduleIds: string[] }) {
   );
 }
 
-export function ModulePicker({ retakes }: { retakes: string[] }) {
+export function ModulePicker({ audit }: { audit: Audit }) {
   const { pack, plan } = useApp();
-  const { t, percent } = useI18n();
+  const { t, text, percent } = useI18n();
   const [query, setQuery] = useState("");
+  const [area, setArea] = useState("");
+  const { openRetakes } = audit;
   const deferred = useDeferredValue(query);
   const free = useMemo(() => {
     const placed = placedModuleIds(plan);
-    return pack.modules.filter((m) => !placed.has(m.id) && !retakes.includes(m.id) && matches(m, deferred));
-  }, [pack, plan, retakes, deferred]);
+    return pack.modules.filter((m) => !placed.has(m.id) && !openRetakes.includes(m.id) && (!area || m.area === area) && matches(m, deferred));
+  }, [pack, plan, openRetakes, area, deferred]);
 
   return (
     <section className="panel p-4" aria-label={t.plan.add} data-testid="picker">
@@ -110,6 +114,14 @@ export function ModulePicker({ retakes }: { retakes: string[] }) {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+      <select className="field mt-2 w-full" name="area" aria-label={t.modules.area} value={area} onChange={(e) => setArea(e.target.value)}>
+        <option value="">{t.plan.allAreas}</option>
+        {audit.areas.map((a) => (
+          <option key={a.id} value={a.id}>
+            {t.plan.areaMissing(text(pack.area(a.id).name), a.missing)}
+          </option>
+        ))}
+      </select>
       <ul className="mt-3 grid max-h-[26rem] gap-3 overflow-y-auto pr-1">
         {free.slice(0, VISIBLE).map((m) => {
           const stats = summaryOf(pack, m.id);
@@ -128,6 +140,66 @@ export function ModulePicker({ retakes }: { retakes: string[] }) {
       </ul>
       {free.length === 0 && <p className="text-[0.9375rem] text-muted">{t.plan.noMatch}</p>}
       {free.length > VISIBLE && <p className="mt-3 text-[0.8125rem] text-muted">{t.plan.more(free.length - VISIBLE)}</p>}
+      <OwnEntry />
     </section>
+  );
+}
+
+/** For what no handbook lists: courses from abroad, language courses, internships. */
+function OwnEntry() {
+  const { pack, plan } = useApp();
+  const { t, text } = useI18n();
+  return (
+    <details className="mt-4 border-t border-line pt-3">
+      <summary className="text-[0.9375rem] font-semibold text-action">{t.plan.own}</summary>
+      <p className="mt-1 text-sm text-muted">{t.plan.ownHint}</p>
+      <form
+        className="mt-3 grid grid-cols-2 gap-3 text-sm font-semibold"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          const value = (name: string) => String(form.get(name)).trim();
+          const grade = value("grade") ? Number(value("grade").replace(",", ".")) : undefined;
+          addOwn(ownModule(value("name"), value("area"), Number(value("credits")), grade !== undefined), value("semester") as SemesterId, grade);
+          e.currentTarget.reset();
+        }}
+      >
+        <label className="col-span-2 grid gap-1">
+          {t.plan.ownName}
+          <input name="name" required maxLength={120} className="field w-full font-normal" />
+        </label>
+        <label className="grid gap-1">
+          {t.plan.ownCredits}
+          <input name="credits" type="number" required min={0.5} max={60} step={0.5} className="field w-full font-normal" />
+        </label>
+        <label className="grid gap-1">
+          {t.plan.ownGrade}
+          <input name="grade" inputMode="decimal" pattern="[0-9]([.,][0-9]{1,2})?" className="field w-full font-normal" />
+        </label>
+        <label className="col-span-2 grid gap-1">
+          {t.modules.area}
+          <select name="area" className="field w-full font-normal">
+            {pack.areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {text(a.name)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="col-span-2 grid gap-1">
+          {t.plan.semester}
+          <select name="semester" className="field w-full font-normal" defaultValue={plan.current}>
+            {plan.semesters.map((s) => (
+              <option key={s.id} value={s.id}>
+                {t.semester(s.id)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" className="btn col-span-2">
+          {t.plan.ownAction}
+        </button>
+      </form>
+    </details>
   );
 }

@@ -55,6 +55,11 @@ export function setResult(plan: Plan, entryId: string, status: EntryStatus, grad
   return mapEntries(plan, (entries) => entries.map((e) => (e.id === entryId ? next : e)));
 }
 
+/** The exam office has started to count it. */
+export function settle(plan: Plan, entryId: string): Plan {
+  return mapEntries(plan, (entries) => entries.map((e) => (e.id === entryId ? { ...e, pending: undefined } : e)));
+}
+
 export function addSemester(plan: Plan): Plan {
   const last = [...plan.semesters].sort((a, b) => compareSemesters(a.id, b.id)).at(-1);
   if (!last) return plan;
@@ -91,15 +96,23 @@ export function advance(plan: Plan, now: SemesterId): Plan {
   return next;
 }
 
-type Start = { start: SemesterId; current: SemesterId; prefill: boolean };
+type Start = {
+  start: SemesterId;
+  current: SemesterId;
+  /** Fill in the official curriculum from the current semester on. */
+  prefill: boolean;
+  /** The student says that everything up to now went by the curriculum. Never assumed. */
+  passedSoFar?: boolean;
+};
 
 /** A new student's plan: empty, or filled in from the official curriculum. */
-export function newPlan(pack: Pack, { start, current, prefill }: Start): Plan {
+export function newPlan(pack: Pack, { start, current, prefill, passedSoFar = false }: Start): Plan {
   const official = (prefill && pack.data.curriculum?.[termOf(start)]) || [];
   const length = Math.max(official.length, Math.ceil(pack.total / pack.perSemester));
   let plan: Plan = { current, semesters: [] };
   for (let id = start, i = 0; i < length || compareSemesters(id, current) <= 0; id = nextSemester(id), i += 1) {
     plan.semesters.push({ id, entries: [] });
+    if (compareSemesters(id, current) < 0 && !passedSoFar) continue;
     for (const moduleId of official[i] ?? []) plan = addModule(plan, moduleId, id);
   }
   return plan;

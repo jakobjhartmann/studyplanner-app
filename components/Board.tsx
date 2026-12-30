@@ -20,7 +20,7 @@ export function Board({ plan, audit, selected, onSelect }: BoardProps) {
   const { t, number } = useI18n();
   const norm = pack.perSemester;
   const semesters = [...plan.semesters].sort((a, b) => compareSemesters(a.id, b.id));
-  const flagged = new Set(audit.findings.flatMap((f) => f.entryIds));
+  const flagged = new Set(audit.findings.filter((f) => f.severity === "problem").flatMap((f) => f.entryIds));
   // Leave headroom above the line, so an overfull semester has somewhere to stick out.
   const tallest = Math.max(norm + 8, ...Object.values(audit.loads).map((n) => n + 2));
 
@@ -109,7 +109,7 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
           style={{ height: `calc(${norm} * var(--u) - 2px)` }}
         />
         {semester.entries.length === 0 && (
-          <p className="px-2 py-4 text-center text-sm text-muted">{t.plan.empty}</p>
+          <p className="px-2 py-4 text-center text-sm text-muted">{phase < 0 ? t.plan.emptyPast : t.plan.empty}</p>
         )}
         {/* Stacked from the ground up: the first module of a semester sits at the bottom. */}
         {[...counting].reverse().map((entry) => (
@@ -137,7 +137,7 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
             </button>
           )}
         </p>
-        <p className={`text-sm ${over ? "font-bold text-alert" : "text-muted"}`}>
+        <p className={`text-sm ${over ? "font-bold" : "text-muted"}`}>
           {t.plan.load(load, norm)}
           {phase === 0 && <span className="ml-1.5 font-semibold text-action">{t.plan.now}</span>}
         </p>

@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { moveEntry, removeEntry, setResult } from "@/lib/domain/plan";
+import { moveEntry, removeEntry, setResult, settle } from "@/lib/domain/plan";
 import { compareSemesters } from "@/lib/domain/semester";
 import { summaryOf } from "@/lib/domain/statistics";
 import type { Entry, SemesterId } from "@/lib/domain/types";
@@ -51,6 +51,35 @@ export function EntryDetail({ entry, semester, onClose }: Props) {
       </p>
       {stats && (
         <p className="mt-2 text-[0.9375rem]">{t.plan.statistics(percent(stats.failRate), stats.participants, t.semester(since))}</p>
+      )}
+
+      {entry.pending && (
+        <div className="mt-3 text-[0.9375rem]">
+          <p>{t.plan.pendingText}</p>
+          <button type="button" className="btn mt-2" onClick={() => updatePlan((p) => settle(p, entry.id))}>
+            {t.plan.settle}
+          </button>
+        </div>
+      )}
+      {entry.parts && (
+        <div className="mt-4 text-[0.9375rem]">
+          <h3 className="text-sm font-semibold">{t.plan.exams}</h3>
+          <ul className="mt-1 divide-y divide-line border-y border-line">
+            {entry.parts.map((part) => (
+              <li key={`${part.name}-${part.semester}`} className="flex justify-between gap-3 py-1.5">
+                <span className="min-w-0">
+                  {part.name}
+                  <span className="block text-sm text-muted">
+                    {t.semester(part.semester)}, {t.credits(part.credits)}
+                  </span>
+                </span>
+                <span className={`shrink-0 ${part.passed ? "" : "font-semibold text-alert"}`}>
+                  {!part.passed ? t.plan.failed : part.grade === undefined ? t.plan.passed : formatGrade(part.grade)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {entry.status !== "failed" && (

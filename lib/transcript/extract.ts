@@ -1,5 +1,5 @@
-/** PDF to text in the browser. The file is never uploaded. */
-export async function extractText(file: Blob): Promise<string> {
+/** The text of every page of a PDF. Happens in the browser. */
+export async function extractPages(file: Blob): Promise<string[]> {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
   const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
@@ -10,7 +10,7 @@ export async function extractText(file: Blob): Promise<string> {
       const { items } = await (await doc.getPage(p)).getTextContent();
       pages.push(joinLines(items.filter((i) => "str" in i)));
     }
-    return pages.join("\n");
+    return pages;
   } finally {
     await task.destroy();
   }

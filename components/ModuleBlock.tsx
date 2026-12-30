@@ -1,13 +1,13 @@
 "use client";
 
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, Hourglass } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Pack } from "@/lib/domain/pack";
 import type { EntryStatus } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 
-type Props = { moduleId: string; status: EntryStatus; grade?: number; flagged?: boolean; selected?: boolean };
+type Props = { moduleId: string; status: EntryStatus; grade?: number; pending?: true; flagged?: boolean; selected?: boolean };
 
 const CLAMP = ["line-clamp-1", "line-clamp-1", "line-clamp-2", "line-clamp-3"];
 /** Lines of text that fit into a block of this height. */
@@ -29,7 +29,7 @@ export function blockProps(pack: Pack, { moduleId, status, flagged, selected }: 
   };
 }
 
-export function BlockContent({ moduleId, status, grade, flagged }: Props) {
+export function BlockContent({ moduleId, status, grade, pending, flagged }: Props) {
   const { pack } = useApp();
   const { t, text, number, grade: formatGrade } = useI18n();
   const m = pack.module(moduleId);
@@ -56,9 +56,10 @@ export function BlockContent({ moduleId, status, grade, flagged }: Props) {
         <span aria-label={t.credits(m.credits)}>{number(m.credits)}</span>
         {status === "passed" && (
           <span className="flex items-center gap-0.5 font-semibold">
-            {grade ? formatGrade(grade) : <Check size={14} strokeWidth={3} aria-label={t.plan.passed} />}
+            {grade ? formatGrade(grade) : pending ? null : <Check size={14} strokeWidth={3} aria-label={t.plan.passed} />}
           </span>
         )}
+        {pending && <Hourglass size={13} strokeWidth={2.5} aria-label={t.plan.pending} />}
         {flagged && <AlertTriangle size={15} strokeWidth={2.5} className="text-alert" aria-label={t.plan.hint} />}
       </span>
     </>

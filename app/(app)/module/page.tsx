@@ -64,12 +64,7 @@ function ModuleView() {
             ))}
           </dl>
           <PlanStatus moduleId={id} />
-          <ModuleLinks
-            title={m.requires?.type === "required" ? t.module.required : t.module.recommended}
-            modules={(m.requires?.modules ?? []).map(pack.module)}
-            empty={t.module.noRequired}
-          />
-          <ModuleLinks title={t.module.helps} modules={pack.dependentsOf(id)} empty={t.module.noHelps} />
+          <Handbook module={m} />
         </div>
       </div>
     </>
@@ -93,22 +88,37 @@ function PlanStatus({ moduleId }: { moduleId: string }) {
   );
 }
 
-function ModuleLinks({ title, modules, empty }: { title: string; modules: Module[]; empty: string }) {
+/** The handbook in its own words, and whether it means it. */
+function Handbook({ module: { id, requires } }: { module: Module }) {
   const { pack } = useApp();
+  const { t } = useI18n();
+  if (pack.isOwn(id)) return <p className="text-muted">{t.module.ownEntry}</p>;
   return (
-    <section>
-      <h2 className="text-lg font-bold">{title}</h2>
-      {modules.length === 0 && <p className="mt-1 text-muted">{empty}</p>}
-      <ul className="mt-1">
-        {modules.map((m) => (
-          <li key={m.id} data-tone={pack.tone(m.area)} className="flex items-center gap-2.5 border-b border-line py-2">
-            <span aria-hidden className="swatch" />
-            <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="hover:underline">
-              {m.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section data-testid="handbook">
+      <h2 className="text-lg font-bold">{t.module.handbook}</h2>
+      {!requires && <p className="mt-1 text-muted">{t.module.noRequired}</p>}
+      {requires?.quote && (
+        <blockquote className="mt-2 border-l-4 border-line pl-3">
+          <p lang="de">{t.module.quote(requires.quote)}</p>
+          {requires.page && <footer className="mt-0.5 text-sm text-muted">{t.module.page(requires.page)}</footer>}
+        </blockquote>
+      )}
+      {requires && (
+        <>
+          <p className={`mt-3 font-semibold ${requires.type === "required" ? "text-alert" : ""}`}>{t.module[requires.type]}</p>
+          <p className="text-[0.9375rem] text-muted">{requires.type === "recommended" ? t.module.recommendedText : requires.modules ? t.module.requiredText : t.module.requiredUnchecked}</p>
+          <ul className="mt-2">
+            {(requires.modules ?? []).map(pack.module).map((m) => (
+              <li key={m.id} data-tone={pack.tone(m.area)} className="flex items-center gap-2.5 border-b border-line py-2">
+                <span aria-hidden className="swatch" />
+                <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="hover:underline">
+                  {m.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

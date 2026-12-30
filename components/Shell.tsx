@@ -89,7 +89,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </ul>
           </nav>
           <div className="ml-auto flex min-w-0 items-center gap-2">
-            <Link href="/programs" className="btn min-w-0 px-3" title={t.nav.program} aria-label={`${t.nav.program}: ${pack.data.short}`}>
+            <Link href="/#degree" className="btn min-w-0 px-3" title={t.nav.program} aria-label={`${t.nav.program}: ${pack.data.short}`}>
               <span className="max-w-[9.5rem] truncate sm:max-w-[14rem] xl:max-w-[10rem] 2xl:max-w-[18rem]">{pack.data.short}</span>
               <ChevronsUpDown size={15} aria-hidden className="shrink-0 text-muted" />
             </Link>

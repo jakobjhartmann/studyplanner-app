@@ -1,13 +1,15 @@
 /** A study pack with the lookups the rest of the app needs. Everything specific to a degree comes from here. */
 import { GERMAN_GRADES } from "../pack/defaults";
 import type { PackData, PackFile } from "../pack/schema";
-import type { Term } from "./types";
 
 export type Area = PackData["areas"][number];
 export type Module = PackData["modules"][number];
 export type ExamStatistic = NonNullable<PackData["statistics"]>[string][number];
 export type Deadline = NonNullable<PackData["deadlines"]>[number];
 export type ChecklistStep = NonNullable<PackData["checklist"]>[number];
+
+/** Ids of a student's own entries start with this, so they never meet an id from a handbook. */
+export const OWN = "own:";
 
 export type Pack = {
   data: PackData;
@@ -23,21 +25,22 @@ export type Pack = {
   gradeSteps: number[];
   has: (moduleId: string) => boolean;
   module: (moduleId: string) => Module;
+  /** Entered by the student or read from a transcript, not part of the handbook. */
+  isOwn: (moduleId: string) => boolean;
   area: (areaId: string) => Area;
   /** Position of the area. Decides its colour. */
   tone: (areaId: string) => number;
-  /** Modules that build on the given one. */
-  dependentsOf: (moduleId: string) => Module[];
   statistics: (moduleId: string) => ExamStatistic[];
   /** Usually the credits. 0 for ungraded modules. */
   weight: (moduleId: string) => number;
   /** Share of the final grade, 0 to 1. */
   share: (moduleId: string) => number;
-  curriculumAllows: (start: Term, prerequisite: string, moduleId: string) => boolean;
 };
 
-export function createPack(file: PackFile): Pack {
-  const data: PackData = { ...file, grades: file.grades ?? GERMAN_GRADES };
+/** `own` are achievements the handbook does not list: courses from abroad, language courses, internships. */
+export function createPack(file: PackFile, own: Module[] = []): Pack {
+  const base: PackData = { ...file, grades: file.grades ?? GERMAN_GRADES };
+  const data: PackData = own.length ? { ...base, modules: [...base.modules, ...own] } : base;
   const modules = new Map(data.modules.map((m) => [m.id, m]));
   const areas = new Map(data.areas.map((a, i) => [a.id, { area: a, tone: i }]));
   const statistics = new Map(Object.entries(data.statistics ?? {}));
@@ -64,21 +67,11 @@ export function createPack(file: PackFile): Pack {
     gradeSteps: [...data.grades.passing, data.grades.fail],
     has: (id) => modules.has(id),
     module: moduleById,
+    isOwn: (id) => id.startsWith(OWN),
     area: (id) => areas.get(id)!.area,
     tone: (id) => areas.get(id)!.tone,
-    dependentsOf: (id) => data.modules.filter((m) => m.requires?.modules.includes(id)),
     statistics: (id) => statistics.get(id) ?? [],
     weight,
     share: (id) => weight(id) / (data.credits.gradeWeightTotal ?? data.credits.total),
-    /**
-     * Handbooks recommend some modules "before" others that their own curriculum places in the same or a
-     * later semester. Where the official plan breaks the recommendation, so may the student.
-     */
-    curriculumAllows: (start, prerequisite, id) => {
-      const plan = data.curriculum?.[start] ?? [];
-      const at = (m: string) => plan.findIndex((semester) => semester.includes(m));
-      const [before, after] = [at(prerequisite), at(id)];
-      return before !== -1 && after !== -1 && before >= after;
-    },
   };
 }

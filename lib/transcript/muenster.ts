@@ -1,126 +1,163 @@
 /**
- * Reads a "Datenblatt" (transcript of records) from the University of Münster. Packs opt in with
- * `"transcript": "muenster"`. Another university needs its own reader next to this one.
+ * Reads a "Datenblatt" of the School of Business and Economics in Münster. Packs opt in with
+ * `"transcript": "muenster"`. Works on the text layer, so it can be tested without a PDF:
  *
- * Works on plain text, so it can be tested without a PDF. A module header is followed by its
- * credits and grade, then by one line per exam:
- *
- *   BWL 02 - Grundlagen des Rechnungswesens
- *   6,0 2,3
- *   SoSe24 Rechnungswesen 6,0 2,3 B
+ *   Betriebswirtschaftslehre                      a group, which tells the area
+ *   BWL 02 - Grundlagen des Rechnungswesens       a module
+ *   6,0 2,3                                       its credits and grade, printed once it is finished
+ *   SoSe24 Rechnungswesen 6,0 2,3 B               its exams
  */
-import type { Module, Pack } from "../domain/pack";
-import { compareSemesters, nextSemester, parseSemesterLabel } from "../domain/semester";
-import type { Entry, Plan, SemesterId } from "../domain/types";
+import { OWN, type Module, type Pack } from "../domain/pack";
+import { weightedMean } from "../domain/gpa";
+import { compareSemesters, parseSemesterLabel } from "../domain/semester";
+import type { Part, SemesterId } from "../domain/types";
+import { cut, ownModule, type Row, type Transcript } from "./transcript";
 
-export type RecognizedModule = { module: Module; semester: SemesterId; grade?: number; failed?: boolean };
-export type Transcript = { recognized: RecognizedModule[]; unknown: string[] };
+type Result = { grade?: number; passed: boolean };
+type Exam = Part;
+type Block = { title: string; group: string; summary?: Result & { credits: number }; exams: Exam[] };
 
-type Exam = { semester: SemesterId; name: string; ects: number; grade?: number; failed: boolean };
-type Block = { code: string; name: string; grade?: number; exams: Exam[] };
-
-const HEADER = /^([A-ZÄÖÜ]{1,3} ?\d{1,2}|SK) ?- ?(.+)$/;
+/** Groups on the transcript, and the area of the handbook they belong to. */
+const GROUPS: [pattern: RegExp, area: string][] = [
+  [/^Betriebswirtschaftslehre$/, "BWL"],
+  [/^Volkswirtschaftslehre/, "VWL_RECHT"],
+  [/^Quantitative Methoden|^Methoden/, "METHODEN"],
+  [/^Schlüsselqualifikation/, "SKILLS"],
+  [/^Spezialisierung|^Allgemeine Studien|^Freie Wahl|^Wahlpflicht/, "SPEZ"],
+  [/^Bachelorarbeit/, "THESIS"],
+];
 const EXAM = /^((?:WiSe|SoSe) ?\d{2}(?:\/\d{2})?) ?(.+)$/;
-const DECIMAL = /\d{1,2},\d/g;
+const RESULT = String.raw`(\d,\d|nicht bestanden|bestanden|anerkannt)`;
+const VALUES = new RegExp(String.raw`^(.*?)\s*(\d{1,3},\d)\s*${RESULT}?\s*[A-F]?$`, "i");
+const SUMMARY = new RegExp(String.raw`^(\d{1,2},\d)\s*${RESULT}$`, "i");
+const NOISE = /^(Modul|Prüfungsbezeichnung|LP Note ECTS-|Grade|LP|Note)$|^Matrikelnummer|^Note:|^\*|^Seite|^Das Dokument|Prüfungsamt|Prüfungsanspruch|^Erbrachte Leistungspunkte|^Vorläufige|^Bisher|: (nicht )?zugelassen$/i;
+const RECOGNISED = /\s*\(Anerkannte Leistung[^)]*\)/i;
 
 const toNumber = (s: string) => Number(s.replace(",", "."));
-const normalize = (s: string) => s.toLowerCase().replace(/[^a-zäöüß0-9]/g, "");
-const normalizeCode = (s: string) => s.replace(/\s+/g, "").replace(/([A-Z])0+(\d)/, "$1$2").toUpperCase();
+const plain = (s: string) => s.toLowerCase().replace(/[^a-zäöüß0-9]/g, "");
+const codeOf = (title: string) => /^([A-ZÄÖÜ]{1,3}) ?0*(\d{1,2}) ?-/.exec(title)?.slice(1).join("");
+const nameOf = (title: string) => title.replace(/^[A-ZÄÖÜ]{1,3} ?\d{0,2} ?- ?/, "").trim();
 
-const isFail = (grade?: number) => grade !== undefined && grade > 4;
-
-/** Credits and grade from "6,0 2,3 B". Names may end in a digit ("Data Science 1 6,0 1,7"). */
-function numbers(text: string): Omit<Exam, "semester"> | null {
-  const match = /^(.*?)\s*(\d{1,2},\d)\s*(?:(\d,\d)|(nicht bestanden)|bestanden|anerkannt)?\s*[A-E]?$/i.exec(text);
-  if (!match) return null;
-  let [, name, ects] = match;
-  // Without a space the extractor glues them together: "Data Science 16,0" is module 1 with 6,0.
-  if (toNumber(ects) > 15) {
-    name += ects[0];
-    ects = ects.slice(1);
-  }
-  const grade = match[3] ? toNumber(match[3]) : undefined;
-  return { name: name.trim(), ects: toNumber(ects), grade, failed: isFail(grade) || Boolean(match[4]) };
+function resultOf(text: string | undefined): Result {
+  if (!text) return { passed: true };
+  if (/\d/.test(text)) return { grade: toNumber(text), passed: toNumber(text) <= 4 };
+  return { passed: !/^nicht/i.test(text) };
 }
 
-function readBlocks(text: string): Block[] {
-  const lines = text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+function readExam(line: string): Exam | null {
+  const [, label, rest] = EXAM.exec(line) ?? [];
+  const semester = label && parseSemesterLabel(label);
+  const values = rest && VALUES.exec(rest);
+  if (!semester || !values) return null;
+  let [, name, credits] = values;
+  // Without a space the PDF glues them together: "Data Science 16,0" is module 1 with 6,0.
+  if (toNumber(credits) > 15) {
+    name += credits[0];
+    credits = credits.slice(1);
+  }
+  return { name: name.replace(RECOGNISED, "").trim(), semester, credits: toNumber(credits), ...resultOf(values[3]) };
+}
+
+function readBlocks(lines: string[]): { blocks: Block[]; unread: string[] } {
   const blocks: Block[] = [];
+  const unread: string[] = [];
+  let group = "";
   lines.forEach((line, i) => {
-    const header = HEADER.exec(line);
-    if (header) {
-      const block: Block = { code: normalizeCode(header[1]), name: header[2].trim(), exams: [] };
-      const summary = lines[i + 1];
-      if (summary && !EXAM.test(summary)) {
-        const found = summary.match(DECIMAL);
-        if (found && found.length >= 2) block.grade = toNumber(found[1]);
-      }
-      blocks.push(block);
+    const area = GROUPS.find(([pattern]) => pattern.test(line))?.[1];
+    if (EXAM.test(line)) {
+      const exam = readExam(line);
+      if (exam && blocks.length) blocks.at(-1)!.exams.push(exam);
+      else unread.push(line);
       return;
     }
-    const exam = EXAM.exec(line);
-    const semester = exam && parseSemesterLabel(exam[1]);
-    const values = exam && numbers(exam[2]);
-    if (semester && values) blocks.at(-1)?.exams.push({ semester, ...values });
+    const summary = SUMMARY.exec(line);
+    if (summary) {
+      const block = blocks.at(-1);
+      if (block && block.exams.length === 0) block.summary = { credits: toNumber(summary[1]), ...resultOf(summary[2]) };
+      return;
+    }
+    const next = lines[i + 1] ?? "";
+    if (EXAM.test(next) || SUMMARY.test(next)) blocks.push({ title: line, group, exams: [] });
+    else if (area) group = area;
   });
-  return blocks;
+  return { blocks, unread };
 }
 
-function matchModule({ modules }: Pack, code: string, name: string): Module | undefined {
-  const wanted = normalize(name);
-  return (
-    modules.find((m) => normalize(m.name) === wanted) ??
-    // Only core modules have codes that stay stable between handbook versions.
-    modules.find((m) => /^(BWL|VWL|R|QM1)\d*$/.test(m.id) && m.id === code)
-  );
+/** Module numbers stay the same between handbooks, names change. Electives have no number, so they need the exact name. */
+function fromHandbook({ modules }: Pack, title: string): Module | undefined {
+  const wanted = plain(nameOf(title));
+  return modules.find((m) => plain(m.name) === wanted) ?? modules.find((m) => /^(BWL|VWL|R|QM1)\d*$/.test(m.id) && m.id === codeOf(title));
+}
+
+const latest = (exams: Exam[]): SemesterId => exams.map((e) => e.semester).sort(compareSemesters).at(-1)!;
+
+/** One exam can appear several times. A pass replaces the failed attempts before it. */
+function attempts(exams: Exam[]): Exam[] {
+  const best = new Map<string, Exam>();
+  for (const exam of exams) if (!best.get(exam.name)?.passed) best.set(exam.name, exam);
+  return [...best.values()];
+}
+
+function rowsOf(pack: Pack, block: Block): Row[] {
+  const { summary, title } = block;
+  const exams = attempts(block.exams);
+  if (exams.length === 0) return [];
+  const counted = summary?.passed ?? false;
+  const known = fromHandbook(pack, title);
+  if (known) {
+    const done = exams.filter((e) => e.passed);
+    // Without a summary the module is only finished if its exams already add up to all its credits.
+    const complete = summary ? summary.passed : done.reduce((n, e) => n + e.credits, 0) >= known.credits;
+    const status = complete ? "passed" : done.length ? "started" : "failed";
+    const grade = summary?.grade ?? (exams.length === 1 ? exams[0].grade : undefined);
+    return [
+      {
+        module: known,
+        name: nameOf(title),
+        status,
+        semester: latest(status === "failed" ? exams : done),
+        ...(complete && grade !== undefined ? { grade } : {}),
+        counted: complete,
+        parts: exams,
+      },
+    ];
+  }
+  // A frame for free choices, such as key skills or a semester abroad. Its exams are the achievements.
+  return exams.map((exam) => ({
+    module: fromHandbook(pack, exam.name) ?? ownModule(exam.name, block.group || pack.areas.at(-2)!.id, exam.credits, exam.grade !== undefined),
+    name: exam.name,
+    status: exam.passed ? "passed" : "failed",
+    semester: exam.semester,
+    ...(exam.passed && exam.grade !== undefined ? { grade: exam.grade } : {}),
+    counted: counted && exam.passed,
+    parts: [exam],
+  }));
+}
+
+/** Two courses can share a name. */
+function distinct(rows: Row[]): Row[] {
+  const seen = new Map<string, number>();
+  return rows.map((row) => {
+    const n = (seen.get(row.module.id) ?? 0) + 1;
+    seen.set(row.module.id, n);
+    return n === 1 ? row : { ...row, module: { ...row.module, id: `${OWN}${row.module.id.replace(OWN, "")}-${n}` } };
+  });
 }
 
 export function parseTranscript(pack: Pack, text: string): Transcript {
-  const recognized = new Map<string, RecognizedModule>();
-  const unknown: string[] = [];
-
-  const add = (module: Module, semester: SemesterId, failed: boolean, grade?: number) => {
-    const known = recognized.get(module.id);
-    // A passed attempt replaces a failed one, never the other way round.
-    if (known && (!known.failed || failed)) return;
-    if (failed) recognized.set(module.id, { module, semester, failed });
-    else recognized.set(module.id, { module, semester, ...(grade !== undefined ? { grade } : {}) });
+  const all = text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const number = (pattern: RegExp) => {
+    const found = pattern.exec(all.join("\n"))?.[1];
+    return found ? toNumber(found) : null;
   };
-
-  for (const block of readBlocks(text)) {
-    const last = block.exams.map((e) => e.semester).sort(compareSemesters).at(-1);
-    if (!last) continue;
-    const whole = block.code === "SK" ? undefined : matchModule(pack, block.code, block.name);
-    if (whole) {
-      const failed = block.grade !== undefined ? isFail(block.grade) : block.exams.some((e) => e.failed && e.semester === last);
-      add(whole, last, failed, block.grade);
-      continue;
-    }
-    for (const exam of block.exams) {
-      const single = matchModule(pack, "", exam.name);
-      const freeSkill = ["SK-1", "SK-2"].find((id) => !recognized.has(id));
-      if (single) add(single, exam.semester, exam.failed, exam.grade);
-      else if (block.code === "SK" && exam.ects === 6 && freeSkill && !exam.failed) {
-        add(pack.module(freeSkill), exam.semester, false);
-      } else unknown.push(exam.name);
-    }
-  }
-  return { recognized: [...recognized.values()], unknown };
-}
-
-/** Turns a transcript into a plan: history filled in, the rest of six semesters left open. */
-export function planFromTranscript({ recognized }: Transcript, current: SemesterId): Plan {
-  const first = recognized.map((r) => r.semester).sort(compareSemesters)[0] ?? current;
-  const ids: SemesterId[] = [first];
-  while (ids.length < 6 || compareSemesters(ids.at(-1)!, current) < 0) ids.push(nextSemester(ids.at(-1)!));
-  const entriesOf = (id: SemesterId): Entry[] =>
-    recognized
-      .filter((r) => r.semester === id)
-      .map((r) => ({
-        id: r.failed ? `${r.module.id}#1` : r.module.id,
-        moduleId: r.module.id,
-        status: r.failed ? "failed" : "passed",
-        ...(r.grade !== undefined ? { grade: r.grade } : {}),
-      }));
-  return { current, semesters: ids.map((id) => ({ id, entries: entriesOf(id) })) };
+  const { blocks, unread } = readBlocks(all.filter((l) => !NOISE.test(l)));
+  const finished = blocks.filter((b) => b.summary?.passed);
+  const graded = finished.flatMap(({ summary }) => (summary!.grade === undefined ? [] : [{ grade: summary!.grade, weight: summary!.credits }]));
+  const average = weightedMean(graded);
+  return {
+    rows: distinct(blocks.flatMap((b) => rowsOf(pack, b))),
+    credits: { printed: number(/Bisher erreichte Leistungspunkte\*? ?(\d+(?:,\d)?)/), read: finished.reduce((n, b) => n + b.summary!.credits, 0) },
+    average: { printed: number(/Vorläufige Durchschnittsnote\*{0,2} ?(\d,\d)/), read: average === null ? null : cut(average) },
+    unread,
+  };
 }

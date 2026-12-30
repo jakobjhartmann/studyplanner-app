@@ -24,14 +24,14 @@ export default function PlanPage() {
             <button type="button" className="btn" onClick={() => window.print()}>
               <Printer size={16} aria-hidden /> {t.plan.print}
             </button>
-            {pack.data.transcript === "muenster" && <ImportDialog />}
+            <ImportDialog />
           </>
         }
       >
         {demo && pack.data.demo && (
           <>
             {t.plan.demoBadge(pack.data.demo.name)}{" "}
-            <Link href="/programs#begin" className="link">
+            <Link href="/#degree" className="link">
               {t.plan.ownPlan}
             </Link>
             {" / "}

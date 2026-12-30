@@ -4,10 +4,10 @@
 import { useSyncExternalStore } from "react";
 import muenster from "@/packs/muenster-bwl-2022.json";
 import { PACKS } from "@/packs/registry";
-import { createPack, type Pack } from "./domain/pack";
-import { advance, demoPlan, newPlan } from "./domain/plan";
+import { createPack, OWN, type Module, type Pack } from "./domain/pack";
+import { addModule, advance, demoPlan, newPlan, setResult } from "./domain/plan";
 import { semesterAt } from "./domain/semester";
-import type { Lang, Plan } from "./domain/types";
+import type { Lang, Plan, SemesterId } from "./domain/types";
 import type { PackData, PackFile } from "./pack/schema";
 
 /** What a student has entered for one pack. */
@@ -19,6 +19,8 @@ export type Profile = {
   assumptions: Record<string, number>;
   /** Finished steps of the first-semester guide. */
   checklist: string[];
+  /** Achievements that are in no handbook: courses from abroad, language courses, internships. */
+  own: Module[];
 };
 
 export type AppState = Profile & {
@@ -38,12 +40,12 @@ const UNDO_LIMIT = 30;
 const localDay = () => new Date().toLocaleDateString("sv-SE");
 
 const DEFAULT_KEY = PACKS[0].id;
-const defaultPack = createPack(muenster as PackFile);
+export const defaultPack = createPack(muenster as PackFile);
 
 function freshProfile(pack: Pack): Profile {
   const demo = demoPlan(pack);
   const now = semesterAt(localDay());
-  return { plan: demo ?? newPlan(pack, { start: now, current: now, prefill: false }), demo: demo !== null, assumptions: {}, checklist: [] };
+  return { plan: demo ?? newPlan(pack, { start: now, current: now, prefill: false }), demo: demo !== null, assumptions: {}, checklist: [], own: [] };
 }
 
 const todayFor = (pack: Pack, profile: Profile) => (profile.demo && pack.data.demo?.today) || localDay();
@@ -60,7 +62,7 @@ const serverState: AppState = {
 let state = serverState;
 let loaded = false;
 let undoStack: Plan[] = [];
-let own: OwnPack[] = [];
+let ownPacks: OwnPack[] = [];
 const NONE: OwnPack[] = [];
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -89,8 +91,14 @@ export function parseProfile(pack: Pack, value: unknown): Profile | null {
   const semesters = v?.plan?.semesters;
   if (!v || typeof v.plan?.current !== "string" || !Array.isArray(semesters) || semesters.length === 0) return null;
   if (!semesters.every((s) => /^\d{4}-[12]$/.test(s?.id) && Array.isArray(s.entries))) return null;
+  const areas = new Set(pack.areas.map((a) => a.id));
+  const own = (Array.isArray(v.own) ? v.own : []).filter(
+    (m) => typeof m?.id === "string" && m.id.startsWith(OWN) && typeof m.name === "string" && Number.isFinite(m.credits) && areas.has(m.area),
+  );
+  const known = new Set(own.map((m) => m.id));
   return {
-    plan: { ...v.plan, semesters: semesters.map((s) => ({ ...s, entries: s.entries.filter((e) => pack.has(e?.moduleId)) })) },
+    own,
+    plan: { ...v.plan, semesters: semesters.map((s) => ({ ...s, entries: s.entries.filter((e) => pack.has(e?.moduleId) || known.has(e?.moduleId)) })) },
     demo: v.demo === true,
     assumptions: v.assumptions && typeof v.assumptions === "object" ? v.assumptions : {},
     checklist: Array.isArray(v.checklist) ? v.checklist : [],
@@ -99,8 +107,8 @@ export function parseProfile(pack: Pack, value: unknown): Profile | null {
 
 function commit(change: Partial<Profile>) {
   state = { ...state, ...change };
-  const { plan, demo, assumptions, checklist } = state;
-  save(`plan:${state.packKey}`, JSON.stringify({ plan, demo, assumptions, checklist }));
+  const { plan, demo, assumptions, checklist, own } = state;
+  save(`plan:${state.packKey}`, JSON.stringify({ plan, demo, assumptions, checklist, own }));
   notify();
 }
 
@@ -112,6 +120,10 @@ async function loadPack(key: string): Promise<Pack | null> {
   const data = read<PackData>(`pack:${key}`);
   return data ? createPack(data) : null;
 }
+
+/** The handbook plus the student's own entries, so the rest of the app needs no special case. */
+const withOwn = (pack: Pack, own: Module[]): Pack =>
+  createPack({ ...pack.data, modules: pack.modules.filter((m) => !pack.isOwn(m.id)) }, own);
 
 async function activate(key: string) {
   let pack: Pack | null = null;
@@ -127,7 +139,7 @@ async function activate(key: string) {
   const profile = parseProfile(pack, read(`plan:${packKey}`)) ?? freshProfile(pack);
   if (!profile.demo) profile.plan = advance(profile.plan, semesterAt(localDay()));
   undoStack = [];
-  state = { ...state, ...profile, pack, packKey, today: todayFor(pack, profile), ready: true };
+  state = { ...state, ...profile, pack: withOwn(pack, profile.own), packKey, today: todayFor(pack, profile), ready: true };
   notify();
 }
 
@@ -136,7 +148,7 @@ function subscribe(listener: () => void) {
     loaded = true;
     const lang = read<Lang>("lang") ?? (navigator.language.startsWith("de") ? "de" : "en");
     state = { ...state, lang: lang === "de" ? "de" : "en" };
-    own = read<OwnPack[]>("packs") ?? [];
+    ownPacks = read<OwnPack[]>("packs") ?? [];
     void activate(read<string>("active") ?? DEFAULT_KEY);
   }
   listeners.add(listener);
@@ -145,7 +157,7 @@ function subscribe(listener: () => void) {
 
 export const useApp = (): AppState => useSyncExternalStore(subscribe, () => state, () => serverState);
 export const useCanUndo = (): boolean => useSyncExternalStore(subscribe, () => undoStack.length > 0, () => false);
-export const useOwnPacks = (): OwnPack[] => useSyncExternalStore(subscribe, () => own, () => NONE);
+export const useOwnPacks = (): OwnPack[] => useSyncExternalStore(subscribe, () => ownPacks, () => NONE);
 
 export function setLang(lang: Lang) {
   state = { ...state, lang };
@@ -162,15 +174,15 @@ export async function switchPack(key: string) {
 export async function addOwnPack(data: PackData): Promise<boolean> {
   const key = `own/${data.id}`;
   if (!save(`pack:${key}`, JSON.stringify(data))) return false;
-  own = [...own.filter((p) => p.key !== key), { key, short: data.short, university: data.university, degree: data.degree }];
-  save("packs", JSON.stringify(own));
+  ownPacks = [...ownPacks.filter((p) => p.key !== key), { key, short: data.short, university: data.university, degree: data.degree }];
+  save("packs", JSON.stringify(ownPacks));
   await switchPack(key);
   return true;
 }
 
 export async function removeOwnPack(key: string) {
-  own = own.filter((p) => p.key !== key);
-  save("packs", JSON.stringify(own));
+  ownPacks = ownPacks.filter((p) => p.key !== key);
+  save("packs", JSON.stringify(ownPacks));
   localStorage.removeItem(`${PREFIX}pack:${key}`);
   localStorage.removeItem(`${PREFIX}plan:${key}`);
   if (state.packKey === key) await switchPack(DEFAULT_KEY);
@@ -192,16 +204,31 @@ export function undo() {
 }
 
 /** Leaves the demo, or replaces the student's own plan. Only the second can be undone. */
-export function startOwnPlan(plan: Plan) {
-  undoStack = state.demo ? [] : [...undoStack, state.plan].slice(-UNDO_LIMIT);
-  state = { ...state, today: localDay() };
-  commit({ plan, demo: false, assumptions: {}, checklist: [] });
+export function startOwnPlan(plan: Plan, own: Module[] = []) {
+  const { demo, assumptions, checklist } = state;
+  undoStack = demo ? [] : [...undoStack, state.plan].slice(-UNDO_LIMIT);
+  // Undo brings back plans, not entries, so the earlier ones stay known.
+  const ids = new Set(own.map((m) => m.id));
+  const all = demo ? own : [...state.own.filter((m) => !ids.has(m.id)), ...own];
+  state = { ...state, today: localDay(), pack: withOwn(state.pack, all) };
+  commit({ plan, own: all, demo: false, assumptions: demo ? {} : assumptions, checklist: demo ? [] : checklist });
+}
+
+/** Adds an achievement the handbook does not list. */
+export function addOwn(module: Module, to: SemesterId, grade?: number) {
+  const id = state.pack.has(module.id) ? `${module.id}-${state.own.length + 1}` : module.id;
+  const own = [...state.own, { ...module, id }];
+  state = { ...state, own, pack: withOwn(state.pack, own) };
+  updatePlan((plan) => {
+    const next = addModule(plan, id, to);
+    return grade === undefined ? next : setResult(next, id, "passed", grade);
+  });
 }
 
 export function resetDemo() {
   undoStack = [];
   const profile = freshProfile(state.pack);
-  state = { ...state, today: todayFor(state.pack, profile) };
+  state = { ...state, today: todayFor(state.pack, profile), pack: withOwn(state.pack, []) };
   commit(profile);
 }
 

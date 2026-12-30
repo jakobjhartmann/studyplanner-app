@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { matches } from "@/components/ModulePicker";
 import { PageTitle } from "@/components/Shell";
 import type { Module } from "@/lib/domain/pack";
@@ -14,10 +15,18 @@ import { useApp } from "@/lib/store";
 type Sort = "handbook" | "fail" | "grade";
 
 export default function ModulesPage() {
+  return (
+    <Suspense>
+      <Modules />
+    </Suspense>
+  );
+}
+
+function Modules() {
   const { pack } = useApp();
   const { t, text, number, grade, percent } = useI18n();
   const [query, setQuery] = useState("");
-  const [area, setArea] = useState("");
+  const [area, setArea] = useState(useSearchParams().get("area") ?? "");
   const [term, setTerm] = useState<Term | "">("");
   const [sort, setSort] = useState<Sort>("handbook");
 
