@@ -13,7 +13,7 @@ const YEARS_BACK = 6;
 /** A plan without a transcript. */
 export function BeginPlan({ onDone }: { onDone: () => void }) {
   const { pack, plan, hasPlan } = useApp();
-  const { t } = useI18n();
+  const { t, title, about } = useI18n();
   const now = semesterAt(new Date().toLocaleDateString("sv-SE"));
   const { from, until } = (pack.data.validFor ?? {}) as { from?: SemesterId; until?: SemesterId };
   const [start, setStart] = useState<SemesterId>(until && compareSemesters(until, now) < 0 ? until : now);
@@ -54,7 +54,7 @@ export function BeginPlan({ onDone }: { onDone: () => void }) {
       </label>
       {outside && (
         <p className="flex gap-2 text-[0.9375rem]" role="status" data-testid="outside">
-          <AlertTriangle size={18} aria-hidden className="mt-0.5 shrink-0 text-alert" /> {t.begin.outside(pack.data.regulation)}
+          <AlertTriangle size={18} aria-hidden className="mt-0.5 shrink-0 text-alert" /> {t.begin.outside(about(pack.data).regulation)}
         </p>
       )}
       {hasCurriculum ? (
@@ -83,7 +83,7 @@ export function BeginPlan({ onDone }: { onDone: () => void }) {
                         checked={!open.includes(id)}
                         onChange={(e) => setOpen((all) => (e.target.checked ? all.filter((o) => o !== id) : [...all, id]))}
                       />
-                      <span className="min-w-0 break-words">{pack.module(id).name}</span>
+                      <span className="min-w-0 break-words">{title(pack.module(id))}</span>
                     </label>
                   </li>
                 ))}

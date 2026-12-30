@@ -10,7 +10,7 @@ const HEADROOM = 4;
 
 /** The example plan in small, drawn to scale like the real board. */
 export function PlanPreview() {
-  const { t } = useI18n();
+  const { t, title, titleLang } = useI18n();
   const norm = pack.perSemester;
   const columns = plan.semesters.map((s) => ({ ...s, entries: s.entries.filter((e) => e.status !== "failed") }));
   const tallest = Math.max(norm, ...columns.map((s) => s.entries.reduce((n, e) => n + pack.module(e.moduleId).credits, 0))) + HEADROOM;
@@ -26,13 +26,13 @@ export function PlanPreview() {
                 return (
                   <span
                     key={e.id}
-                    lang="de"
+                    lang={titleLang(m)}
                     data-tone={pack.tone(m.area)}
                     data-status={e.status}
                     className="preview-block"
                     style={{ height: `calc(${m.credits} * var(--u) - 2px)` }}
                   >
-                    {m.credits >= 5 && m.name}
+                    {m.credits >= 5 && title(m)}
                   </span>
                 );
               })}

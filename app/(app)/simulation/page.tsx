@@ -10,7 +10,7 @@ import { assumeGrade, clearAssumptions, useApp } from "@/lib/store";
 
 export default function SimulationPage() {
   const { pack, plan, assumptions } = useApp();
-  const { t, grade: formatGrade, percent } = useI18n();
+  const { t, title, grade: formatGrade, percent } = useI18n();
   const { grades } = pack;
   const [bestGrade, worstGrade] = [grades[0], grades.at(-1)!];
   const goals = grades.slice(1, Math.max(2, Math.ceil(grades.length * 0.7)));
@@ -34,7 +34,7 @@ export default function SimulationPage() {
       .sort((a, b) => pack.weight(b.moduleId) - pack.weight(a.moduleId))
       .map(({ moduleId: id }) => {
         const m = pack.module(id);
-        return { id, name: m.name, tone: pack.tone(m.area), share: pack.share(id), known: summaryOf(pack, id) !== null };
+        return { id, name: title(m), tone: pack.tone(m.area), share: pack.share(id), known: summaryOf(pack, id) !== null };
       }),
     // What the plan does not have yet still counts for the final grade.
     ...(rest > 0 ? [{ id: REST, name: t.simulation.rest, tone: undefined, share: rest / total, known: false }] : []),

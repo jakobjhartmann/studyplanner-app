@@ -6,7 +6,7 @@ body:
     id: degree
     attributes:
       label: Which degree is open?
-      placeholder: BWL, Uni Münster
+      placeholder: Business Administration, University of Münster
     validations:
       required: true
   - type: textarea

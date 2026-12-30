@@ -13,7 +13,7 @@ import { useApp } from "@/lib/store";
 
 export default function OverviewPage() {
   const { pack, plan, demo, today } = useApp();
-  const { t, text, grade: formatGrade, percent, day } = useI18n();
+  const { t, text, title, about, grade: formatGrade, percent, day } = useI18n();
   const result = useMemo(() => audit(pack, plan), [pack, plan]);
   const grade = currentGrade(pack, plan);
   const now = plan.semesters.find((s) => s.id === plan.current);
@@ -25,7 +25,7 @@ export default function OverviewPage() {
   return (
     <>
       <PageTitle title={demo && pack.data.demo ? t.overview.hello(pack.data.demo.name) : t.nav.overview}>
-        {t.overview.status(t.semester(plan.current), pack.data.short, day(today), demo)}
+        {t.overview.status(t.semester(plan.current), about(pack.data).short, day(today), demo)}
       </PageTitle>
 
       <section aria-label={t.overview.progress(result.earned - result.pending, pack.total)} className="mb-8">
@@ -70,7 +70,7 @@ export default function OverviewPage() {
                 <li key={e.id} data-tone={pack.tone(m.area)} className="flex items-center gap-3 px-4 py-3">
                   <span aria-hidden className="swatch" />
                   <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="min-w-0 flex-1 truncate font-semibold hover:underline">
-                    {m.name}
+                    {title(m)}
                   </Link>
                   <span className="shrink-0 text-[0.9375rem] text-muted">
                     {stats ? t.overview.failShare(percent(stats.failRate)) : pack.data.statistics ? t.overview.noStatistics : t.credits(m.credits)}

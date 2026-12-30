@@ -51,10 +51,10 @@ const jumpBetweenSemesters: KeyboardCoordinateGetter = (event, { context, curren
 
 export function Planner() {
   const { pack, plan } = useApp();
-  const { t } = useI18n();
+  const { t, title } = useI18n();
   const result = useMemo(() => audit(pack, plan), [pack, plan]);
   const accessibility = useMemo(() => {
-    const nameOf = (data: unknown) => pack.module((data as DragData).moduleId).name;
+    const nameOf = (data: unknown) => title(pack.module((data as DragData).moduleId));
     const announcements: Announcements = {
       onDragStart: ({ active }) => t.plan.picked(nameOf(active.data.current)),
       onDragOver: ({ active, over }) =>
@@ -64,7 +64,7 @@ export function Planner() {
       onDragCancel: () => t.plan.cancelled,
     };
     return { announcements, screenReaderInstructions: { draggable: t.plan.instructions } };
-  }, [pack, t]);
+  }, [pack, t, title]);
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState<DragData | null>(null);
   const sensors = useSensors(
@@ -126,7 +126,8 @@ export function Planner() {
 
 function Dragged({ moduleId }: { moduleId: string }) {
   const { pack } = useApp();
-  const look = blockProps(pack, { moduleId, status: "planned" });
+  const { lang } = useI18n();
+  const look = blockProps(pack, lang, { moduleId, status: "planned" });
   return (
     <div {...look} className={`${look.className} cursor-grabbing shadow-xl shadow-ink/25`}>
       <BlockContent moduleId={moduleId} status="planned" />

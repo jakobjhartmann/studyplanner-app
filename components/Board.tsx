@@ -168,7 +168,8 @@ function BoardEntry({
     data: { entryId: entry.id, moduleId: entry.moduleId },
     disabled: fixed,
   });
-  const look = blockProps(pack, { ...entry, flagged, selected });
+  const { lang } = useI18n();
+  const look = blockProps(pack, lang, { ...entry, flagged, selected });
   return (
     <div
       ref={setNodeRef}

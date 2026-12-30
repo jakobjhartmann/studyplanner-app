@@ -1,4 +1,5 @@
 import { areaName, type Dictionary } from "./de";
+import { titleOf } from "../domain/pack";
 import { partsOf } from "../domain/semester";
 import type { SemesterId } from "../domain/types";
 
@@ -244,7 +245,7 @@ export const en: Dictionary = {
   },
 
   finding: (pack, f) => {
-    const name = (id: string) => pack.module(id).name;
+    const name = (id: string) => titleOf("en", pack.module(id));
     const names = (ids: string[]) => list.format(ids.map(name));
     switch (f.kind) {
       case "retake":
@@ -406,6 +407,7 @@ export const en: Dictionary = {
     handbook: "What handbook and regulations say",
     quote: (text) => `“${text}”`,
     page: (n) => `page ${n}`,
+    translated: (page) => `Translated from the handbook${page ? `, page ${page}` : ""}`,
     required: "Condition for admission",
     requiredText: "The plan tells you if the order does not fit.",
     minCredits: (n) => `Only after ${num(n)} credits`,

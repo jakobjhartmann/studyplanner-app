@@ -11,7 +11,7 @@ const COLORS: Record<Deadline["kind"], string> = { lectures: "bg-ink/25", regist
 
 export default function DatesPage() {
   const { pack, today, demo } = useApp();
-  const { t, text, day } = useI18n();
+  const { t, text, about, day } = useI18n();
   const events = [...(pack.data.deadlines ?? [])].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
   if (events.length === 0) {
     return (
@@ -46,7 +46,7 @@ export default function DatesPage() {
           </button>
         }
       >
-        {t.dates.lead(pack.data.short, day(today), demo)}
+        {t.dates.lead(about(pack.data).short, day(today), demo)}
       </PageTitle>
       <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
         {kinds.map((kind) => (
@@ -89,7 +89,7 @@ export default function DatesPage() {
         {linked.map((s) => (
           <li key={s.url}>
             <a className="link" href={s.url}>
-              {s.title}
+              {text(s.title)}
             </a>
           </li>
         ))}

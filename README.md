@@ -1,16 +1,14 @@
 # StudyPlanner
 
-**English** | [Deutsch](README.de.md)
-
 A degree planner that knows your module handbook. It shows what you have passed, what is missing and whether your plan adds up to graduation.
 
-![The semester plan: one column per semester, modules stacked by credits. Passed modules are filled, planned ones are white. A failed exam waits on the right for its next attempt.](docs/en/plan.png)
+![The semester plan: one column per semester, modules stacked by credits. Passed modules are filled, planned ones are white. A failed exam waits on the right for its next attempt.](docs/plan.png)
 
 - **Works for any university.** Upload your module handbook, and the app learns the rules of your degree.
 - **Reads your transcript** and compares its totals with those of the exam office.
 - **Runs on your own computer.** There is no account and no website. Your plan is stored in your browser.
 
-The pictures show an invented student of Business Administration in Münster (exam regulations 2022). The app is available in English and German; module names stay as they are in the handbook.
+The pictures show an invented student of Business Administration in Münster (exam regulations 2022). Module names are the official English titles from the handbook. The app can be switched to German.
 
 ## Start it
 
@@ -33,7 +31,7 @@ If you use [Claude Code](https://claude.com/claude-code), you can also open the 
 
 Two degrees are included. For any other, upload the module handbook and, if you have them, the regulations and grade statistics as PDF.
 
-<img src="docs/en/upload.png" width="640" alt="The upload form with fields for university and degree and buttons for the module handbook, the regulations and the grade statistics">
+<img src="docs/upload.png" width="640" alt="The upload form with fields for university and degree and buttons for the module handbook, the regulations and the grade statistics">
 
 Claude Code on your computer reads the documents. That took about five minutes for Psychology in Leipzig (81 pages). All 28 modules had the right name and credits. Afterwards you see what was read and compare it with your handbook, because an AI can copy a number wrongly.
 
@@ -43,7 +41,7 @@ You don't have Claude Code? Copy the instructions into ChatGPT or another AI and
 
 You see every line before it goes into your plan. The app puts its totals next to the ones the exam office printed, so you notice if something was read wrongly.
 
-<img src="docs/en/transcript.png" width="640" alt="After reading the example transcript: 45 credits on the transcript, 45 credits read, then every single result">
+<img src="docs/transcript.png" width="640" alt="After reading the example transcript: 45 credits on the transcript, 45 credits read, then every single result">
 
 For Münster the app reads the PDF from the exam portal ("Datenblatt") itself, and nothing leaves your browser. For other universities Claude Code can read it, but only after you have seen the text and agreed. You can also start without a transcript and tick off what you have passed.
 
@@ -51,25 +49,25 @@ For Münster the app reads the PDF from the exam portal ("Datenblatt") itself, a
 
 A module is as tall as its credits, so you see at a glance when a semester gets too full. Drag modules where you want them, or use the keyboard. Here a failed exam finds its next attempt, and the plan adds up again:
 
-![Dragging the failed exam into the summer semester completes the plan](docs/en/retake.gif)
+![Dragging the failed exam into the summer semester completes the plan](docs/retake.gif)
 
 ### 4. Check what is missing
 
 The degree check goes through every area of your degree: passed, planned, still open.
 
-![The degree check: one bar per area with passed and planned modules, and the credits that are missing](docs/en/degree-check.png)
+![The degree check: one bar per area with passed and planned modules, and the credits that are missing](docs/degree-check.png)
 
 ### 5. Know what you are getting into
 
-Each module shows how others did in the exam, if your university publishes that. Next to it stands what the handbook says about earlier modules, in its own words and with the page. A recommendation is marked as one and never counts as a mistake in your plan.
+Each module shows how others did in the exam, if your university publishes that. Next to it stands what the handbook says about earlier modules, with the page. A recommendation is marked as one and never counts as a mistake in your plan.
 
-![The page of the module Controlling: grade distribution, and a quote from the handbook marked as a recommendation](docs/en/module.png)
+![The page of the module Management Accounting and Control: grade distribution, and a quote from the handbook marked as a recommendation](docs/module.png)
 
 ### 6. Try out grades
 
 Move the sliders and see what a grade does to your final grade, or what you need for your goal. Modules you have not planned yet count too, and the page says where it had to assume a grade.
 
-![The simulation: a slider for each open module and the expected final grade](docs/en/simulation.png)
+![The simulation: a slider for each open module and the expected final grade](docs/simulation.png)
 
 ## What it checks
 
@@ -86,8 +84,8 @@ Move the sliders and see what a grade does to your final grade, or what you need
 
 | Included | Modules | Model curriculum | Grade statistics | Dates |
 |---|---|---|---|---|
-| Münster, B.Sc. Betriebswirtschaftslehre, PO 2022 (start until summer 2026) | 100 | yes | 47 modules | winter 2026/27 |
-| Heidelberg, B.Sc. Informatik, 2015 (amended 2022) | 117 | yes | no | no |
+| Münster, B.Sc. Business Administration, regulations 2022 (start until summer 2026) | 100 | yes | 47 modules | winter 2026/27 |
+| Heidelberg, B.Sc. Computer Science, regulations 2015 (amended 2022), module names in German | 117 | yes | no | no |
 
 Yours is missing? [Add it](CONTRIBUTING.md), and the next student can choose it from the list.
 

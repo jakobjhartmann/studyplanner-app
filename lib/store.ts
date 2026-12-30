@@ -35,7 +35,7 @@ export type AppState = Profile & {
   hasPlan: boolean;
 };
 
-export type OwnPack = Pick<PackData, "short" | "university" | "degree"> & Partial<Pick<PackData, "regulation" | "validFor">> & { key: string };
+export type OwnPack = Pick<PackData, "short" | "university" | "degree"> & Partial<Pick<PackData, "regulation" | "english" | "validFor">> & { key: string };
 
 const PREFIX = "studyplanner:v3:";
 const UNDO_LIMIT = 30;
@@ -175,8 +175,7 @@ function onStorage({ key }: StorageEvent) {
 function subscribe(listener: () => void) {
   if (!loaded) {
     loaded = true;
-    const lang = read<Lang>("lang") ?? (navigator.language.startsWith("de") ? "de" : "en");
-    state = { ...state, lang: lang === "de" ? "de" : "en" };
+    state = { ...state, lang: read<Lang>("lang") === "de" ? "de" : "en" };
     ownPacks = read<OwnPack[]>("packs") ?? [];
     window.addEventListener("storage", onStorage);
     void activate(read<string>("active") ?? DEFAULT_KEY, read<boolean>("example") === true);
@@ -209,7 +208,7 @@ export const openOwnPlan = () => switchPack(state.packKey);
 export async function addOwnPack(data: PackData): Promise<boolean> {
   const key = `own/${data.id}`;
   if (!save(`pack:${key}`, JSON.stringify(data))) return false;
-  ownPacks = [...ownPacks.filter((p) => p.key !== key), { key, short: data.short, university: data.university, degree: data.degree, regulation: data.regulation, validFor: data.validFor }];
+  ownPacks = [...ownPacks.filter((p) => p.key !== key), { key, short: data.short, university: data.university, degree: data.degree, regulation: data.regulation, english: data.english, validFor: data.validFor }];
   save("packs", JSON.stringify(ownPacks));
   await switchPack(key);
   return true;

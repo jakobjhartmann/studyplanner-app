@@ -1,9 +1,9 @@
 /**
- * Writes the images of both READMEs from the running app, so they never show an old version.
+ * Writes the images of the README from the running app, so they never show an old version.
  * Needs Chrome and ffmpeg: PORT=4310 NO_OPEN=1 npm start, then node scripts/readme-images.mjs
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
@@ -12,8 +12,8 @@ const BASE = process.env.BASE ?? "http://localhost:4310";
 const FPS = 15;
 const browser = await chromium.launch({ channel: "chrome" });
 
-async function open(lang, path, { width, height, css = "", scale = 2, ready = "[data-semester]" }) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: lang });
+async function open(path, { width, height, css = "", scale = 2, ready = "[data-semester]" }) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: "en-GB" });
   const page = await context.newPage();
   await page.goto(BASE + path);
   await page.locator(ready).first().waitFor();
@@ -23,12 +23,12 @@ async function open(lang, path, { width, height, css = "", scale = 2, ready = "[
 }
 
 /* The story of the app in one loop: the failed exam finds a semester, and the plan adds up. */
-async function story(lang) {
-  const page = await open(lang, "/plan", {
+async function story() {
+  const page = await open("/plan", {
     width: 1400,
     height: 640,
     scale: 1.15,
-    css: `:root{--u:15px} html{font-size:18px} body>header,main>div:first-child,.no-print,[data-testid=picker]{display:none!important} main{padding-top:14px!important}
+    css: `:root{--u:15px} html{font-size:16px} body>header,main>div:first-child,.no-print,[data-testid=picker]{display:none!important} main{padding-top:14px!important}
       #cursor{position:fixed;left:0;top:0;z-index:99;pointer-events:none;filter:drop-shadow(0 2px 3px #0006)}`,
   });
   await page.evaluate(() => {
@@ -71,14 +71,14 @@ async function story(lang) {
   await move([at[0] + 70, at[1] + 60], 0.4);
   await hold(2.8);
   const filter = "split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle";
-  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-framerate", String(FPS), "-i", join(dir, "%04d.png"), "-filter_complex", filter, `docs/${lang}/retake.gif`]);
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-framerate", String(FPS), "-i", join(dir, "%04d.png"), "-filter_complex", filter, `docs/retake.gif`]);
   rmSync(dir, { recursive: true });
   await page.context().close();
 }
 
 /* A page of the app, cut right below the element that ends the picture. */
-async function shot(lang, name, route, { last, height = 1400, width = 1280, before, crop, scale = 2 }) {
-  const page = await open(lang, route, { width, height, ready: "h1", scale });
+async function shot(name, route, { last, height = 1400, width = 1280, before, crop, scale = 2 }) {
+  const page = await open(route, { width, height, ready: "h1", scale });
   await before?.(page);
   await page.waitForTimeout(300);
   const box = crop && (await page.locator(crop).boundingBox());
@@ -86,7 +86,7 @@ async function shot(lang, name, route, { last, height = 1400, width = 1280, befo
   const clip = box
     ? { x: box.x - 24, y: box.y - 24, width: box.width + 48, height: box.height + 48 }
     : { x: 0, y: 0, width, height: end ? Math.ceil(end.y + end.height + 28) : height };
-  await page.screenshot({ path: `docs/${lang}/${name}.png`, clip });
+  await page.screenshot({ path: `docs/${name}.png`, clip });
   await page.context().close();
 }
 
@@ -96,30 +96,24 @@ const readSample = async (page) => {
   await page.locator("[data-testid=review]").waitFor();
 };
 
-const UPLOAD = {
-  en: { fields: ["Leipzig University", "B.Sc. Psychology"], handbook: "module-handbook.pdf" },
-  de: { fields: ["Universität Leipzig", "B.Sc. Psychologie"], handbook: "Modulhandbuch.pdf" },
-};
-const fillUpload = (lang) => async (page) => {
+const UPLOAD = { fields: ["Leipzig University", "B.Sc. Psychology"], handbook: "module-handbook.pdf" };
+const fillUpload = async (page) => {
   await page.locator("[data-testid=add]").click();
   const fields = page.locator("[data-testid=add-degree] input[type=text], [data-testid=add-degree] input:not([type])");
-  for (const [i, value] of UPLOAD[lang].fields.entries()) await fields.nth(i).fill(value);
+  for (const [i, value] of UPLOAD.fields.entries()) await fields.nth(i).fill(value);
   // Only chosen, never sent.
-  await page.locator("[data-kind=handbook] input").setInputFiles({ name: UPLOAD[lang].handbook, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await page.locator("[data-kind=handbook] input").setInputFiles({ name: UPLOAD.handbook, mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
   await page.evaluate(() => document.activeElement?.blur());
 };
 
-for (const lang of ["en", "de"]) {
-  mkdirSync(`docs/${lang}`, { recursive: true });
-  await Promise.all([
-    shot(lang, "plan", "/plan", { width: 1440, height: 900 }),
-    shot(lang, "upload", "/", { before: fillUpload(lang), crop: "#degree", scale: 1.6 }),
-    shot(lang, "transcript", "/", { before: readSample, crop: "#progress", height: 1900, scale: 1.6 }),
-    shot(lang, "degree-check", "/check", { last: "section[aria-labelledby=area-METHODEN]", scale: 1.6 }),
-    shot(lang, "module", "/module?id=BWL5", { last: "main .panel >> nth=0", scale: 1.6 }),
-    shot(lang, "simulation", "/simulation", { height: 720, scale: 1.6 }),
-    story(lang),
-  ]);
-}
-await shot("en", "social-preview", "/plan", { width: 1280, height: 640, scale: 1 });
+await Promise.all([
+  shot("plan", "/plan", { width: 1440, height: 900 }),
+  shot("upload", "/", { before: fillUpload, crop: "#degree", scale: 1.6 }),
+  shot("transcript", "/", { before: readSample, crop: "#progress", height: 1900, scale: 1.6 }),
+  shot("degree-check", "/check", { last: "section[aria-labelledby=area-METHODEN]", scale: 1.6 }),
+  shot("module", "/module?id=BWL5", { last: "main .panel >> nth=0", scale: 1.6 }),
+  shot("simulation", "/simulation", { height: 720, scale: 1.6 }),
+  story(),
+]);
+await shot("social-preview", "/plan", { width: 1280, height: 640, scale: 1 });
 await browser.close();

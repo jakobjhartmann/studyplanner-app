@@ -22,7 +22,7 @@ export default function ModulePage() {
 function ModuleView() {
   const id = useSearchParams().get("id") ?? "";
   const { pack } = useApp();
-  const { t, text, percent } = useI18n();
+  const { t, text, title, about, percent } = useI18n();
   const back = (
     <Link href="/modules" className="link text-[0.9375rem]">
       {t.module.all}
@@ -33,7 +33,7 @@ function ModuleView() {
       <>
         {back}
         <div className="mt-4">
-          <Empty title={t.module.unknown} text={t.module.unknownText(pack.data.short)} />
+          <Empty title={t.module.unknown} text={t.module.unknownText(about(pack.data).short)} />
         </div>
       </>
     );
@@ -50,7 +50,7 @@ function ModuleView() {
     <>
       {back}
       <div className="mt-3">
-        <PageTitle title={m.name}>{m.code}</PageTitle>
+        <PageTitle title={title(m)}>{m.code}</PageTitle>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {exams.length > 0 ? <GradeChart key={id} exams={exams} /> : <Empty title={t.module.noChart} text={t.module.noChartText} />}
@@ -91,7 +91,7 @@ function PlanStatus({ moduleId }: { moduleId: string }) {
 /** The handbook in its own words, and whether it means it. */
 function Handbook({ module: { id, requires, minCredits } }: { module: Module }) {
   const { pack } = useApp();
-  const { t, text } = useI18n();
+  const { t, text, title } = useI18n();
   if (pack.isOwn(id)) return <p className="text-muted">{t.module.ownEntry}</p>;
   return (
     <section data-testid="handbook">
@@ -99,12 +99,12 @@ function Handbook({ module: { id, requires, minCredits } }: { module: Module }) 
       {!requires && !minCredits && <p className="mt-1 text-muted">{t.module.noRequired}</p>}
       {minCredits && (
         <div className="mb-5">
-          {minCredits.quote && <Quote text={minCredits.quote} page={minCredits.page} />}
+          <Quote of={minCredits} />
           <p className="mt-3 font-semibold text-alert">{t.module.minCredits(minCredits.credits)}</p>
           <p className="text-[0.9375rem] text-muted">{t.module.requiredText}</p>
         </div>
       )}
-      {requires?.quote && <Quote text={requires.quote} page={requires.page} />}
+      {requires && <Quote of={requires} />}
       {requires && (
         <>
           <p className={`mt-3 font-semibold ${requires.type === "required" ? "text-alert" : ""}`}>{t.module[requires.type]}</p>
@@ -114,7 +114,7 @@ function Handbook({ module: { id, requires, minCredits } }: { module: Module }) 
               <li key={m.id} data-tone={pack.tone(m.area)} className="flex items-center gap-2.5 border-b border-line py-2">
                 <span aria-hidden className="swatch" />
                 <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="hover:underline">
-                  {m.name}
+                  {title(m)}
                 </Link>
               </li>
             ))}
@@ -125,12 +125,16 @@ function Handbook({ module: { id, requires, minCredits } }: { module: Module }) 
   );
 }
 
-function Quote({ text, page }: { text: string; page?: number }) {
-  const { t } = useI18n();
+function Quote({ of }: { of: { quote?: string; quoteEn?: string; page?: number } }) {
+  const { t, quote } = useI18n();
+  const said = quote(of);
+  if (!said) return null;
   return (
     <blockquote className="mt-2 border-l-4 border-line pl-3">
-      <p lang="de">{t.module.quote(text)}</p>
-      {page && <footer className="mt-0.5 text-sm text-muted">{t.module.page(page)}</footer>}
+      <p lang={said.translated ? "en" : "de"}>{t.module.quote(said.text)}</p>
+      {(said.translated || of.page) && (
+        <footer className="mt-0.5 text-sm text-muted">{said.translated ? t.module.translated(of.page) : t.module.page(of.page!)}</footer>
+      )}
     </blockquote>
   );
 }

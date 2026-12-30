@@ -1,6 +1,7 @@
 /** A study pack with the lookups the rest of the app needs. Everything specific to a degree comes from here. */
 import { GERMAN_GRADES } from "../pack/defaults";
 import type { PackData, PackFile } from "../pack/schema";
+import type { Lang } from "./types";
 
 export type Area = PackData["areas"][number];
 export type Module = PackData["modules"][number];
@@ -10,6 +11,8 @@ export type ChecklistStep = NonNullable<PackData["checklist"]>[number];
 
 /** Ids of a student's own entries start with this, so they never meet an id from a handbook. */
 export const OWN = "own:";
+
+export const titleOf = (lang: Lang, m: { name: string; nameEn?: string }): string => (lang === "en" && m.nameEn) || m.name;
 
 export type Pack = {
   data: PackData;

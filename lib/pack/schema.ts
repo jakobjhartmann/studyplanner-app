@@ -40,6 +40,12 @@ const shape = z
     degree: line(120).describe("Official name, e.g. B.Sc. Informatik"),
     short: line(40).describe("What the header shows, e.g. BWL, Uni Münster"),
     regulation: line(80).describe("Version of the exam regulations, e.g. PO 2022"),
+    english: z
+      .object({ university: line(80), degree: line(120), short: line(40), regulation: line(80) })
+      .partial()
+      .strict()
+      .optional()
+      .describe("The same four in English, for the English app. Leave out if they are English already"),
     validFor: z
       .object({ from: semester.optional(), until: semester.optional() })
       .strict()
@@ -71,7 +77,8 @@ const shape = z
           .object({
             id,
             code: line(30).optional().describe("Number as printed in the handbook"),
-            name: line(160),
+            name: line(160).describe("As printed in the handbook and on transcripts"),
+            nameEn: line(160).optional().describe("The English title, if the handbook prints one next to the name"),
             credits,
             area: id,
             term: z.enum(TERMS).optional().describe("When the lecture runs. Leave out if the handbook does not say"),
@@ -84,6 +91,7 @@ const shape = z
                 attendance: z.boolean().optional().describe("true if having attended the modules is enough and nobody has to pass them first"),
                 modules: z.array(id).min(1).max(40).optional().describe("All of these, in an earlier semester. Leave out what cannot be said that way, the quote is enough then"),
                 quote: line(400).optional().describe("The handbook's own words"),
+                quoteEn: line(400).optional().describe("English translation of the quote, if it is in another language"),
                 page: z.number().int().positive().optional().describe("Page of the PDF the quote is on"),
                 note: text(300).optional().describe("Only if the quote alone would mislead, e.g. because the regulations overrule the handbook"),
               })
@@ -94,6 +102,7 @@ const shape = z
               .object({
                 credits: z.number().positive().max(420),
                 quote: line(400).optional().describe("The document's own words"),
+                quoteEn: line(400).optional().describe("English translation of the quote, if it is in another language"),
                 page: z.number().int().positive().optional().describe("Page of the PDF the quote is on"),
               })
               .strict()
@@ -143,7 +152,7 @@ const shape = z
       .strict()
       .optional()
       .describe("A fictional student for a guided first look"),
-    sources: z.array(z.object({ title: line(200), url: link.optional() }).strict()).min(1).max(30),
+    sources: z.array(z.object({ title: text(200), url: link.optional() }).strict()).min(1).max(30),
     retrieved: day.describe("Day the sources were read"),
     limits: z.array(text(300)).max(20).optional().describe("Rules of the programme that this pack does not cover"),
   })

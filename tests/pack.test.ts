@@ -153,4 +153,14 @@ describe("texts", () => {
     const texts = [...areas.map((a) => a.name), ...deadlines!.map((d) => d.title), ...checklist!.flatMap((c) => [c.title, c.text])];
     expect(texts.filter((t) => typeof t === "string")).toEqual([]);
   });
+
+  it("name the Münster modules in English, and still find them under their German name", () => {
+    const { title, about, quote } = i18n("en");
+    expect(muenster.modules.map(title).filter((name) => /[äöüß]|\b(und|der|die|zur|oder)\b/i.test(name))).toEqual([]);
+    expect(title(muenster.module("BWL5"))).toBe("Management Accounting and Control");
+    expect(i18n("de").title(muenster.module("BWL5"))).toBe("Controlling");
+    expect(about(muenster.data).degree).toBe("B.Sc. Business Administration");
+    expect(quote(muenster.module("BWL5").requires!)).toEqual({ text: "Recommended: knowledge from the module Foundations of Accounting.", translated: true });
+    expect(quote({ quote: "Empfohlen: Statistik" })).toEqual({ text: "Empfohlen: Statistik", translated: false });
+  });
 });

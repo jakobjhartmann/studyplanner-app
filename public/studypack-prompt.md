@@ -39,13 +39,14 @@ Never ask for a transcript of records or a student number. You do not need them.
 4. **Modules.** One entry per module with a short stable `id`. Use the module number or the official abbreviation, not course numbers. Include modules that appear only in a table. Do not list the single courses inside a module.
    - Count a module with its full credits in one area, even if some of them are booked as key skills. Adjust the credits of the areas so that nothing counts twice.
    - If a module comes in several sizes, add one entry per size and put the credits in the name.
+   - `name`: exactly as printed in the handbook, because transcripts are matched by it. If the handbook also prints an English title, add it as `nameEn`. Do not translate names yourself.
    - `term`: `winter`, `summer` or `both`. Leave it out if the handbook is silent or the cycle does not follow winter and summer ("every third semester"). A module offered every second winter is `winter`.
    - `requires`: what the handbook says about earlier modules, nothing else. The order of the chapters, the number in a name ("Analytics 2") or the place in the model plan is not a prerequisite. If the field says "none" or is empty, leave `requires` out.
      First look at the wording of the entry itself. If it says "empfohlen", "sollte", "recommended", "helpful", or asks for knowledge ("Kenntnisse aus", "Inhalte des Moduls"), it is `recommended`, whatever the field is called.
      If nothing softens it and it names modules in a field for conditions ("Teilnahmevoraussetzungen", "Zulassungsvoraussetzung", "Voraussetzung", "prerequisites"), it is `required`. That also holds for "Teilnahme am Modul X": it is a condition, not a recommendation. Set `attendance: true` then, because students need not have passed X. A handbook that writes "empfohlen" in some entries means the others as conditions.
      The app reports a plan that breaks a `required` and only shows the text for `recommended`. If you really cannot tell, use `recommended` and name the module in `limits`.
      If an entry mixes both ("Abschluss von A sowie Teilnahme an B"), list only what must be passed in `modules` and leave out `attendance`. The quote says the rest.
-     Always add `quote`, the exact words of the handbook, and `page`, the page of the PDF.
+     Always add `quote`, the exact words of the handbook, and `page`, the page of the PDF. If the quote is not in English, add a faithful translation as `quoteEn`.
      `modules` means "all of these, in an earlier semester". Leave it out for alternatives ("one of the following"), for general knowledge ("basic maths skills") and for modules usually taken in the same semester, such as a thesis and its colloquium. The quote alone is enough then, also for `required`. Match modules by name if the codes differ.
      Then look into the regulations, if you have them. If they say that modules have no admission requirements, they overrule the handbook: every entry is `recommended`, and an entry the handbook still calls a requirement gets a `note` that says so, in German and English.
    - `minCredits`: if a module may only be taken after a number of credits ("at least 120 credits before the thesis"), for example `{ "credits": 120, "quote": "…", "page": 35 }`. This works next to `requires`. Leave `page` out if the quote is from another document than the handbook. Conditions about certain credits ("60 of them in computer science") go into `limits`.
@@ -55,7 +56,8 @@ Never ask for a transcript of records or a student number. You do not need them.
 6. **Statistics.** Only if you have grade distributions. `counts` holds one number per passing grade, best first, and then the number of failed attempts. Check that they add up to the published number of participants. Skip rows that do not.
 7. **Dates.** Only official dates with a source.
 8. **Limits.** In `limits`, tell students which rules of their degree the app does not check. At most 8 entries of one or two short sentences, the most consequential first. Write them in German and English: `{ "de": "…", "en": "…" }`. If a document calls itself a draft or a non-official version, say so here. Merge similar cases. Notes about single modules only belong here if they change someone's plan.
-9. **Sources.** Name every document you used, with its date or version and its URL if you know it. `retrieved` is today's date.
+9. **English names.** If the university, degree, short name or regulations are not in English, put their English versions into `english`.
+10. **Sources.** Name every document you used, with its date or version and its URL if you know it. `retrieved` is today's date.
 
 ## Semesters
 

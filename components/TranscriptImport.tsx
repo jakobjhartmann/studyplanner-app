@@ -192,7 +192,7 @@ type ReviewProps = { transcript: Transcript; note: string | false; onBack: () =>
 
 function Review({ transcript, note, onBack, onAccept }: ReviewProps) {
   const { pack } = useApp();
-  const { t, text, grade, number } = useI18n();
+  const { t, text, title, titleLang, grade, number } = useI18n();
   const [rows, setRows] = useState(transcript.rows);
   const [skipped, setSkipped] = useState<string[]>([]);
   const checks = [agrees(transcript.credits), agrees(transcript.average)].filter((c) => c !== null);
@@ -244,15 +244,15 @@ function Review({ transcript, note, onBack, onAccept }: ReviewProps) {
                 <td className="w-full py-2 pr-3">
                   <span className="flex gap-2.5">
                     <span aria-hidden className="swatch mt-1" />
-                    <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]" lang="de">
-                      {r.module.name}
+                    <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]" lang={titleLang(r.module)}>
+                      {title(r.module)}
                       <span className="block text-sm text-muted">
                         {own.has(r.module.id) ? (
                           <>
                             {t.transcript.own},{" "}
                             <select
                               className="max-w-44 truncate border-b border-edge bg-transparent"
-                              aria-label={t.transcript.areaFor(r.module.name)}
+                              aria-label={t.transcript.areaFor(title(r.module))}
                               value={skipped.includes(r.module.id) ? "" : r.module.area}
                               onChange={(e) => setArea(r.module.id, e.target.value)}
                             >

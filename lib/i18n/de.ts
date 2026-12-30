@@ -415,6 +415,7 @@ export const de = {
     handbook: "Das sagen Handbuch und Ordnung",
     quote: (text: string) => `„${text}“`,
     page: (n: number) => `Seite ${n}`,
+    translated: (page?: number) => `Übersetzt aus dem Handbuch${page ? `, Seite ${page}` : ""}`,
     required: "Voraussetzung für die Zulassung",
     requiredText: "Der Plan meldet sich, wenn die Reihenfolge nicht passt.",
     minCredits: (n: number) => `Erst ab ${num(n)} ECTS`,

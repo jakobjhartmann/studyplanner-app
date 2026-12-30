@@ -12,7 +12,7 @@ import { AddDegree } from "./AddDegree";
 /** Picks a degree, or adds the student's own. */
 export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: () => void }) {
   const { packKey } = useApp();
-  const { t } = useI18n();
+  const { t, about } = useI18n();
   const own = useOwnPacks();
   const [adding, setAdding] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
@@ -49,11 +49,11 @@ export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: 
                   {active && <Check size={13} strokeWidth={3.5} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-semibold">{p.degree}</span>
-                  <span className="block text-[0.9375rem] text-muted">{p.university}</span>
+                  <span className="block font-semibold">{about(p).degree}</span>
+                  <span className="block text-[0.9375rem] text-muted">{about(p).university}</span>
                   {p.regulation && (
                     <span className="block text-[0.9375rem] text-muted">
-                      {[p.regulation, t.programs.startedFrom(p.validFor?.from as SemesterId, p.validFor?.until as SemesterId)].filter(Boolean).join(", ")}
+                      {[about(p).regulation, t.programs.startedFrom(p.validFor?.from as SemesterId, p.validFor?.until as SemesterId)].filter(Boolean).join(", ")}
                     </span>
                   )}
                 </span>
@@ -62,7 +62,7 @@ export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: 
                 <button
                   type="button"
                   className="text-[0.9375rem] font-semibold text-alert hover:underline"
-                  onClick={() => window.confirm(t.programs.removeConfirm(p.degree)) && void removeOwnPack(p.key)}
+                  onClick={() => window.confirm(t.programs.removeConfirm(about(p).degree)) && void removeOwnPack(p.key)}
                 >
                   {t.programs.remove}
                 </button>
@@ -91,10 +91,10 @@ export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: 
 /** What was read from the documents, short enough to be compared with the handbook. */
 function PackSummary({ summary }: { summary: string | null }) {
   const { pack } = useApp();
-  const { t, text } = useI18n();
+  const { t, text, title, quote } = useI18n();
   const binding = pack.modules.flatMap((m) => [
-    ...(m.requires?.type === "required" ? [{ key: m.id, name: m.name, quote: m.requires.quote, page: m.requires.page }] : []),
-    ...(m.minCredits ? [{ key: `${m.id}-credits`, name: `${m.name}: ${t.module.minCredits(m.minCredits.credits)}`, quote: m.minCredits.quote, page: m.minCredits.page }] : []),
+    ...(m.requires?.type === "required" ? [{ key: m.id, name: title(m), quote: quote(m.requires)?.text, page: m.requires.page }] : []),
+    ...(m.minCredits ? [{ key: `${m.id}-credits`, name: `${title(m)}: ${t.module.minCredits(m.minCredits.credits)}`, quote: quote(m.minCredits)?.text, page: m.minCredits.page }] : []),
   ]);
   return (
     <div className="panel p-5 text-[0.9375rem]" data-testid="pack-summary">

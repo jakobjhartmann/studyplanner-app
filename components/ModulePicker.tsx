@@ -18,14 +18,14 @@ const VISIBLE = 12;
 
 export function matches(m: Module, query: string): boolean {
   const code = m.code ?? m.id;
-  const text = `${m.name} ${code} ${code.replaceAll(" ", "")}`.toLowerCase();
+  const text = `${m.name} ${m.nameEn ?? ""} ${code} ${code.replaceAll(" ", "")}`.toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => text.includes(word));
 }
 
 /** The way in without dragging: works on phones, with a keyboard and with a screen reader. */
 export function AddTo({ moduleId, compact = false }: { moduleId: string; compact?: boolean }) {
   const { pack, plan } = useApp();
-  const { t } = useI18n();
+  const { t, title } = useI18n();
   const option = (id: SemesterId) => (
     <option key={id} value={id}>
       {t.semester(id)}
@@ -39,7 +39,7 @@ export function AddTo({ moduleId, compact = false }: { moduleId: string; compact
     <select
       className={compact ? "absolute inset-0 w-full cursor-pointer opacity-0" : "field w-full"}
       value=""
-      aria-label={t.plan.addToLabel(pack.module(moduleId).name)}
+      aria-label={t.plan.addToLabel(title(pack.module(moduleId)))}
       onChange={(e) => updatePlan((p) => addModule(p, moduleId, e.target.value as SemesterId))}
     >
       <option value="" disabled>
@@ -62,7 +62,8 @@ export function AddTo({ moduleId, compact = false }: { moduleId: string; compact
 function DraggableModule({ moduleId, note }: { moduleId: string; note?: string }) {
   const { pack } = useApp();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `new:${moduleId}`, data: { moduleId } });
-  const look = blockProps(pack, { moduleId, status: "planned" });
+  const { lang, title, titleLang } = useI18n();
+  const look = blockProps(pack, lang, { moduleId, status: "planned" });
   return (
     <div
       ref={setNodeRef}
@@ -77,8 +78,8 @@ function DraggableModule({ moduleId, note }: { moduleId: string; note?: string }
         <BlockContent moduleId={moduleId} status="planned" />
       ) : (
         <span className="min-w-0">
-          <span className="block font-semibold" lang="de">
-            {pack.module(moduleId).name}
+          <span className="block font-semibold" lang={titleLang(pack.module(moduleId))}>
+            {title(pack.module(moduleId))}
           </span>
           <span className="text-muted">{note}</span>
         </span>

@@ -26,7 +26,7 @@ export function LanguageSwitch() {
   const { lang, t } = useI18n();
   return (
     <div role="group" aria-label={t.nav.language} className="flex text-sm font-semibold">
-      {(["de", "en"] satisfies Lang[]).map((l) => (
+      {(["en", "de"] satisfies Lang[]).map((l) => (
         <button
           key={l}
           type="button"
@@ -46,7 +46,7 @@ export function LanguageSwitch() {
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { pack } = useApp();
-  const { t } = useI18n();
+  const { t, about } = useI18n();
   const nav = [
     ["/overview", t.nav.overview],
     ["/plan", t.nav.plan],
@@ -89,8 +89,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </ul>
           </nav>
           <div className="ml-auto flex min-w-0 items-center gap-2">
-            <Link href="/#degree" className="btn min-w-0 px-3" title={t.nav.program} aria-label={`${t.nav.program}: ${pack.data.short}`}>
-              <span className="max-w-[9.5rem] truncate sm:max-w-[14rem] xl:max-w-[10rem] 2xl:max-w-[18rem]">{pack.data.short}</span>
+            <Link href="/#degree" className="btn min-w-0 px-3" title={t.nav.program} aria-label={`${t.nav.program}: ${about(pack.data).short}`}>
+              <span className="max-w-[9.5rem] truncate sm:max-w-[14rem] xl:max-w-[10rem] 2xl:max-w-[18rem]">{about(pack.data).short}</span>
               <ChevronsUpDown size={15} aria-hidden className="shrink-0 text-muted" />
             </Link>
             <LanguageSwitch />

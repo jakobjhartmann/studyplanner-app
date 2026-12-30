@@ -11,7 +11,7 @@ import { useApp } from "@/lib/store";
 
 export default function DegreeCheckPage() {
   const { pack, plan } = useApp();
-  const { t, text, grade, day } = useI18n();
+  const { t, text, title, about, grade, day } = useI18n();
   const result = useMemo(() => audit(pack, plan), [pack, plan]);
   const widest = Math.max(...pack.areas.map((a) => a.credits));
   const placed = [...plan.semesters]
@@ -19,7 +19,7 @@ export default function DegreeCheckPage() {
     .flatMap((s) => s.entries.map((e) => ({ ...e, semester: s.id, module: pack.module(e.moduleId) })))
     .filter((e) => e.status !== "failed");
   const taken = new Set(placed.map((e) => e.moduleId));
-  const { limits, regulation, degree, retrieved } = pack.data;
+  const { limits, regulation, degree, retrieved } = about(pack.data);
 
   return (
     <>
@@ -58,8 +58,8 @@ export default function DegreeCheckPage() {
                     .filter((e) => e.module.area === a.id)
                     .map((e) => (
                       <li key={e.id} className="flex justify-between gap-3 border-b border-line py-1.5">
-                        <Link href={`/module?id=${encodeURIComponent(e.moduleId)}`} className="min-w-0 truncate hover:underline">
-                          {e.module.name}
+                        <Link href={`/module?id=${encodeURIComponent(e.moduleId)}`} className="min-w-0 break-words hover:underline">
+                          {title(e.module)}
                         </Link>
                         <span className="shrink-0 text-muted">
                           {e.status === "planned" ? t.check.planned(t.semester(e.semester)) : e.pending ? t.check.pending : t.check.passed(e.grade ? grade(e.grade) : null)}
@@ -73,8 +73,8 @@ export default function DegreeCheckPage() {
                     <ul className="mt-1 grid gap-x-8 sm:grid-cols-2">
                       {left.map((m) => (
                         <li key={m.id} className="flex justify-between gap-3 border-b border-dashed border-edge py-1.5">
-                          <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="min-w-0 truncate hover:underline">
-                            {m.name}
+                          <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="min-w-0 break-words hover:underline">
+                            {title(m)}
                           </Link>
                           <span className="shrink-0 text-muted">{t.credits(m.credits)}</span>
                         </li>

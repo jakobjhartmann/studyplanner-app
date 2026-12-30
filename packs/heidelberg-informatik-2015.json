@@ -5,6 +5,7 @@
   "degree": "B.Sc. Informatik (Fachanteil 100 %)",
   "short": "Informatik, Uni Heidelberg",
   "regulation": "PO vom 26.03.2015, geändert am 29.09.2021 und 05.10.2022",
+  "english": {"university": "Heidelberg University", "degree": "B.Sc. Computer Science (single major)", "short": "Computer Science, Heidelberg", "regulation": "Exam regulations 2015, amended 2021 and 2022"},
   "credits": {
     "total": 180,
     "perSemester": 30,

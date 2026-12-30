@@ -24,7 +24,7 @@ export default function ModulesPage() {
 
 function Modules() {
   const { pack } = useApp();
-  const { t, text, number, grade, percent } = useI18n();
+  const { t, text, title, about, number, grade, percent } = useI18n();
   const params = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [area, setArea] = useState(params.get("area") ?? "");
@@ -55,7 +55,7 @@ function Modules() {
   return (
     <>
       <PageTitle title={t.modules.title}>
-        {t.modules.lead(pack.modules.filter((m) => !pack.isOwn(m.id)).length, `${pack.data.degree}, ${pack.data.regulation}`)}
+        {t.modules.lead(pack.modules.filter((m) => !pack.isOwn(m.id)).length, `${about(pack.data).degree}, ${about(pack.data).regulation}`)}
         {exams.length > 0 && t.modules.leadStatistics(t.semester(exams[0]), t.semester(exams.at(-1)!))}
       </PageTitle>
       <div className="mb-4 flex flex-wrap items-end gap-3">
@@ -124,7 +124,7 @@ function Modules() {
                   <span className="flex items-center gap-2.5">
                     <span aria-hidden className="swatch" />
                     <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="font-semibold hover:underline">
-                      {m.name}
+                      {title(m)}
                     </Link>
                     <span className="sr-only">{text(pack.area(m.area).name)}</span>
                     {m.code && <span className="text-sm whitespace-nowrap text-muted">{m.code}</span>}

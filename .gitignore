@@ -11,5 +11,5 @@ next-env.d.ts
 # Handbooks and statistics that an AI downloads for a study pack.
 sources/
 # Transcripts are personal data and never belong in this repo.
-*.pdf
+*.[pP][dD][fF]
 !public/sample-transcript.pdf

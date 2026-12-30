@@ -37,6 +37,33 @@
       "maxLength": 80,
       "description": "Version of the exam regulations, e.g. PO 2022"
     },
+    "english": {
+      "description": "The same four in English, for the English app. Leave out if they are English already",
+      "type": "object",
+      "properties": {
+        "university": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "degree": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "short": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "regulation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false
+    },
     "validFor": {
       "description": "First and last semester in which students started under these regulations. Leave out what the documents do not say",
       "type": "object",
@@ -223,6 +250,13 @@
           "name": {
             "type": "string",
             "minLength": 1,
+            "maxLength": 160,
+            "description": "As printed in the handbook and on transcripts"
+          },
+          "nameEn": {
+            "description": "The English title, if the handbook prints one next to the name",
+            "type": "string",
+            "minLength": 1,
             "maxLength": 160
           },
           "credits": {
@@ -282,6 +316,12 @@
                 "minLength": 1,
                 "maxLength": 400
               },
+              "quoteEn": {
+                "description": "English translation of the quote, if it is in another language",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
               "page": {
                 "description": "Page of the PDF the quote is on",
                 "type": "integer",
@@ -335,6 +375,12 @@
               },
               "quote": {
                 "description": "The document's own words",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "quoteEn": {
+                "description": "English translation of the quote, if it is in another language",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 400
@@ -705,9 +751,33 @@
         "type": "object",
         "properties": {
           "title": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "de": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "de",
+                  "en"
+                ],
+                "additionalProperties": false
+              }
+            ]
           },
           "url": {
             "type": "string",

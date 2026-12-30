@@ -31,12 +31,12 @@ if (failed) process.exit(1);
 if (!single) {
   packs.sort((a, b) => Number(b.id === FIRST) - Number(a.id === FIRST) || a.id.localeCompare(b.id));
   const rows = packs.map((p) => {
-    const meta = { id: p.id, university: p.university, degree: p.degree, short: p.short, regulation: p.regulation, validFor: p.validFor, modules: p.modules.length };
+    const meta = { id: p.id, university: p.university, degree: p.degree, short: p.short, regulation: p.regulation, english: p.english, validFor: p.validFor, modules: p.modules.length };
     return `  { ...${JSON.stringify(meta)}, load: () => import("./${p.id}.json").then((m) => m.default as PackFile) },`;
   });
   writeFileSync(
     new URL("registry.ts", dir),
-    `/** Written by \`npm run packs\`. Do not edit. */\nimport type { PackData, PackFile } from "@/lib/pack/schema";\n\nexport type PackMeta = Pick<PackData, "id" | "university" | "degree" | "short" | "regulation" | "validFor"> & { modules: number };\n\nexport const PACKS: (PackMeta & { load: () => Promise<PackFile> })[] = [\n${rows.join("\n")}\n];\n`,
+    `/** Written by \`npm run packs\`. Do not edit. */\nimport type { PackData, PackFile } from "@/lib/pack/schema";\n\nexport type PackMeta = Pick<PackData, "id" | "university" | "degree" | "short" | "regulation" | "english" | "validFor"> & { modules: number };\n\nexport const PACKS: (PackMeta & { load: () => Promise<PackFile> })[] = [\n${rows.join("\n")}\n];\n`,
   );
   writeFileSync(new URL("studypack.schema.json", dir), `${JSON.stringify(jsonSchema(), null, 2)}\n`);
   writeFileSync(new URL("../public/studypack.schema.json", import.meta.url), `${JSON.stringify(jsonSchema())}\n`);

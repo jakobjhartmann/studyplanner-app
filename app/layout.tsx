@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff" };
 
 /** The export is built in English with the demo plan. Anyone who will see something else waits a moment instead of seeing it swap. */
-const PENDING = `try{if(navigator.language.startsWith("de")||localStorage.getItem("studyplanner:v3:lang")||Object.keys(localStorage).some(function(k){return k.startsWith("studyplanner:v3:")}))document.documentElement.classList.add("pending")}catch(e){}`;
+const PENDING = `try{if(localStorage.getItem("studyplanner:v3:lang")||Object.keys(localStorage).some(function(k){return k.startsWith("studyplanner:v3:")}))document.documentElement.classList.add("pending")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

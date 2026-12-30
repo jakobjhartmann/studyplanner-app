@@ -11,6 +11,7 @@ The format is `studypack/1`, defined in [`lib/pack/schema.ts`](../lib/pack/schem
 | `areas` | yes | Up to 12 groups with their required credits. Together they add up to the total |
 | `modules` | yes | Name, credits, area, and if known: term, prerequisites, grade weight |
 | `sources`, `retrieved` | yes | Where the data comes from and when it was read |
+| `english` | | University, degree, short name and regulations in English, for the English app |
 | `validFor` | | First and last semester in which students started under these regulations |
 | `grades` | | Passing grades and the failing grade. Default: 1.0 to 4.0 and 5.0. `cut: true` if the final grade keeps one decimal and the rest is cut off |
 | `curriculum` | | Official model plan by start term. Lets students prefill their plan |
@@ -23,6 +24,8 @@ The format is `studypack/1`, defined in [`lib/pack/schema.ts`](../lib/pack/schem
 `requires` is what the handbook says about earlier modules. `required` if it is a condition for taking the module, `recommended` if the entry only recommends or asks for knowledge. `attendance: true` if having attended is enough. Add `quote` with the exact words and `page`. The app treats only `required` with `modules` as a rule. `note` explains a quote that would mislead on its own.
 
 `minCredits` is the number of credits a student needs before the module, for example 120 before the thesis. It also takes `quote` and `page`.
+
+`nameEn` is the English module title, if the handbook prints one. `name` stays as printed, because transcripts are matched by it. `quoteEn` is a translation of the quote; the English app shows it and says that it is one.
 
 Texts that students read can be a string or `{ "de": "…", "en": "…" }`.
 

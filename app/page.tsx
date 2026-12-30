@@ -17,7 +17,7 @@ import { deletePlan, openExample, openOwnPlan, useApp } from "@/lib/store";
 export default function Home() {
   const router = useRouter();
   const { pack, packKey, demo, hasPlan, ready } = useApp();
-  const { t } = useI18n();
+  const { t, about } = useI18n();
   const [chosen, setChosen] = useState(false);
   usePageTitle("");
   const started = hasPlan;
@@ -71,7 +71,7 @@ export default function Home() {
           <Step n={2} id="progress" title={t.home.progress}>
             {chosen || started ? (
               <div className="grid gap-6" key={packKey}>
-                <p className="-mt-2 font-semibold">{t.home.progressFor(`${pack.data.degree}, ${pack.data.university}`)}</p>
+                <p className="-mt-2 font-semibold">{t.home.progressFor(`${about(pack.data).degree}, ${about(pack.data).university}`)}</p>
                 <div className="panel p-5">
                   <TranscriptImport onDone={toPlan} />
                 </div>

@@ -2,8 +2,8 @@
 
 import { AlertTriangle, Check, Hourglass } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { Pack } from "@/lib/domain/pack";
-import type { EntryStatus } from "@/lib/domain/types";
+import { titleOf, type Pack } from "@/lib/domain/pack";
+import type { EntryStatus, Lang } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 
@@ -14,7 +14,7 @@ const CLAMP = ["line-clamp-1", "line-clamp-1", "line-clamp-2", "line-clamp-3"];
 const lines = (credits: number) => (credits < 3 ? 1 : credits < 5 ? 2 : 3);
 
 /** Attributes that give an element the look and the height of a module. */
-export function blockProps(pack: Pack, { moduleId, status, flagged, selected }: Props) {
+export function blockProps(pack: Pack, lang: Lang, { moduleId, status, flagged, selected }: Props) {
   const m = pack.module(moduleId);
   return {
     className: "module w-full select-none",
@@ -24,19 +24,19 @@ export function blockProps(pack: Pack, { moduleId, status, flagged, selected }: 
     "data-compact": m.credits < 2.5 ? "tiny" : m.credits < 5 ? true : undefined,
     "data-flag": flagged || undefined,
     "data-selected": selected || undefined,
-    title: m.name,
+    title: titleOf(lang, m),
     style: { "--credits": m.credits } as CSSProperties,
   };
 }
 
 export function BlockContent({ moduleId, status, grade, pending, flagged }: Props) {
   const { pack } = useApp();
-  const { t, text, number, grade: formatGrade } = useI18n();
+  const { t, text, title, titleLang, number, grade: formatGrade } = useI18n();
   const m = pack.module(moduleId);
   if (status === "failed") {
     return (
       <>
-        <span className="truncate font-semibold">{m.name}</span>
+        <span className="truncate font-semibold">{title(m)}</span>
         <span className="shrink-0">{formatGrade(pack.gradeSteps.at(-1)!)}</span>
         <span className="sr-only">, {t.plan.failed}</span>
       </>
@@ -47,9 +47,9 @@ export function BlockContent({ moduleId, status, grade, pending, flagged }: Prop
     <>
       <span
         className={`${CLAMP[lines(m.credits)]} ${m.credits < 2.5 ? "" : "self-start"} font-semibold break-words hyphens-auto`}
-        lang="de"
+        lang={titleLang(m)}
       >
-        {m.name}
+        {title(m)}
         <span className="sr-only">, {text(pack.area(m.area).name)}</span>
       </span>
       <span className={`flex shrink-0 ${small ? "flex-row-reverse items-start gap-1.5" : "flex-col items-end gap-1"}`}>
