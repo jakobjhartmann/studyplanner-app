@@ -54,6 +54,13 @@ export function ownModule(name: string, area: string, credits: number, graded: b
   return { id: `${OWN}${slug}`, name, credits, area, ...(graded ? {} : { gradeWeight: 0 }) };
 }
 
+/** The id itself, or with the first number that is still free. "x-2" can be taken by a course of that name. */
+export function freeId(id: string, taken: Set<string>): string {
+  let free = id;
+  for (let n = 2; taken.has(free); n += 1) free = `${id}-${n}`;
+  return free;
+}
+
 /** The student's own entries this transcript brings along. */
 export const ownModules = (rows: Row[]): Module[] => rows.map((r) => r.module).filter((m) => m.id.startsWith(OWN));
 

@@ -43,6 +43,13 @@ lena@example.org
     expect(agrees(transcript.credits)).toBe(true);
   });
 
+  it("gives every row its own id, even if a name looks like a numbered one", () => {
+    const rows = ["x 2", "x", "x", "x"].map((name) => ({ module: null, name, semester: "2030-1", credits: 5, grade: null, status: "passed" as const }));
+    const ids = fromAnswer(createPack(tiny()), { credits: null, average: null, unread: [], rows }).rows.map((r) => r.module.id);
+    expect(new Set(ids).size).toBe(4);
+    expect(ids.slice(0, 2)).toEqual(["own:x-2", "own:x"]);
+  });
+
   it("becomes a plan, with own entries for what the handbook does not know", () => {
     const base = createPack(tiny());
     const answer = answerSchema.parse({

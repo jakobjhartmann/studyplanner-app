@@ -10,7 +10,7 @@
 import { OWN, type Module, type Pack } from "../domain/pack";
 import { compareSemesters, parseSemesterLabel } from "../domain/semester";
 import type { Part, SemesterId } from "../domain/types";
-import { ownModule, totalsOf, type Row, type Transcript } from "./transcript";
+import { freeId, ownModule, totalsOf, type Row, type Transcript } from "./transcript";
 
 type Result = { grade?: number; passed: boolean };
 type Exam = Part;
@@ -117,7 +117,8 @@ function rowsOf(pack: Pack, block: Block): Row[] {
         module: known,
         name: nameOf(title),
         status,
-        semester: latest(status === "failed" ? exams : done),
+        // The passed exam may be the one line that could not be read. Then the failed attempts are all there is.
+        semester: latest(done.length ? done : exams),
         ...(complete && grade !== undefined ? { grade } : {}),
         counted: complete,
         parts: exams,
@@ -140,13 +141,15 @@ function rowsOf(pack: Pack, block: Block): Row[] {
   }));
 }
 
-/** Two courses can share a name. */
+/** Two courses can share a name. The second becomes an own entry, numbered the same way every time, so a newer transcript meets it again. */
 function distinct(rows: Row[]): Row[] {
-  const seen = new Map<string, number>();
+  const seen = new Set<string>();
   return rows.map((row) => {
-    const n = (seen.get(row.module.id) ?? 0) + 1;
-    seen.set(row.module.id, n);
-    return n === 1 ? row : { ...row, module: { ...row.module, id: `${OWN}${row.module.id.replace(OWN, "")}-${n}` } };
+    const { id } = row.module;
+    const own = id.startsWith(OWN) ? id : `${OWN}${id}`;
+    const free = seen.has(id) ? freeId(own, seen.add(own)) : id;
+    seen.add(free);
+    return free === id ? row : { ...row, module: { ...row.module, id: free } };
   });
 }
 

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { cut } from "../domain/gpa";
 import type { Pack } from "../domain/pack";
 import type { SemesterId } from "../domain/types";
-import { ownModule, totalsOf, type Row, type Transcript } from "./transcript";
+import { freeId, ownModule, totalsOf, type Row, type Transcript } from "./transcript";
 
 const LABEL = String.raw`matrikel(nummer|nr\.?|-nr\.?)?|student (id|number|no\.?)|(vor|nach|familien|geburts)?name|(first|last|family) name|geburts(datum|ort|tag)|geboren( am| in)?|born|date of birth|place of birth|anschrift|adresse|address|straße|strasse|street|e-?mail|telefon|phone`;
 /** Labels, addresses and contacts. Whole words only, so "Geburtshilfe" and "Straßenbau" stay. */
@@ -73,7 +73,7 @@ export function fromAnswer(pack: Pack, { credits, average, rows, unread }: Answe
     const r = row.grade !== null && row.grade >= pack.data.grades.fail ? { ...row, status: "failed" as const } : row;
     const known = r.module && pack.has(r.module) && !seen.has(r.module) ? pack.module(r.module) : null;
     const base = known ?? ownModule(r.name, fallback, r.credits, r.grade !== null || r.status === "failed");
-    const found = seen.has(base.id) ? { ...base, id: `${base.id}-${seen.size}` } : base;
+    const found = { ...base, id: freeId(base.id, seen) };
     seen.add(found.id);
     return {
       module: found,

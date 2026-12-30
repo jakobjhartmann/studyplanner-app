@@ -133,6 +133,28 @@ describe("a transcript", () => {
     expect(agrees(parseTranscript(SAMPLE.replace("6,0 2,3\nSoSe26 Corp", "9,0 2,3\nSoSe26 Corp").replace("42 / 180", "45 / 180")).credits)).toBe(false);
   });
 
+  it("places a passed module even if only its failed attempt can be read", () => {
+    const text = (retake: string) => `QM 02 - Data Science 1\n6,0 2,3\nSoSe26 Data Science 1 6,0 5,0${retake}`;
+    const { rows } = parseTranscript(text(""));
+    expect(rows).toMatchObject([{ status: "passed", semester: "2026-1", grade: 2.3 }]);
+    const plan = planFromTranscript(muenster, rows, "2026-2");
+    expect(plan.semesters.find((s) => s.id === "2026-1")!.entries).toMatchObject([{ moduleId: "QM2-1", status: "passed", grade: 2.3 }]);
+    // The line of the passed attempt is there, but garbled. The student gets to see it.
+    const garbled = parseTranscript(text("\nWiSe26/27 Data Science 1 ???"));
+    expect(garbled.rows[0].semester).toBe("2026-1");
+    expect(garbled.unread).toEqual(["WiSe26/27 Data Science 1 ???"]);
+  });
+
+  it("gives every row its own id, even if a name looks like a numbered one", () => {
+    const { rows } = parseTranscript(`Schlüsselqualifikationen\nSK - Schlüsselqualifikation\n${["Kurs 2", "Kurs", "Kurs"].map((n) => `SoSe26 ${n} 3,0 Bestanden`).join("\nSK - Schlüsselqualifikation\n")}`);
+    const ids = rows.map((r) => r.module.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
+    // A handbook module that is listed twice.
+    const twice = parseTranscript("QM 02 - Data Science 1\nSoSe26 Data Science 1 6,0 2,0\nQM 02 - Data Science 1\nSoSe26 Data Science 1 6,0 2,0");
+    expect(twice.rows.map((r) => r.module.id)).toEqual(["QM2-1", "own:QM2-1-2"]);
+  });
+
   it("does not take a registered exam for a passed one", () => {
     const { rows, unread } = parseTranscript("QM 02 - Data Science 1\nSoSe26 Data Science 1 6,0");
     expect(rows).toEqual([]);
