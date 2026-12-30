@@ -1,7 +1,8 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { useState } from "react";
-import { newPlan } from "@/lib/domain/plan";
+import { newPlan, pastModules } from "@/lib/domain/plan";
 import { compareSemesters, nextSemester, partsOf, semesterAt, termOf } from "@/lib/domain/semester";
 import type { SemesterId } from "@/lib/domain/types";
 import { useI18n } from "@/lib/i18n";
@@ -11,15 +12,17 @@ const YEARS_BACK = 6;
 
 /** A plan without a transcript. */
 export function BeginPlan({ onDone }: { onDone: () => void }) {
-  const { pack, plan, demo } = useApp();
+  const { pack, plan, hasPlan } = useApp();
   const { t } = useI18n();
   const now = semesterAt(new Date().toLocaleDateString("sv-SE"));
-  const [start, setStart] = useState<SemesterId>(now);
+  const { from, until } = (pack.data.validFor ?? {}) as { from?: SemesterId; until?: SemesterId };
+  const [start, setStart] = useState<SemesterId>(until && compareSemesters(until, now) < 0 ? until : now);
   const [prefill, setPrefill] = useState(true);
-  const [passedSoFar, setPassedSoFar] = useState(false);
-  const replaces = !demo && plan.semesters.some((s) => s.entries.length > 0);
+  const [open, setOpen] = useState<string[]>([]);
+  const replaces = hasPlan && plan.semesters.some((s) => s.entries.length > 0);
   const hasCurriculum = Boolean(pack.data.curriculum?.[termOf(start)]);
-  const hasPast = compareSemesters(start, now) < 0;
+  const past = prefill && hasCurriculum ? pastModules(pack, start, now) : [];
+  const outside = (from && compareSemesters(start, from) < 0) || (until && compareSemesters(start, until) > 0);
 
   const options: SemesterId[] = [];
   for (let id = `${partsOf(now).year - YEARS_BACK}-2` as SemesterId; compareSemesters(id, nextSemester(now)) <= 0; id = nextSemester(id)) {
@@ -32,8 +35,9 @@ export function BeginPlan({ onDone }: { onDone: () => void }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (replaces && !window.confirm(t.begin.replacesConfirm)) return;
-        const fill = prefill && hasCurriculum;
-        startOwnPlan(newPlan(pack, { start, current: hasPast ? now : start, prefill: fill, passedSoFar: fill && hasPast && passedSoFar }));
+        const current = compareSemesters(start, now) < 0 ? now : start;
+        const passed = past.flatMap((s) => s.modules).filter((id) => !open.includes(id));
+        startOwnPlan(newPlan(pack, { start, current, prefill: prefill && hasCurriculum, passed }));
         onDone();
       }}
     >
@@ -48,13 +52,45 @@ export function BeginPlan({ onDone }: { onDone: () => void }) {
           ))}
         </select>
       </label>
+      {outside && (
+        <p className="flex gap-2 text-[0.9375rem]" role="status" data-testid="outside">
+          <AlertTriangle size={18} aria-hidden className="mt-0.5 shrink-0 text-alert" /> {t.begin.outside(pack.data.regulation)}
+        </p>
+      )}
       {hasCurriculum ? (
-        <>
-          <Option name="prefill" checked={prefill} onChange={setPrefill} title={t.begin.prefill} hint={t.begin.prefillHint} />
-          {prefill && hasPast && <Option name="passed" checked={passedSoFar} onChange={setPassedSoFar} title={t.begin.passed} hint={t.begin.passedHint} />}
-        </>
+        <Option name="prefill" checked={prefill} onChange={setPrefill} title={t.begin.prefill} hint={t.begin.prefillHint} />
       ) : (
         <p className="text-[0.9375rem] text-muted">{t.begin.none}</p>
+      )}
+      {past.length > 0 && (
+        <fieldset className="border-t border-line pt-4" data-testid="past">
+          <legend className="sr-only">{t.begin.passed}</legend>
+          <p className="font-semibold" aria-hidden>
+            {t.begin.passed}
+          </p>
+          <p className="text-[0.9375rem] text-muted">{t.begin.passedHint}</p>
+          {past.map((s) => (
+            <div key={s.semester} className="mt-3">
+              <p className="text-sm font-semibold">{t.semester(s.semester)}</p>
+              <ul className="mt-1 grid gap-1">
+                {s.modules.map((id) => (
+                  <li key={id}>
+                    <label className="flex gap-3 text-[0.9375rem]">
+                      <input
+                        type="checkbox"
+                        name={`passed-${id}`}
+                        className="mt-0.5 size-4.5 shrink-0 accent-action"
+                        checked={!open.includes(id)}
+                        onChange={(e) => setOpen((all) => (e.target.checked ? all.filter((o) => o !== id) : [...all, id]))}
+                      />
+                      <span className="min-w-0 break-words">{pack.module(id).name}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </fieldset>
       )}
       <div>
         <button type="submit" className="btn">

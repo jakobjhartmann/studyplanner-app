@@ -9,7 +9,7 @@
   },
   "description": "An open-source degree planner that checks your plan against the rules of your degree.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "node scripts/start.mjs",
     "lint": "eslint .",

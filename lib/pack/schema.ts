@@ -40,6 +40,11 @@ const shape = z
     degree: line(120).describe("Official name, e.g. B.Sc. Informatik"),
     short: line(40).describe("What the header shows, e.g. BWL, Uni Münster"),
     regulation: line(80).describe("Version of the exam regulations, e.g. PO 2022"),
+    validFor: z
+      .object({ from: semester.optional(), until: semester.optional() })
+      .strict()
+      .optional()
+      .describe("First and last semester in which students started under these regulations. Leave out what the documents do not say"),
     credits: z
       .object({
         total: z.number().min(30).max(420),
@@ -51,6 +56,7 @@ const shape = z
       .object({
         passing: z.array(z.number()).min(2).max(30).describe("All passing grades, best first, lower is better"),
         fail: z.number(),
+        cut: z.boolean().optional().describe("true if the final grade keeps one decimal and the rest is cut off instead of rounded (2.59 becomes 2.5)"),
       })
       .strict()
       .default(GERMAN_GRADES),
@@ -79,10 +85,20 @@ const shape = z
                 modules: z.array(id).min(1).max(40).optional().describe("All of these, in an earlier semester. Leave out what cannot be said that way, the quote is enough then"),
                 quote: line(400).optional().describe("The handbook's own words"),
                 page: z.number().int().positive().optional().describe("Page of the PDF the quote is on"),
+                note: text(300).optional().describe("Only if the quote alone would mislead, e.g. because the regulations overrule the handbook"),
               })
               .strict()
               .optional()
               .describe("What the handbook says about earlier modules. The order of the chapters or of the model plan says nothing"),
+            minCredits: z
+              .object({
+                credits: z.number().positive().max(420),
+                quote: line(400).optional().describe("The document's own words"),
+                page: z.number().int().positive().optional().describe("Page of the PDF the quote is on"),
+              })
+              .strict()
+              .optional()
+              .describe("Credits a student must have passed before this module, e.g. 120 before the thesis"),
           })
           .strict(),
       )
@@ -166,6 +182,7 @@ export const packSchema = shape.superRefine((p, ctx) => {
   p.modules.forEach((m, i) => {
     if (!areas.has(m.area)) fail(["modules", i, "area"], `area "${m.area}" does not exist`);
     if (m.requires && !m.requires.modules && !m.requires.quote) fail(["modules", i, "requires"], "needs modules or a quote");
+    if (m.minCredits && m.minCredits.credits > p.credits.total - m.credits) fail(["modules", i, "minCredits"], "asks for more credits than the rest of the degree has");
     m.requires?.modules?.forEach((r) => {
       if (r === m.id) fail(["modules", i, "requires"], "a module cannot require itself");
       else if (!modules.has(r)) fail(["modules", i, "requires"], `module "${r}" does not exist`);
@@ -195,6 +212,7 @@ export const packSchema = shape.superRefine((p, ctx) => {
     });
   }
 
+  if (p.validFor?.from && p.validFor.until && p.validFor.until < p.validFor.from) fail(["validFor"], "ends before it starts");
   p.deadlines?.forEach((d, i) => d.to < d.from && fail(["deadlines", i], "ends before it starts"));
   for (const v of repeated((p.deadlines ?? []).map((d) => d.id))) fail(["deadlines"], `id "${v}" is used twice`);
   for (const v of repeated((p.checklist ?? []).map((c) => c.id))) fail(["checklist"], `id "${v}" is used twice`);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { Plus, X } from "lucide-react";
+import { Hourglass, Plus, X } from "lucide-react";
 import type { Audit } from "@/lib/domain/audit";
 import { compareSemesters } from "@/lib/domain/semester";
 import type { Entry, Plan, Semester } from "@/lib/domain/types";
@@ -30,7 +30,7 @@ export function Board({ plan, audit, selected, onSelect }: BoardProps) {
 
   return (
     <section aria-label={t.plan.title} className="min-w-0">
-      <div className="overflow-x-auto pb-1">
+      <div className="board overflow-x-auto pb-1">
         <div
           className="relative isolate grid gap-x-2 gap-y-6 md:pl-7 md:grid-cols-[repeat(var(--n),minmax(7.75rem,1fr))]"
           style={{ "--n": semesters.length, "--tallest": tallest } as React.CSSProperties}
@@ -66,7 +66,7 @@ export function Board({ plan, audit, selected, onSelect }: BoardProps) {
         </div>
       </div>
       <div className="no-print mt-4 flex flex-wrap items-center justify-between gap-3">
-        <Legend />
+        <Legend pending={audit.pending > 0} />
         <button type="button" className="btn" onClick={() => updatePlan(addSemester)}>
           <Plus size={16} aria-hidden /> {t.plan.addSemester}
         </button>
@@ -195,7 +195,7 @@ function BoardEntry({
   );
 }
 
-function Legend() {
+function Legend({ pending }: { pending: boolean }) {
   const { pack } = useApp();
   const { t, text } = useI18n();
   return (
@@ -207,6 +207,12 @@ function Legend() {
         </li>
       ))}
       <li>{t.plan.shades}</li>
+      {pending && (
+        <li className="flex items-center gap-1.5">
+          <Hourglass size={13} strokeWidth={2.5} aria-hidden />
+          {t.plan.pendingLegend}
+        </li>
+      )}
     </ul>
   );
 }

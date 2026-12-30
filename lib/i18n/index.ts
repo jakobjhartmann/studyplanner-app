@@ -16,7 +16,7 @@ function build(lang: Lang) {
     lang,
     t,
     /** Picks the right version of a text from a pack. */
-    text: (value: Text) => (typeof value === "string" ? value : value[lang]),
+    text: (value: Text) => (typeof value === "string" ? value : value[lang]).replaceAll("§ ", "§\u00a0"),
     number: (value: number) => value.toLocaleString(t.locale),
     grade: (value: number, digits = 1) => fixed(value, digits),
     percent: (share: number, digits = 0) => `${fixed(share * 100, digits)}${t.percentSpace}%`,

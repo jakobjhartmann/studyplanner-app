@@ -1,6 +1,7 @@
 /** npm start: builds the app if needed, starts it on this computer only and opens the browser. */
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -20,6 +21,28 @@ if (!existsSync(next[0])) {
   process.exit(1);
 }
 
+const openBrowser = () => {
+  if (process.env.NO_OPEN) return;
+  const [command, ...args] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url] : ["xdg-open", url];
+  spawn(command, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+};
+
+const taken = await new Promise((resolve) => {
+  const socket = connect({ host: "localhost", port: Number(port) });
+  socket.on("connect", () => resolve(true)).on("error", () => resolve(false));
+  socket.on("connect", () => socket.destroy());
+});
+if (taken) {
+  const page = await fetch(url, { signal: AbortSignal.timeout(5000) }).then((r) => r.text(), () => "");
+  if (page.includes("<title>StudyPlanner")) {
+    console.log(`StudyPlanner is already running: ${url}\nTo load an update, stop it there with Ctrl+C and start it again.`);
+    openBrowser();
+    process.exit(0);
+  }
+  console.error(`Another program uses port ${port}. Stop it, or choose another port: PORT=3100 npm start\nPlans are stored per address, so stay with the port you choose.`);
+  process.exit(1);
+}
+
 // A server that was stopped while it read a transcript leaves its folder behind. The name starts with its process id.
 const running = (pid) => {
   try {
@@ -28,7 +51,7 @@ const running = (pid) => {
     return error.code === "EPERM";
   }
 };
-const jobs = `${tmpdir()}/studyplanner`;
+const jobs = `${tmpdir()}/studyplanner-${process.getuid?.() ?? "app"}`;
 for (const name of existsSync(jobs) ? readdirSync(jobs) : []) {
   const pid = /^(\d+)-[0-9a-f]{8}-/.exec(name)?.[1];
   if (pid && !running(Number(pid))) rmSync(`${jobs}/${name}`, { recursive: true, force: true });
@@ -50,12 +73,15 @@ const server = spawn(process.execPath, [...next, "start", "--hostname", "127.0.0
 server.on("exit", (code) => process.exit(code ?? 0));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => server.kill());
 
-for (let i = 0; i < 60; i += 1) {
-  if (await fetch(url).then((r) => r.ok, () => false)) break;
-  await new Promise((r) => setTimeout(r, 250));
+let ready = false;
+for (let i = 0; i < 120 && !ready; i += 1) {
+  ready = await fetch(url).then((r) => r.ok, () => false);
+  if (!ready) await new Promise((r) => setTimeout(r, 250));
+}
+if (!ready) {
+  console.error("StudyPlanner did not start. The messages above say why.");
+  server.kill();
+  process.exit(1);
 }
 console.log(`StudyPlanner is running: ${url}\nLeave this window open. Stop with Ctrl+C.`);
-if (!process.env.NO_OPEN) {
-  const [command, ...args] = process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url] : ["xdg-open", url];
-  spawn(command, args, { stdio: "ignore", detached: true }).on("error", () => {});
-}
+openBrowser();

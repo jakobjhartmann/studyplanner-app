@@ -2,6 +2,7 @@
 
 /** The browser's side of lib/server/jobs.ts: start, follow and cancel. */
 import { useCallback, useEffect, useState } from "react";
+import type { Claude } from "./server/claude";
 import type { JobState } from "./server/jobs";
 
 const HEADERS = { "x-studyplanner": "1" };
@@ -14,15 +15,15 @@ const keyOf = (name: string) => `studyplanner:job:${name}`;
 export const hasJob = (name: string): boolean => localStorage.getItem(keyOf(name)) !== null;
 
 /** Null until the server has answered. */
-export function useHasClaude(): boolean | null {
-  const [has, setHas] = useState<boolean | null>(null);
+export function useClaude(): Claude | null {
+  const [claude, setClaude] = useState<Claude | null>(null);
   useEffect(() => {
     fetch("/api/assistant", { headers: HEADERS })
       .then((r) => r.json())
-      .then((r) => setHas(r.claude === true))
-      .catch(() => setHas(false));
+      .then((r) => setClaude(r.claude ?? "missing"))
+      .catch(() => setClaude("missing"));
   }, []);
-  return has;
+  return claude;
 }
 
 /** Follows one job. Its id is kept, so leaving the page or reloading it does not lose the result. */
@@ -51,6 +52,8 @@ export function useJob(name: string) {
       }
       if (over) return;
       if (next) setProgress(next);
+      // What went wrong is shown once. The next visit starts from the beginning.
+      if (next?.state === "failed") localStorage.removeItem(key);
       if (!next || next.state === "running") timer = setTimeout(ask, INTERVAL);
     };
     void ask();
@@ -58,7 +61,7 @@ export function useJob(name: string) {
       over = true;
       clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, key]);
 
   const start = useCallback(
     async (form: FormData) => {

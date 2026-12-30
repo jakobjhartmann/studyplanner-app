@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageTitle } from "@/components/Shell";
-import { currentGrade, neededAverage, project } from "@/lib/domain/gpa";
-import { typicalGrade } from "@/lib/domain/statistics";
+import { currentGrade, cut, neededAverage, project, REST, unplannedWeight } from "@/lib/domain/gpa";
+import { summaryOf, typicalGrade } from "@/lib/domain/statistics";
 import { useI18n } from "@/lib/i18n";
 import { assumeGrade, clearAssumptions, useApp } from "@/lib/store";
 
@@ -25,10 +25,20 @@ export default function SimulationPage() {
     .flatMap((s) => s.entries)
     .filter((e) => e.status === "passed" && e.grade === undefined && pack.weight(e.moduleId) > 0).length;
   const position = (grade: number) => `${((grade - bestGrade) / (worstGrade - bestGrade)) * 100}%`;
-  const open = plan.semesters
-    .flatMap((s) => s.entries)
-    .filter((e) => e.status === "planned" && pack.weight(e.moduleId) > 0)
-    .sort((a, b) => pack.weight(b.moduleId) - pack.weight(a.moduleId));
+  const total = pack.data.credits.gradeWeightTotal ?? pack.total;
+  const rest = unplannedWeight(pack, plan);
+  const open = [
+    ...plan.semesters
+      .flatMap((s) => s.entries)
+      .filter((e) => e.status === "planned" && pack.weight(e.moduleId) > 0)
+      .sort((a, b) => pack.weight(b.moduleId) - pack.weight(a.moduleId))
+      .map(({ moduleId: id }) => {
+        const m = pack.module(id);
+        return { id, name: m.name, tone: pack.tone(m.area), share: pack.share(id), known: summaryOf(pack, id) !== null };
+      }),
+    // What the plan does not have yet still counts for the final grade.
+    ...(rest > 0 ? [{ id: REST, name: t.simulation.rest, tone: undefined, share: rest / total, known: false }] : []),
+  ];
   const todayText = now !== null && best !== null && worst !== null && t.simulation.today(formatGrade(now, 2), formatGrade(best, 2), formatGrade(worst, 2));
 
   return (
@@ -46,20 +56,24 @@ export default function SimulationPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <section aria-label={t.simulation.modules} className="panel order-2 divide-y divide-line lg:order-1">
           {open.length === 0 && <p className="p-5 text-muted">{t.simulation.nothing}</p>}
-          {open.map((e) => {
-            const m = pack.module(e.moduleId);
+          {open.map((m) => {
             const grade = assume(m.id);
             return (
               <label
-                key={e.id}
-                data-tone={pack.tone(m.area)}
+                key={m.id}
+                data-tone={m.tone}
                 data-sim={m.id}
                 className="grid items-center gap-x-5 gap-y-1 px-4 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(9rem,18rem)_2.5rem]"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span aria-hidden className="swatch" />
-                  <span className="truncate font-semibold">{m.name}</span>
-                  <span className="ml-auto shrink-0 text-sm text-muted">{percent(pack.share(m.id), 1)}</span>
+                  <span aria-hidden className={`swatch ${m.tone === undefined ? "border border-edge" : ""}`} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{m.name}</span>
+                    {!m.known && pack.data.statistics && assumptions[m.id] === undefined && (
+                      <span className="block text-sm text-muted">{t.simulation.guess(formatGrade(grade))}</span>
+                    )}
+                  </span>
+                  <span className="ml-auto shrink-0 text-sm text-muted">{percent(m.share, 1)}</span>
                 </span>
                 <input
                   type="range"
@@ -83,6 +97,7 @@ export default function SimulationPage() {
             <p className="mt-1 text-6xl font-bold tracking-tight" data-testid="projected">
               {expected === null ? t.simulation.open : formatGrade(expected, 2)}
             </p>
+            {expected !== null && pack.data.grades.cut && <p className="mt-2 text-[0.9375rem]">{t.simulation.certificate(formatGrade(cut(expected)))}</p>}
             {expected !== null && best !== null && worst !== null && (
               <>
                 <div className="relative mt-7 mb-2 h-3 rounded-full bg-line" aria-hidden>
@@ -140,7 +155,7 @@ export default function SimulationPage() {
                   ? t.simulation.impossible
                   : needed > worstGrade
                     ? t.simulation.certain
-                    : t.simulation.needed(formatGrade(needed, 2))}
+                    : t.simulation.needed(formatGrade(Math.floor(needed * 100) / 100, 2))}
             </p>
           </section>
         </aside>

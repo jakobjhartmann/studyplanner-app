@@ -1,4 +1,4 @@
-import type { Dictionary } from "./de";
+import { areaName, type Dictionary } from "./de";
 import { partsOf } from "../domain/semester";
 import type { SemesterId } from "../domain/types";
 
@@ -44,13 +44,19 @@ export const en: Dictionary = {
     progressFor: (degree) => `For ${degree}`,
     chooseFirst: "Choose your degree first.",
     byHand: "Start without a transcript",
-    note: "StudyPlanner runs on your computer. Your plan stays in this browser. Your exam regulations always take precedence.",
+    note: "StudyPlanner runs on your computer and stores your plan in this browser. Your exam regulations always take precedence.",
     source: "Source code on GitHub",
   },
 
   programs: {
-    active: "Selected",
-    open: "Select",
+    startedFrom: (from, until) =>
+      from && until
+        ? `for students who started from ${semester(from)} to ${semester(until)}`
+        : from
+          ? `for students who started from ${semester(from)}`
+          : until
+            ? `for students who started until ${semester(until)}`
+            : "",
     remove: "Remove",
     removeConfirm: (name) => `Delete ${name} and your plan for it?`,
     missing: "Add another degree",
@@ -67,8 +73,13 @@ export const en: Dictionary = {
     addFile: "Choose PDF",
     removeFile: (name) => `Remove ${name}`,
     convert: "Have the documents read",
-    convertPrivacy: "Claude Code on your computer does this. The content of the PDFs goes to Anthropic for it. Your transcript is not needed here.",
-    needsClaude: "To read the PDFs, StudyPlanner needs Claude Code on this computer. Install it, sign in and reload this page.",
+    convertPrivacy:
+      "Claude Code on your computer does this, signed in with your own Claude account. The content of the PDFs goes to Anthropic for it. Your transcript is not needed here.",
+    duration: "Expect about five minutes, more for a thick handbook. Then the app shows you what it has read.",
+    stillMissing: (what) => `Still missing: ${list.format(what)}.`,
+    wrongType: (name) => `${name} has the wrong format.`,
+    needsClaude: "For reading, StudyPlanner needs Claude Code on this computer. Install it, sign in with your Claude account and reload this page.",
+    oldClaude: "Your Claude Code is too old for StudyPlanner. Run “claude update” in the terminal and reload this page.",
     getClaude: "Install Claude Code",
     stage: {
       extract: "Getting the text out of the PDFs",
@@ -128,15 +139,16 @@ export const en: Dictionary = {
   begin: {
     start: "First semester",
     prefill: "Fill in the model curriculum as a template",
-    prefillHint: "The template begins with the current semester. You can move everything.",
-    passed: "So far I have passed everything according to this plan",
-    passedHint: "Otherwise past semesters stay empty until you fill them in.",
+    prefillHint: "You can move everything afterwards.",
+    passed: "Which of these have you passed?",
+    passedHint: "This is the model curriculum up to now. Untick what went differently for you. You can add grades later in the plan.",
+    outside: (regulation) => `${regulation} does not apply to this start. Ask your exam office for your regulations and upload them above as a degree of your own.`,
     none: "There is no model curriculum for this start term. You begin with empty semesters.",
     action: "Create plan",
     replaces: "This replaces your current plan for this degree.",
     replacesConfirm: "Replace your current plan for this degree? You can undo this in the semester plan.",
-    toDemo: (name) => `Back to ${name}'s example plan`,
-    toDemoConfirm: "Delete your own plan for this degree and open the example?",
+    remove: "Delete my plan",
+    removeConfirm: "Delete your plan for this degree? This cannot be undone.",
   },
 
   overview: {
@@ -144,7 +156,7 @@ export const en: Dictionary = {
     status: (semesterLabel, program, day, demo) => `${semesterLabel}, ${program}. ${demo ? "Demo date" : "Today"}: ${day}.`,
     progress: (earned, total) => `${num(earned)} of ${num(total)} credits passed`,
     average: (grade) => `Average ${grade}`,
-    pending: (n) => `Plus ${num(n)} credits from modules that are not finished yet.`,
+    pending: (n) => `Plus ${num(n)} credits from modules that are not finished yet. The bar already includes them.`,
     ofRequired: (n, required) => `${num(n)} of ${num(required)}`,
     now: "This semester",
     nothing: "Nothing is planned for this semester.",
@@ -164,6 +176,7 @@ export const en: Dictionary = {
     resetDemo: "Reset demo",
     demoBadge: (name) => `Demo: ${name} is fictional.`,
     ownPlan: "Start your own plan",
+    backToOwn: "Back to your plan",
     line: (n) => `${num(n)} credits recommended`,
     load: (n, norm) => `${num(n)} of ${num(norm)}`,
     now: "now",
@@ -176,6 +189,7 @@ export const en: Dictionary = {
     passed: "passed",
     hint: "Problem",
     pending: "does not count yet",
+    pendingLegend: "Passed, but does not count yet",
     pendingText: "Passed, but the exam office only counts it once the whole module is finished.",
     settle: "Counts by now",
     exams: "Exams",
@@ -187,14 +201,15 @@ export const en: Dictionary = {
     addTo: "Plan for …",
     addToLabel: (m) => `Plan ${m}`,
     past: "Already passed in …",
-    passRate: (percent) => `${percent} pass`,
     allAreas: "All areas",
     areaMissing: (area, n) => (n > 0 ? `${area}, ${num(n)} missing` : `${area}, complete`),
     own: "Add something the handbook does not list",
     ownHint: "For example a course from a semester abroad or a language course.",
     ownName: "Name",
     ownCredits: "Credits",
-    ownGrade: "Grade, if there is one",
+    ownGrade: "Grade",
+    ownNoResult: "none yet",
+    ownUngraded: "ungraded",
     ownAction: "Add",
     noMatch: "No free module matches this search.",
     more: (n) => `${n} more. Narrow your search.`,
@@ -203,7 +218,7 @@ export const en: Dictionary = {
     doneText: (total, s) => `${num(total)} credits, graduation in ${s}.`,
     missing: (n) => `${num(n)} credits still missing`,
     almost: "Not quite there",
-    noConflict: (total) => `Everything else is fine. Add modules until ${num(total)} credits are planned.`,
+    noConflict: (total) => `Nothing else stood out. Add modules until ${num(total)} credits are planned.`,
     notes: "Good to know",
     details: (m) => `Details of ${m}`,
     close: "Close details",
@@ -237,7 +252,27 @@ export const en: Dictionary = {
       case "admission":
         return [
           `${name(f.moduleId)} is not possible in ${semester(f.semesterId)} yet`,
-          `The regulations ask for this first: ${names(f.missing)}.`,
+          `The handbook names this as a requirement: ${names(f.missing)}.`,
+        ];
+      case "credits":
+        return f.severity === "problem"
+          ? [
+              `${name(f.moduleId)} is not possible in ${semester(f.semesterId)} yet`,
+              `You need ${num(f.needed)} credits first. Your plan has ${num(f.reached)} by then.`,
+            ]
+          : [
+              `${name(f.moduleId)}: needs ${num(f.needed)} credits first`,
+              `Your plan has only ${num(f.reached)} before ${semester(f.semesterId)}. Move more modules in front of it, or begin once you have passed exams of that semester.`,
+            ];
+      case "result":
+        return [
+          f.count === 1 ? "One past module has no result yet" : `${num(f.count)} past modules have no result yet`,
+          "Click it in the plan and enter the grade, or move it to a later semester.",
+        ];
+      case "surplus":
+        return [
+          `${num(f.credits)} credits too many in ${areaName(pack, f.areaId, "en")}`,
+          "They do not count towards your degree. Check whether your regulations allow additional modules.",
         ];
       case "load":
         return [`${semester(f.semesterId)} has ${num(f.load)} credits`, `The model curriculum has ${num(pack.heaviest)} at most. More is allowed.`];
@@ -251,7 +286,8 @@ export const en: Dictionary = {
 
   transcript: {
     action: "Import transcript",
-    what: "The PDF from the exam portal. In Münster it is called Datenblatt.",
+    what: "The PDF with your exam results from the exam portal.",
+    whatMuenster: "The PDF from the exam portal. In Münster it is called Datenblatt.",
     localOnly: "The file is read right here in your browser and not sent anywhere.",
     choose: "Choose PDF",
     drop: "or drop it here",
@@ -272,23 +308,25 @@ export const en: Dictionary = {
     own: "not in the handbook",
     started: "started",
     module: "Achievement",
-    area: "Area",
     semester: "Semester",
     result: "Result",
     skip: "leave out",
     areaFor: (name) => `Area for ${name}`,
-    keeps: "Whatever you have planned for coming semesters stays.",
+    keeps: "Whatever is in your plan but not on the transcript stays.",
+    sampleTarget: "The sample opens in the example plan, not in yours.",
     other: "Other file",
     accept: "Add to my plan",
     askAi: "There is no reader for this university yet. Claude Code can read the transcript. For that, the text below goes to Anthropic.",
-    askAiText: "Lines with name, student number, date of birth and address are already removed. Have a look and delete what you do not want to send.",
+    askAiName: "Your name, so that it disappears from the text",
+    askAiText: "Lines that look like a name, student number, date of birth or address are removed. That is not certain to catch everything. Read the text and delete what you do not want to send.",
     askAiLabel: "This text will be sent",
     askAiAction: "Agree and have it read",
   },
 
   check: {
     title: "Degree check",
-    lead: (earned, planned, total) => `${num(earned)} credits passed, ${num(planned)} planned, ${num(total)} needed. All bars share one scale.`,
+    lead: (earned, pending, planned, total) =>
+      `${num(earned)} credits passed, ${pending ? `${num(pending)} passed but not counted yet, ` : ""}${num(planned)} planned, ${num(total)} needed. All bars share one scale.`,
     missing: (n, required) => `${num(n)} of ${num(required)} credits missing`,
     covered: (n) => `${num(n)} credits covered`,
     bar: (earned, planned, missing) => `${num(earned)} credits passed, ${num(planned)} planned, ${num(missing)} open`,
@@ -299,7 +337,7 @@ export const en: Dictionary = {
     choice: (n) => `This is your choice. ${n === 1 ? "One module is" : `${num(n)} modules are`} still available.`,
     choose: "See modules",
     pending: "passed, does not count yet",
-    limits: (n) => (n === 1 ? "One rule is not checked" : `${n} rules are not checked`),
+    limits: (n) => (n === 1 ? "One rule you have to check yourself" : `${n} points you have to check yourself`),
     basis: (regulation, day) => `Based on ${regulation}, read on ${day}.`,
   },
 
@@ -308,6 +346,9 @@ export const en: Dictionary = {
     leadPlain: (g) =>
       `What does each grade do to your average? There are no grade statistics for this degree, so every module starts at ${g}.`,
     lead: "What does each grade do to your average? The sliders start at the typical grade of everyone who passed.",
+    guess: (g) => `no statistics, ${g} assumed`,
+    rest: "Not planned yet",
+    certificate: (g) => `Your certificate will say ${g}. Everything after the first decimal is cut off.`,
     reset: "Reset assumptions",
     modules: "Open modules",
     nothing: "Nothing is open any more. Plan modules to simulate them.",
@@ -362,11 +403,12 @@ export const en: Dictionary = {
     inPlan: "In your plan",
     passedIn: (s) => `Passed in ${s}.`,
     plannedIn: (s) => `Planned for ${s}.`,
-    handbook: "What the handbook says",
+    handbook: "What handbook and regulations say",
     quote: (text) => `“${text}”`,
     page: (n) => `page ${n}`,
     required: "Condition for admission",
     requiredText: "The plan tells you if the order does not fit.",
+    minCredits: (n) => `Only after ${num(n)} credits`,
     requiredUnchecked: "The app cannot check this condition. Keep an eye on it yourself.",
     recommended: "A recommendation, not a requirement",
     recommendedText: "You may take the module without this knowledge.",
@@ -385,6 +427,7 @@ export const en: Dictionary = {
     title: "Dates",
     lead: (program, day, demo) => `Deadlines for ${program}. The line marks ${demo ? `the demo date, ${day}` : "today"}.`,
     export: "Add to calendar",
+    kinds: { lectures: "Lectures and breaks", registration: "Registration", exams: "Exams" },
     span: (from, to) => (from === to ? from : `${from} to ${to}`),
     over: "over",
     running: (n) => (n === 0 ? "ends today" : `running, ${days(n)} left`),

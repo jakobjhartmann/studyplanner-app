@@ -14,7 +14,7 @@ export function GradeChart({ exams }: { exams: ExamStatistic[] }) {
   const { pack } = useApp();
   const { t, grade: formatGrade, percent } = useI18n();
   const semesters = exams.map((e) => e.semester as SemesterId).sort(compareSemesters);
-  const [choice, setChoice] = useState<string>(semesters.at(-1)!);
+  const [choice, setChoice] = useState<string>(semesters.length > 1 ? ALL : semesters[0]);
   const [active, setActive] = useState<number | null>(null);
   const shown = choice === ALL ? exams : exams.filter((e) => e.semester === choice);
   const counts = pack.gradeSteps.map((_, i) => shown.reduce((n, e) => n + e.counts[i], 0));
@@ -35,12 +35,12 @@ export function GradeChart({ exams }: { exams: ExamStatistic[] }) {
         <label>
           <span className="sr-only">{t.module.examSemester}</span>
           <select className="field" value={choice} onChange={(e) => setChoice(e.target.value)}>
+            {exams.length > 1 && <option value={ALL}>{t.module.allSemesters}</option>}
             {[...semesters].reverse().map((id) => (
               <option key={id} value={id}>
                 {t.semester(id)}
               </option>
             ))}
-            {exams.length > 1 && <option value={ALL}>{t.module.allSemesters}</option>}
           </select>
         </label>
       </div>

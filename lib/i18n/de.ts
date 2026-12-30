@@ -1,7 +1,7 @@
 import type { Finding } from "../domain/audit";
 import type { Pack } from "../domain/pack";
 import { partsOf } from "../domain/semester";
-import type { SemesterId, Term } from "../domain/types";
+import type { Lang, SemesterId, Term } from "../domain/types";
 
 const short = (year: number) => String(year % 100).padStart(2, "0");
 const num = (v: number) => v.toLocaleString("de-DE");
@@ -9,6 +9,11 @@ const list = new Intl.ListFormat("de", { type: "conjunction" });
 const semester = (id: SemesterId) => {
   const { year, term } = partsOf(id);
   return term === "summer" ? `SoSe ${short(year)}` : `WiSe ${short(year)}/${short(year + 1)}`;
+};
+/** The name of an area in the middle of a sentence. */
+export const areaName = (pack: Pack, id: string, lang: Lang) => {
+  const { name } = pack.area(id);
+  return typeof name === "string" ? name : name[lang];
 };
 const days = (n: number) => (n === 1 ? "1 Tag" : `${n} Tage`);
 const inDays = (n: number) => (n === 1 ? "in 1 Tag" : `in ${n} Tagen`);
@@ -46,13 +51,19 @@ export const de = {
     progressFor: (degree: string) => `Für ${degree}`,
     chooseFirst: "Wähle zuerst deinen Studiengang.",
     byHand: "Ohne Leistungsnachweis anfangen",
-    note: "StudyPlanner läuft auf deinem Rechner. Dein Plan bleibt in diesem Browser. Verbindlich ist immer deine Prüfungsordnung.",
+    note: "StudyPlanner läuft auf deinem Rechner und speichert deinen Plan in diesem Browser. Verbindlich ist immer deine Prüfungsordnung.",
     source: "Quellcode auf GitHub",
   },
 
   programs: {
-    active: "Ausgewählt",
-    open: "Auswählen",
+    startedFrom: (from: SemesterId | undefined, until: SemesterId | undefined) =>
+      from && until
+        ? `Studienbeginn ${semester(from)} bis ${semester(until)}`
+        : from
+          ? `Studienbeginn ab ${semester(from)}`
+          : until
+            ? `Studienbeginn bis ${semester(until)}`
+            : "",
     remove: "Entfernen",
     removeConfirm: (name: string) => `${name} und deinen Plan dazu löschen?`,
     missing: "Anderen Studiengang hinzufügen",
@@ -69,8 +80,13 @@ export const de = {
     addFile: "PDF auswählen",
     removeFile: (name: string) => `${name} entfernen`,
     convert: "Unterlagen lesen lassen",
-    convertPrivacy: "Das übernimmt Claude Code auf deinem Rechner. Der Inhalt der PDFs geht dafür an Anthropic. Deinen Leistungsnachweis brauchst du hier nicht.",
-    needsClaude: "Zum Lesen der PDFs braucht StudyPlanner Claude Code auf diesem Rechner. Installiere es, melde dich an und lade diese Seite neu.",
+    convertPrivacy:
+      "Das übernimmt Claude Code auf deinem Rechner, angemeldet mit deinem eigenen Claude-Konto. Der Inhalt der PDFs geht dafür an Anthropic. Deinen Leistungsnachweis brauchst du hier nicht.",
+    duration: "Rechne mit fünf Minuten, bei einem dicken Handbuch mit mehr. Danach zeigt dir die App, was sie gelesen hat.",
+    stillMissing: (what: string[]) => `Es fehlt noch: ${list.format(what)}.`,
+    wrongType: (name: string) => `${name} hat das falsche Format.`,
+    needsClaude: "Zum Lesen braucht StudyPlanner Claude Code auf diesem Rechner. Installiere es, melde dich mit deinem Claude-Konto an und lade diese Seite neu.",
+    oldClaude: "Dein Claude Code ist zu alt für StudyPlanner. Gib im Terminal „claude update“ ein und lade diese Seite neu.",
     getClaude: "Claude Code installieren",
     stage: {
       extract: "Text wird aus den PDFs geholt",
@@ -130,15 +146,16 @@ export const de = {
   begin: {
     start: "Studienbeginn",
     prefill: "Studienverlaufsplan als Vorlage eintragen",
-    prefillHint: "Die Vorlage beginnt mit dem laufenden Semester. Du kannst alles verschieben.",
-    passed: "Bisher habe ich alles nach diesem Plan bestanden",
-    passedHint: "Sonst bleiben die vergangenen Semester leer, bis du sie ausfüllst.",
+    prefillHint: "Du kannst danach alles verschieben.",
+    passed: "Was davon hast du bestanden?",
+    passedHint: "So sah der Studienverlaufsplan bis jetzt aus. Nimm den Haken weg, wo es bei dir anders war. Noten trägst du später im Plan ein.",
+    outside: (regulation: string) => `Für diesen Studienbeginn gilt ${regulation} nicht. Frag beim Prüfungsamt nach deiner Ordnung und lade sie oben als eigenen Studiengang hoch.`,
     none: "Für diesen Studienbeginn liegt kein Studienverlaufsplan vor. Du startest mit leeren Semestern.",
     action: "Plan anlegen",
     replaces: "Dein bisheriger Plan für diesen Studiengang wird ersetzt.",
     replacesConfirm: "Deinen bisherigen Plan für diesen Studiengang ersetzen? Du kannst das im Semesterplan rückgängig machen.",
-    toDemo: (name: string) => `Zurück zum Beispielplan von ${name}`,
-    toDemoConfirm: "Deinen eigenen Plan für diesen Studiengang löschen und das Beispiel öffnen?",
+    remove: "Meinen Plan löschen",
+    removeConfirm: "Deinen Plan für diesen Studiengang löschen? Das lässt sich nicht rückgängig machen.",
   },
 
   overview: {
@@ -147,7 +164,7 @@ export const de = {
       `${semesterLabel}, ${program}. ${demo ? "Demo-Stand" : "Heute"}: ${day}.`,
     progress: (earned: number, total: number) => `${num(earned)} von ${num(total)} ECTS bestanden`,
     average: (grade: string) => `Schnitt ${grade}`,
-    pending: (n: number) => `Dazu kommen ${num(n)} ECTS aus Modulen, die noch nicht abgeschlossen sind.`,
+    pending: (n: number) => `Dazu kommen ${num(n)} ECTS aus Modulen, die noch nicht abgeschlossen sind. Im Balken sind sie schon dabei.`,
     ofRequired: (n: number, required: number) => `${num(n)} von ${num(required)}`,
     now: "Dieses Semester",
     nothing: "Für dieses Semester ist nichts geplant.",
@@ -167,6 +184,7 @@ export const de = {
     resetDemo: "Demo zurücksetzen",
     demoBadge: (name: string) => `Demo: ${name} ist erfunden.`,
     ownPlan: "Eigenen Plan anlegen",
+    backToOwn: "Zurück zu deinem Plan",
     line: (n: number) => `${num(n)} ECTS empfohlen`,
     load: (n: number, norm: number) => `${num(n)} von ${num(norm)}`,
     now: "jetzt",
@@ -179,6 +197,7 @@ export const de = {
     passed: "bestanden",
     hint: "Problem",
     pending: "zählt noch nicht",
+    pendingLegend: "Bestanden, zählt aber noch nicht",
     pendingText: "Bestanden, aber das Prüfungsamt zählt es erst, wenn das ganze Modul abgeschlossen ist.",
     settle: "Zählt inzwischen",
     exams: "Prüfungen",
@@ -190,14 +209,15 @@ export const de = {
     addTo: "Einplanen im …",
     addToLabel: (m: string) => `${m} einplanen`,
     past: "Schon bestanden im …",
-    passRate: (percent: string) => `${percent} bestehen`,
     allAreas: "Alle Bereiche",
     areaMissing: (area: string, n: number) => (n > 0 ? `${area}, ${num(n)} fehlen` : `${area}, vollständig`),
     own: "Leistung eintragen, die nicht im Handbuch steht",
     ownHint: "Zum Beispiel ein Kurs aus dem Auslandssemester oder ein Sprachkurs.",
     ownName: "Name",
     ownCredits: "ECTS",
-    ownGrade: "Note, falls benotet",
+    ownGrade: "Note",
+    ownNoResult: "noch keine",
+    ownUngraded: "unbenotet",
     ownAction: "Eintragen",
     noMatch: "Kein freies Modul passt zu dieser Suche.",
     more: (n: number) => `${n} weitere. Grenze die Suche ein.`,
@@ -206,7 +226,7 @@ export const de = {
     doneText: (total: number, s: string) => `${num(total)} ECTS, Abschluss im ${s}.`,
     missing: (n: number) => `Es fehlen noch ${num(n)} ECTS`,
     almost: "Noch nicht ganz",
-    noConflict: (total: number) => `Sonst passt alles. Füge Module hinzu, bis ${num(total)} ECTS verplant sind.`,
+    noConflict: (total: number) => `Sonst ist nichts aufgefallen. Füge Module hinzu, bis ${num(total)} ECTS verplant sind.`,
     notes: "Gut zu wissen",
     details: (m: string) => `Details zu ${m}`,
     close: "Details schließen",
@@ -241,7 +261,27 @@ export const de = {
       case "admission":
         return [
           `${name(f.moduleId)} im ${semester(f.semesterId)} geht noch nicht`,
-          `Vorher brauchst du laut Ordnung: ${names(f.missing)}.`,
+          `Als Voraussetzung steht im Handbuch: ${names(f.missing)}.`,
+        ];
+      case "credits":
+        return f.severity === "problem"
+          ? [
+              `${name(f.moduleId)} im ${semester(f.semesterId)} geht noch nicht`,
+              `Du brauchst vorher ${num(f.needed)} ECTS. Nach deinem Plan sind es bis dahin ${num(f.reached)}.`,
+            ]
+          : [
+              `${name(f.moduleId)}: ${num(f.needed)} ECTS sind vorher nötig`,
+              `Vor dem ${semester(f.semesterId)} stehen in deinem Plan erst ${num(f.reached)}. Leg mehr Module davor, oder fang erst an, wenn Prüfungen aus demselben Semester bestanden sind.`,
+            ];
+      case "result":
+        return [
+          f.count === 1 ? "Ein vergangenes Modul hat noch kein Ergebnis" : `${num(f.count)} vergangene Module haben noch kein Ergebnis`,
+          "Klick im Plan darauf und trag die Note ein, oder verschieb es in ein späteres Semester.",
+        ];
+      case "surplus":
+        return [
+          `${num(f.credits)} ECTS zu viel im Bereich ${areaName(pack, f.areaId, "de")}`,
+          "Sie zählen nicht für den Abschluss. Prüfe, ob deine Ordnung zusätzliche Module erlaubt.",
         ];
       case "load":
         return [`${semester(f.semesterId)} hat ${num(f.load)} ECTS`, `Der Studienverlaufsplan sieht höchstens ${num(pack.heaviest)} vor. Mehr ist erlaubt.`];
@@ -255,7 +295,8 @@ export const de = {
 
   transcript: {
     action: "Leistungsnachweis einlesen",
-    what: "Das PDF aus dem Prüfungsportal, in Münster heißt es Datenblatt.",
+    what: "Das PDF mit deinen Prüfungsleistungen aus dem Prüfungsportal.",
+    whatMuenster: "Das PDF aus dem Prüfungsportal, in Münster heißt es Datenblatt.",
     localOnly: "Die Datei wird direkt in diesem Browser gelesen und nirgendwohin geschickt.",
     choose: "PDF auswählen",
     drop: "oder hierher ziehen",
@@ -276,24 +317,25 @@ export const de = {
     own: "nicht im Handbuch",
     started: "begonnen",
     module: "Leistung",
-    area: "Bereich",
     semester: "Semester",
     result: "Ergebnis",
     skip: "nicht übernehmen",
     areaFor: (name: string) => `Bereich für ${name}`,
-    keeps: "Was du für kommende Semester schon geplant hast, bleibt stehen.",
+    keeps: "Was in deinem Plan steht und nicht auf dem Nachweis, bleibt stehen.",
+    sampleTarget: "Das Beispiel wird im Beispielplan geöffnet, nicht in deinem.",
     other: "Andere Datei",
     accept: "In den Plan übernehmen",
     askAi: "Für diese Hochschule gibt es noch keinen eigenen Leser. Claude Code kann den Nachweis lesen. Dafür geht der Text unten an Anthropic.",
-    askAiText: "Zeilen mit Name, Matrikelnummer, Geburtsdatum und Anschrift sind schon entfernt. Lies kurz drüber und lösche, was du nicht verschicken willst.",
+    askAiName: "Dein Name, damit er aus dem Text verschwindet",
+    askAiText: "Zeilen, die nach Name, Matrikelnummer, Geburtsdatum oder Anschrift aussehen, sind entfernt. Sicher ist das nicht. Lies den Text durch und lösche, was du nicht verschicken willst.",
     askAiLabel: "Dieser Text wird verschickt",
     askAiAction: "Einverstanden, lesen lassen",
   },
 
   check: {
     title: "Abschluss-Check",
-    lead: (earned: number, planned: number, total: number) =>
-      `${num(earned)} ECTS bestanden, ${num(planned)} geplant, ${num(total)} nötig. Die Balken sind im selben Maßstab gezeichnet.`,
+    lead: (earned: number, pending: number, planned: number, total: number) =>
+      `${num(earned)} ECTS bestanden, ${pending ? `${num(pending)} bestanden, aber noch nicht gezählt, ` : ""}${num(planned)} geplant, ${num(total)} nötig. Die Balken sind im selben Maßstab gezeichnet.`,
     missing: (n: number, required: number) => `${num(n)} von ${num(required)} ECTS fehlen`,
     covered: (n: number) => `${num(n)} ECTS abgedeckt`,
     bar: (earned: number, planned: number, missing: number) => `${num(earned)} ECTS bestanden, ${num(planned)} geplant, ${num(missing)} offen`,
@@ -304,7 +346,7 @@ export const de = {
     choice: (n: number) => `Hier wählst du selbst. ${n === 1 ? "Ein Modul steht" : `${num(n)} Module stehen`} noch zur Wahl.`,
     choose: "Module ansehen",
     pending: "bestanden, zählt noch nicht",
-    limits: (n: number) => (n === 1 ? "Eine Regel prüft die App nicht" : `${n} Regeln prüft die App nicht`),
+    limits: (n: number) => (n === 1 ? "Auf eine Regel musst du selbst achten" : `Auf ${n} Punkte musst du selbst achten`),
     basis: (regulation: string, day: string) => `Grundlage: ${regulation}, gelesen am ${day}.`,
   },
 
@@ -313,6 +355,9 @@ export const de = {
     leadPlain: (g: string) =>
       `Was macht welche Note mit deinem Schnitt? Zu diesem Studiengang liegt keine Notenstatistik vor, deshalb beginnt jedes Modul bei ${g}.`,
     lead: "Was macht welche Note mit deinem Schnitt? Vorbelegt ist die typische Note aller, die bestanden haben.",
+    guess: (g: string) => `ohne Statistik, ${g} angenommen`,
+    rest: "Noch nicht eingeplant",
+    certificate: (g: string) => `Im Zeugnis steht ${g}. Alles hinter der ersten Nachkommastelle wird gestrichen.`,
     reset: "Annahmen zurücksetzen",
     modules: "Offene Module",
     nothing: "Es ist nichts mehr offen. Plane Module ein, um zu simulieren.",
@@ -367,11 +412,12 @@ export const de = {
     inPlan: "In deinem Plan",
     passedIn: (s: string) => `Bestanden im ${s}.`,
     plannedIn: (s: string) => `Eingeplant im ${s}.`,
-    handbook: "Das sagt das Handbuch",
+    handbook: "Das sagen Handbuch und Ordnung",
     quote: (text: string) => `„${text}“`,
     page: (n: number) => `Seite ${n}`,
     required: "Voraussetzung für die Zulassung",
     requiredText: "Der Plan meldet sich, wenn die Reihenfolge nicht passt.",
+    minCredits: (n: number) => `Erst ab ${num(n)} ECTS`,
     requiredUnchecked: "Diese Bedingung kann die App nicht prüfen. Behalte sie selbst im Blick.",
     recommended: "Empfehlung, keine Voraussetzung",
     recommendedText: "Du darfst das Modul auch ohne diese Vorkenntnisse belegen.",
@@ -391,6 +437,7 @@ export const de = {
     title: "Termine",
     lead: (program: string, day: string, demo: boolean) => `Fristen für ${program}. Die Linie zeigt ${demo ? `den Demo-Stand, ${day}` : "heute"}.`,
     export: "In den Kalender übernehmen",
+    kinds: { lectures: "Vorlesungszeit und Pausen", registration: "Anmeldung", exams: "Prüfungen" } as Record<"lectures" | "registration" | "exams", string>,
     span: (from: string, to: string) => (from === to ? from : `${from} bis ${to}`),
     over: "vorbei",
     running: (n: number) => (n === 0 ? "endet heute" : `läuft, noch ${days(n)}`),

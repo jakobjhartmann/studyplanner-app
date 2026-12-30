@@ -3,12 +3,12 @@
 import { AlertTriangle, ClipboardCopy, FileText, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { useHasClaude, useJob } from "@/lib/jobs";
+import { useClaude, useJob } from "@/lib/jobs";
 import type { PackData } from "@/lib/pack/schema";
-import { CLAUDE_CODE_URL } from "@/lib/site";
 import { addOwnPack } from "@/lib/store";
 import { extractPages } from "@/lib/transcript/extract";
 import { FileDrop } from "./FileDrop";
+import { ClaudeNotice } from "./ClaudeNotice";
 import { JobProgress } from "./JobProgress";
 
 type Kind = "handbook" | "regulations" | "statistics";
@@ -17,7 +17,7 @@ const KINDS: Kind[] = ["handbook", "regulations", "statistics"];
 /** Turns the student's PDFs into a degree the app can work with. */
 export function AddDegree({ onAdded }: { onAdded: (summary: string) => void }) {
   const { t, lang } = useI18n();
-  const claude = useHasClaude();
+  const claude = useClaude();
   const job = useJob("pack");
   const { progress, clear } = job;
   const [university, setUniversity] = useState("");
@@ -26,6 +26,9 @@ export function AddDegree({ onAdded }: { onAdded: (summary: string) => void }) {
   const [full, setFull] = useState(false);
   const [unreadable, setUnreadable] = useState<string | null>(null);
   const running = progress?.state === "running";
+  const stillMissing = [!university.trim() && t.programs.university, !degree.trim() && t.programs.degree, !files.handbook.length && t.programs.files.handbook[0]].filter(
+    (v) => v !== false,
+  );
 
   useEffect(() => {
     if (progress?.state !== "done") return;
@@ -72,7 +75,7 @@ export function AddDegree({ onAdded }: { onAdded: (summary: string) => void }) {
           </div>
           <ul className="divide-y divide-line border-y border-line">
             {KINDS.map((kind) => (
-              <li key={kind} className="grid items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]" data-kind={kind}>
+              <li key={kind} className="upload grid items-center gap-x-4 gap-y-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]" data-kind={kind}>
                 <div>
                   <p className="font-semibold">{t.programs.files[kind][0]}</p>
                   <p className="text-[0.9375rem] text-muted">{t.programs.files[kind][1]}</p>
@@ -107,18 +110,15 @@ export function AddDegree({ onAdded }: { onAdded: (summary: string) => void }) {
               {t.programs.full}
             </p>
           )}
-          {claude === false ? (
-            <p className="rounded-[3px] bg-shade p-4 text-[0.9375rem]">
-              {t.programs.needsClaude}{" "}
-              <a className="link" href={CLAUDE_CODE_URL}>
-                {t.programs.getClaude}
-              </a>
-            </p>
+          {claude === "missing" || claude === "old" ? (
+            <ClaudeNotice claude={claude} />
           ) : (
             <div>
-              <button type="submit" className="btn btn-primary" disabled={!claude || !files.handbook.length || !university.trim() || !degree.trim()}>
+              <button type="submit" className="btn btn-primary" disabled={!claude || stillMissing.length > 0}>
                 {t.programs.convert}
               </button>
+              {stillMissing.length > 0 && <p className="mt-2 text-[0.9375rem]">{t.programs.stillMissing(stillMissing)}</p>}
+              <p className="mt-2 max-w-[60ch] text-sm text-muted">{t.programs.duration}</p>
               <p className="mt-2 max-w-[60ch] text-sm text-muted">{t.programs.convertPrivacy}</p>
             </div>
           )}

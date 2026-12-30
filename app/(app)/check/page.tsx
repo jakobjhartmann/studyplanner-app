@@ -23,7 +23,7 @@ export default function DegreeCheckPage() {
 
   return (
     <>
-      <PageTitle title={t.check.title}>{t.check.lead(result.earned, result.areas.reduce((n, a) => n + a.planned, 0), pack.total)}</PageTitle>
+      <PageTitle title={t.check.title}>{t.check.lead(result.earned - result.pending, result.pending, result.areas.reduce((n, a) => n + a.planned, 0), pack.total)}</PageTitle>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="grid gap-9">
           {result.areas.map((a) => {
@@ -95,14 +95,14 @@ export default function DegreeCheckPage() {
           })}
         </div>
         <aside className="grid gap-4 lg:sticky lg:top-6">
-          <Findings audit={result} />
+          <Findings audit={result} standalone />
           <Link href="/plan" className="btn btn-primary">
             {t.check.edit}
           </Link>
           <div className="text-sm text-muted">
             <p>{t.check.basis(`${degree}, ${regulation}`, day(retrieved))}</p>
             {limits && limits.length > 0 && (
-              <details className="mt-3" open={limits.length <= 3}>
+              <details id="limits" className="mt-3 scroll-mt-6" open>
                 <summary className="font-semibold text-ink">{t.check.limits(limits.length)}</summary>
                 <ul className="mt-2 grid list-disc gap-1.5 pl-4">
                   {limits.map((l) => (

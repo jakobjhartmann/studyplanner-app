@@ -101,19 +101,31 @@ type Start = {
   current: SemesterId;
   /** Fill in the official curriculum from the current semester on. */
   prefill: boolean;
-  /** The student says that everything up to now went by the curriculum. Never assumed. */
-  passedSoFar?: boolean;
+  /** Modules of the curriculum's past semesters that the student has confirmed as passed. */
+  passed?: string[];
 };
 
+/** What the official curriculum had planned before the current semester. */
+export function pastModules(pack: Pack, start: SemesterId, current: SemesterId): { semester: SemesterId; modules: string[] }[] {
+  const past: { semester: SemesterId; modules: string[] }[] = [];
+  let id = start;
+  for (const modules of pack.data.curriculum?.[termOf(start)] ?? []) {
+    if (compareSemesters(id, current) >= 0) break;
+    if (modules.length) past.push({ semester: id, modules });
+    id = nextSemester(id);
+  }
+  return past;
+}
+
 /** A new student's plan: empty, or filled in from the official curriculum. */
-export function newPlan(pack: Pack, { start, current, prefill, passedSoFar = false }: Start): Plan {
+export function newPlan(pack: Pack, { start, current, prefill, passed = [] }: Start): Plan {
   const official = (prefill && pack.data.curriculum?.[termOf(start)]) || [];
   const length = Math.max(official.length, Math.ceil(pack.total / pack.perSemester));
   let plan: Plan = { current, semesters: [] };
   for (let id = start, i = 0; i < length || compareSemesters(id, current) <= 0; id = nextSemester(id), i += 1) {
     plan.semesters.push({ id, entries: [] });
-    if (compareSemesters(id, current) < 0 && !passedSoFar) continue;
-    for (const moduleId of official[i] ?? []) plan = addModule(plan, moduleId, id);
+    const isPast = compareSemesters(id, current) < 0;
+    for (const moduleId of official[i] ?? []) if (!isPast || passed.includes(moduleId)) plan = addModule(plan, moduleId, id);
   }
   return plan;
 }

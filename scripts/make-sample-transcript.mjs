@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 
 const lines = [
   "Datenblatt (erfundenes Beispiel)",
-  "Lena Beispiel",
+  "Kim Beispiel",
   "Pflichtbereich: Zugelassen",
   "Betriebswirtschaftslehre",
   "BWL 01 - Willkommen zur Betriebswirtschaftslehre! Grundlegende Theorien & ihre praktische Anwendung",

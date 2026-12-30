@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { audit } from "@/lib/domain/audit";
-import { currentGrade } from "@/lib/domain/gpa";
+import { currentGrade, cut } from "@/lib/domain/gpa";
 import { createPack } from "@/lib/domain/pack";
-import { addModule } from "@/lib/domain/plan";
+import { addModule, setResult } from "@/lib/domain/plan";
 import { joinLines } from "@/lib/transcript/extract";
 import { parseTranscript as parse } from "@/lib/transcript/muenster";
-import { agrees, cut, ownModules, planFromTranscript } from "@/lib/transcript/transcript";
+import { agrees, ownModules, planFromTranscript } from "@/lib/transcript/transcript";
 import { muenster } from "./packs";
 
 const parseTranscript = (text: string) => parse(muenster, text);
@@ -113,6 +113,36 @@ describe("a transcript", () => {
     expect(all).toContainEqual(["2026-2", "BWL4", "passed"]);
     expect(all).toContainEqual(["2028-1", "BA", "planned"]);
     expect(all.filter(([, id]) => id === "BWL4")).toHaveLength(1);
+  });
+
+  it("keeps what was entered by hand and is not on the transcript yet", () => {
+    const byHand = setResult(addModule(plan, "BWL4", "2026-2"), "BWL4", "passed", 1.7);
+    const next = planFromTranscript(pack, result.rows, "2026-2", addModule(byHand, "BWL2", "2026-1"));
+    const all = next.semesters.flatMap((s) => s.entries.map((e) => [s.id, e.moduleId, e.status, e.grade]));
+    expect(all).toContainEqual(["2026-2", "BWL4", "passed", 1.7]);
+    expect(all).toContainEqual(["2026-1", "BWL2", "passed", undefined]);
+    expect(new Set(next.semesters.flatMap((s) => s.entries.map((e) => e.id))).size).toBe(all.length);
+  });
+
+  it("notices when something on the transcript does not make it into the plan", () => {
+    // The exam of a finished module cannot be read.
+    const lost = parseTranscript(SAMPLE.replace("SoSe26 Data Science 1 6,0 3,0 C", "SoSe26 Data Science 1 ???"));
+    expect(agrees(lost.credits)).toBe(false);
+    expect(lost.unread).toEqual(["SoSe26 Data Science 1 ???", "QM 02 - Data Science 1 (6 LP)"]);
+    // Other credits than in the handbook.
+    expect(agrees(parseTranscript(SAMPLE.replace("6,0 2,3\nSoSe26 Corp", "9,0 2,3\nSoSe26 Corp").replace("42 / 180", "45 / 180")).credits)).toBe(false);
+  });
+
+  it("does not take a registered exam for a passed one", () => {
+    const { rows, unread } = parseTranscript("QM 02 - Data Science 1\nSoSe26 Data Science 1 6,0");
+    expect(rows).toEqual([]);
+    expect(unread).toEqual(["SoSe26 Data Science 1 6,0"]);
+  });
+
+  it("knows a module that the handbook lists as one of two options", () => {
+    const text = (credits: string) => `Schlüsselqualifikationen\nSK - Schlüsselqualifikation\nSoSe26 Praktikum ${credits} Bestanden`;
+    expect(parseTranscript(text("6,0")).rows[0].module.id).toBe("SK-2");
+    expect(parseTranscript(text("3,0")).rows[0].module.id).toBe("own:praktikum");
   });
 });
 

@@ -32,7 +32,8 @@ describe("bundled packs", () => {
     const pack = createPack(await meta.load());
     for (const start of ["2025-2", "2026-1"] as const) {
       const plan = newPlan(pack, { start, current: start, prefill: true });
-      expect(audit(pack, plan).findings).toEqual([]);
+      // Electives are not part of a model plan, so credits before the thesis may still be missing.
+      expect(audit(pack, plan).findings.filter((f) => f.severity === "problem" || f.kind !== "credits")).toEqual([]);
     }
     expect(typicalGrade(pack, pack.modules[0].id)).toBeGreaterThan(0);
   });
@@ -91,6 +92,8 @@ describe("reading a pack", () => {
     ["statistics of the wrong length", (p) => void (p.statistics = { a: [{ semester: "2029-1", counts: [1, 2] }] }), /expected 4 counts/],
     ["statistics for an unknown module", (p) => void (p.statistics = { q: [{ semester: "2029-1", counts: [1, 2, 3, 4] }] }), /does not exist/],
     ["a curriculum with an unknown module", (p) => void (p.curriculum = { winter: [["a", "x"]] }), /module "x" does not exist/],
+    ["more credits before a module than the degree has", (p) => void (p.modules[3].minCredits = { credits: 55 }), /more credits than the rest of the degree/],
+    ["regulations that end before they start", (p) => void (p.validFor = { from: "2030-1", until: "2029-2" }), /validFor.*ends before it starts/],
     ["a script link", (p) => void (p.sources[0].url = "javascript:alert(1)"), /https/],
     ["a reserved id", (p) => void (p.modules[0].id = "constructor"), /reserved/],
     ["a date range that ends early", (p) => void (p.deadlines = [{ id: "x", kind: "exams", title: "X", from: "2030-02-02", to: "2030-02-01" }]), /ends before it starts/],

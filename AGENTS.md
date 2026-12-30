@@ -15,9 +15,9 @@ If they come with a programming task, skip this and work on the task.
 - `lib/domain/` holds pure functions. No React, no texts, nothing about a single university.
 - `lib/pack/schema.ts` is the only definition of the format. Run `npm run packs` after changing it or any pack, and commit the generated files.
 - Texts live in `lib/i18n/de.ts` and `en.ts`. Every text needs both.
-- What a handbook recommends is not a requirement. Only what the regulations refuse may show up as a problem in a plan.
+- What a handbook recommends is not a requirement. Only what the regulations refuse may show up as a problem in a plan. If handbook and regulations disagree, the regulations win.
 - The local server (`lib/server/`) does one thing: it has Claude Code read documents the student uploads. It answers only the app itself, and Claude Code gets one temporary folder and no other tools than reading and writing there.
-- What students enter stays in their browser. A transcript only goes to Claude Code after they have seen the text and agreed.
+- What students enter is stored in their browser. A transcript only goes to Claude Code after they have seen the text and agreed.
 - Never commit transcripts, handbooks or anything personal.
 
 `CONTRIBUTING.md` has the details, `packs/README.md` explains the format.

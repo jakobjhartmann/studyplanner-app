@@ -26,11 +26,14 @@ Students who have passed some modules, failed one or two, and plan the rest in t
 |---|---|---|
 | Required credits per area and in total | `areas`, `credits` | missing credits |
 | Failed modules need another attempt | the student's plan | problem |
-| Prerequisites the regulations insist on | `requires`, type `required` | problem |
+| Prerequisites that are a condition | `requires`, type `required` | problem |
+| Credits needed before a module, such as the thesis | `minCredits` | problem, or a note if it can still work out |
 | Load above the fullest semester of the model curriculum | `curriculum` | note |
 | First attempts in the term the module is offered | `term` | note |
+| Results for semesters that are over | the student's plan | note |
+| More credits in an area than it needs | `areas` | note |
 
-The last two are notes because more than 30 credits are allowed, and many exams also run in the other term.
+Load and term are notes because more than 30 credits are allowed, and many exams also run in the other term.
 
 ## Why it runs on the student's computer
 

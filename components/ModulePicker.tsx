@@ -144,7 +144,7 @@ export function ModulePicker({ audit }: { audit: Audit }) {
           const stats = summaryOf(pack, m.id);
           return (
             <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-1.5">
-              <DraggableModule moduleId={m.id} note={[t.credits(m.credits), m.term && t.term(m.term), stats && t.plan.passRate(percent(1 - stats.failRate))].filter(Boolean).join(", ")} />
+              <DraggableModule moduleId={m.id} note={[t.credits(m.credits), m.term && t.term(m.term), stats && t.overview.failShare(percent(stats.failRate))].filter(Boolean).join(", ")} />
               <AddTo moduleId={m.id} compact />
             </li>
           );
@@ -160,7 +160,7 @@ export function ModulePicker({ audit }: { audit: Audit }) {
 /** For what no handbook lists: courses from abroad, language courses, internships. */
 function OwnEntry() {
   const { pack, plan } = useApp();
-  const { t, text } = useI18n();
+  const { t, text, grade } = useI18n();
   return (
     <details className="mt-4 border-t border-line pt-3">
       <summary className="text-[0.9375rem] font-semibold text-action">{t.plan.own}</summary>
@@ -171,8 +171,8 @@ function OwnEntry() {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
           const value = (name: string) => String(form.get(name)).trim();
-          const grade = value("grade") ? Number(value("grade").replace(",", ".")) : undefined;
-          addOwn(ownModule(value("name"), value("area"), Number(value("credits")), grade !== undefined), value("semester") as SemesterId, grade);
+          const result = value("grade");
+          addOwn(ownModule(value("name"), value("area"), Number(value("credits")), result !== "ungraded"), value("semester") as SemesterId, Number(result) || undefined);
           e.currentTarget.reset();
         }}
       >
@@ -186,7 +186,15 @@ function OwnEntry() {
         </label>
         <label className="grid gap-1">
           {t.plan.ownGrade}
-          <input name="grade" inputMode="decimal" pattern="[0-9]([.,][0-9]{1,2})?" className="field w-full font-normal" />
+          <select name="grade" className="field w-full font-normal">
+            <option value="">{t.plan.ownNoResult}</option>
+            <option value="ungraded">{t.plan.ownUngraded}</option>
+            {pack.grades.map((g) => (
+              <option key={g} value={g}>
+                {grade(g)}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="col-span-2 grid gap-1">
           {t.modules.area}

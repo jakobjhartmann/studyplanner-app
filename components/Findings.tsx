@@ -1,16 +1,19 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import Link from "next/link";
 import type { Audit, Finding } from "@/lib/domain/audit";
 import { useI18n } from "@/lib/i18n";
 import { useApp } from "@/lib/store";
 
-export function Findings({ audit }: { audit: Audit }) {
+/** `standalone`: next to the list of unchecked rules no link to it is needed. */
+export function Findings({ audit, standalone = false }: { audit: Audit; standalone?: boolean }) {
   const { pack } = useApp();
   const { t } = useI18n();
   const missing = pack.total - audit.covered;
   const problems = audit.findings.filter((f) => f.severity === "problem");
   const notes = audit.findings.filter((f) => f.severity === "note");
+  const unchecked = pack.data.limits?.length ?? 0;
   return (
     <section aria-live="polite" aria-label={t.plan.findings} className="panel p-4" data-testid="findings" data-complete={audit.complete}>
       {audit.complete && audit.graduation ? (
@@ -32,6 +35,13 @@ export function Findings({ audit }: { audit: Audit }) {
           <h3 className="mt-5 text-[0.9375rem] font-bold">{t.plan.notes}</h3>
           <List findings={notes} />
         </>
+      )}
+      {!standalone && unchecked > 0 && (
+        <p className="mt-4 text-[0.9375rem]">
+          <Link href="/check#limits" className="link">
+            {t.check.limits(unchecked)}
+          </Link>
+        </p>
       )}
     </section>
   );

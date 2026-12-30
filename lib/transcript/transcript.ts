@@ -7,6 +7,7 @@ import { OWN, type Module, type Pack } from "../domain/pack";
 import { addSemester } from "../domain/plan";
 import { compareSemesters } from "../domain/semester";
 import type { Entry, Part, Plan, SemesterId } from "../domain/types";
+import { cut, weightedMean } from "../domain/gpa";
 
 export type Row = {
   /** From the handbook, or made from the transcript's own line. */
@@ -35,12 +36,16 @@ export type Transcript = {
 
 const near = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
-/** Exam offices cut the average after the first decimal, they do not round it. */
-export const cut = (value: number) => Math.floor(value * 10 + 1e-6) / 10;
-
 /** True, false, or null if the document prints nothing to compare with. */
 export function agrees({ printed, read }: Check): boolean | null {
   return printed === null ? null : read !== null && near(printed, read);
+}
+
+/** What these rows add up to once they are in the plan. Compared with the printed totals, so nothing gets lost on the way. */
+export function totalsOf(rows: Row[]): { credits: number; average: number | null } {
+  const counted = rows.filter((r) => r.status === "passed" && r.counted);
+  const mean = weightedMean(counted.flatMap((r) => (r.grade === undefined ? [] : [{ grade: r.grade, weight: r.module.gradeWeight ?? r.module.credits }])));
+  return { credits: counted.reduce((n, r) => n + r.module.credits, 0), average: mean === null ? null : cut(mean) };
 }
 
 /** An achievement the handbook does not know. The id only depends on the name, so a newer transcript meets it again. */
@@ -64,27 +69,22 @@ function toEntry({ module, status, grade, counted, parts }: Row): Entry {
 }
 
 /**
- * The history comes from the transcript, the future stays the student's. What was planned in the previous
- * plan and is not on the transcript yet keeps its place.
+ * The transcript decides about every module it names. Everything else in the previous plan stays where it is:
+ * what is planned, and what the student has entered by hand because the exam office does not list it yet.
  */
 export function planFromTranscript(pack: Pack, rows: Row[], current: SemesterId, previous?: Plan): Plan {
-  const first = rows.map((r) => r.semester).sort(compareSemesters)[0] ?? current;
-  const length = Math.ceil(pack.total / pack.perSemester);
-  let plan: Plan = { current, semesters: [{ id: first, entries: [] }] };
-  const last = () => plan.semesters.at(-1)!.id;
-  while (plan.semesters.length < length || compareSemesters(last(), current) < 0) plan = addSemester(plan);
-
   const known = new Set(rows.map((r) => r.module.id));
-  const kept = (previous?.semesters ?? [])
-    .filter((s) => compareSemesters(s.id, current) >= 0)
-    .map((s) => ({ id: s.id, entries: s.entries.filter((e) => e.status === "planned" && !e.parts && !known.has(e.moduleId)) }))
-    .filter((s) => s.entries.length > 0);
-  while (kept.some((s) => compareSemesters(s.id, last()) > 0)) plan = addSemester(plan);
-
   const failed = new Set(rows.filter((r) => r.status === "failed").map((r) => r.module.id));
-  const retakes = (previous?.semesters ?? [])
-    .filter((s) => compareSemesters(s.id, current) >= 0)
-    .flatMap((s) => s.entries.filter((e) => e.status === "planned" && failed.has(e.moduleId)).map((entry) => ({ id: s.id, entry })));
+  const isRetake = (e: Entry, id: SemesterId) => e.status === "planned" && failed.has(e.moduleId) && compareSemesters(id, current) >= 0;
+  const kept = (previous?.semesters ?? [])
+    .map((s) => ({ id: s.id, entries: s.entries.filter((e) => !known.has(e.moduleId) || isRetake(e, s.id)) }))
+    .filter((s) => s.entries.length > 0);
+
+  const used = [...rows.map((r) => r.semester), ...kept.map((s) => s.id)].sort(compareSemesters);
+  const length = Math.ceil(pack.total / pack.perSemester);
+  let plan: Plan = { current, semesters: [{ id: used[0] ?? current, entries: [] }] };
+  const last = () => plan.semesters.at(-1)!.id;
+  while (plan.semesters.length < length || compareSemesters(last(), current) < 0 || compareSemesters(last(), used.at(-1) ?? current) < 0) plan = addSemester(plan);
 
   return {
     current,
@@ -94,9 +94,7 @@ export function planFromTranscript(pack: Pack, rows: Row[], current: SemesterId,
         // What is only started has its open exams ahead of it.
         ...rows.filter((r) => (r.status === "started" ? current : r.semester) === id).map(toEntry),
         ...kept.filter((s) => s.id === id).flatMap((s) => s.entries),
-        ...retakes.filter((r) => r.id === id).map((r) => r.entry),
       ],
     })),
   };
 }
-

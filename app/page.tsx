@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BeginPlan } from "@/components/BeginPlan";
 import { DegreeChoice } from "@/components/DegreeChoice";
 import { PlanPreview } from "@/components/PlanPreview";
@@ -11,18 +11,27 @@ import { LanguageSwitch, Logo } from "@/components/Shell";
 import { TranscriptImport } from "@/components/TranscriptImport";
 import { useI18n } from "@/lib/i18n";
 import { REPO_URL } from "@/lib/site";
-import { resetDemo, switchPack, useApp } from "@/lib/store";
-import { PACKS } from "@/packs/registry";
+import { deletePlan, openExample, openOwnPlan, useApp } from "@/lib/store";
 
 /** The way in: choose a degree, upload the transcript, and the plan is there. */
 export default function Home() {
   const router = useRouter();
-  const { pack, packKey, demo, plan } = useApp();
+  const { pack, packKey, demo, hasPlan, ready } = useApp();
   const { t } = useI18n();
   const [chosen, setChosen] = useState(false);
   usePageTitle("");
-  const started = !demo && plan.semesters.some((s) => s.entries.length > 0);
-  const toPlan = () => router.push("/plan");
+  const started = hasPlan;
+  // This page is about the student's own studies, even if they have just been looking at the example.
+  // Only on arrival, because the way to the example starts here too.
+  useEffect(() => {
+    if (ready && demo && hasPlan) void openOwnPlan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+  const toPlan = () => {
+    // Otherwise the plan opens a little scrolled down.
+    window.scrollTo(0, 0);
+    router.push("/plan");
+  };
 
   return (
     <>
@@ -46,9 +55,8 @@ export default function Home() {
             className="link mt-5"
             data-testid="example"
             onClick={async () => {
-              // The example lives in the first pack. A plan of the student's own there must survive.
-              if (packKey !== PACKS[0].id) await switchPack(PACKS[0].id);
-              router.push("/plan");
+              await openExample();
+              toPlan();
             }}
           >
             {t.home.example("Lena")}
@@ -73,9 +81,9 @@ export default function Home() {
                     <BeginPlan onDone={toPlan} />
                   </div>
                 </details>
-                {started && pack.data.demo && (
-                  <button type="button" className="link justify-self-start text-[0.9375rem]" onClick={() => window.confirm(t.begin.toDemoConfirm) && resetDemo()}>
-                    {t.begin.toDemo(pack.data.demo.name)}
+                {started && (
+                  <button type="button" className="link justify-self-start text-[0.9375rem]" onClick={() => window.confirm(t.begin.removeConfirm) && deletePlan()}>
+                    {t.begin.remove}
                   </button>
                 )}
               </div>

@@ -10,6 +10,7 @@
     "perSemester": 30,
     "gradeWeightTotal": 214.2857
   },
+  "grades": { "passing": [1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4], "fail": 5, "cut": true },
   "areas": [
     {
       "id": "PFLICHT",
@@ -280,6 +281,7 @@
       "area": "THESIS",
       "term": "both",
       "gradeWeight": 48.2143,
+      "minCredits": { "credits": 120, "quote": "nach Prüfungsordnung mindestens 120 LP", "page": 35 },
       "requires": {
         "type": "recommended",
         "modules": [
@@ -1429,8 +1431,8 @@
       "en": "The field of application is one subject with one of its variants, not a mix of subjects. Use the placeholders for mathematics, computer science and other approved subjects."
     },
     {
-      "de": "Die Bachelorarbeit setzt mindestens 120 LP und die bestandene Einführung in die Praktische Informatik voraus.",
-      "en": "The bachelor thesis requires at least 120 credits and a pass in Einführung in die Praktische Informatik."
+      "de": "Die Bachelorarbeit setzt die bestandene Einführung in die Praktische Informatik voraus.",
+      "en": "The bachelor thesis requires a pass in Einführung in die Praktische Informatik."
     },
     {
       "de": "Einige Varianten in Chemie, Physik, Geowissenschaften und Wirtschaftswissenschaften ergeben 22 oder 23 LP und werden auf 24 LP aufgewertet. Im Plan fehlen dann 1 oder 2 LP.",

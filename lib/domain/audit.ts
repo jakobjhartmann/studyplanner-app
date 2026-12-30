@@ -15,6 +15,12 @@ export type Finding = {
 } & (
   | { kind: "retake"; moduleId: string }
   | { kind: "admission"; moduleId: string; missing: string[]; semesterId: SemesterId }
+  /** Too few credits before a module that asks for them. A note if exams of the same semester or modules still to be planned can close the gap. */
+  | { kind: "credits"; moduleId: string; needed: number; reached: number; semesterId: SemesterId }
+  /** Planned in a semester that is over. */
+  | { kind: "result"; count: number }
+  /** More planned in an area than it needs, and at least one module could go. */
+  | { kind: "surplus"; areaId: string; credits: number }
   | { kind: "load"; semesterId: SemesterId; load: number }
   | { kind: "term"; moduleId: string; term: Term; semesterId: SemesterId }
 );
@@ -90,6 +96,33 @@ export function audit(pack: Pack, plan: Plan): Audit {
     findings.push({ kind: "admission", severity: "problem", moduleId: entry.moduleId, missing, semesterId: semester, entryIds: [entry.id] });
   }
 
+  const unplanned = areas.reduce((n, a) => n + a.missing, 0);
+  for (const { entry, semester } of open) {
+    const { minCredits } = pack.module(entry.moduleId);
+    if (!minCredits) continue;
+    const until = (inclusive: boolean) =>
+      counting
+        .filter((p) => p.entry !== entry && compareSemesters(p.semester, semester) < (inclusive ? 1 : 0))
+        .reduce((n, p) => n + creditsOf(p.entry), 0);
+    const reached = until(false);
+    if (reached >= minCredits.credits) continue;
+    findings.push({
+      kind: "credits",
+      severity: Math.max(until(true), reached + unplanned) >= minCredits.credits ? "note" : "problem",
+      moduleId: entry.moduleId,
+      needed: minCredits.credits,
+      reached,
+      semesterId: semester,
+      entryIds: [entry.id],
+    });
+  }
+
+  const isPast = (id: SemesterId) => compareSemesters(id, plan.current) < 0;
+  const unresolved = open.filter(({ semester }) => isPast(semester));
+  if (unresolved.length > 0) {
+    findings.push({ kind: "result", severity: "note", count: unresolved.length, entryIds: unresolved.map(({ entry }) => entry.id) });
+  }
+
   for (const { id } of semesters) {
     if (compareSemesters(id, plan.current) >= 0 && loads[id] > pack.heaviest) {
       findings.push({ kind: "load", severity: "note", semesterId: id, load: loads[id], entryIds: [] });
@@ -99,8 +132,14 @@ export function audit(pack: Pack, plan: Plan): Audit {
   for (const { entry, semester } of open) {
     const { id: moduleId, term } = pack.module(entry.moduleId);
     // A retake only needs the exam. Only first attempts need the lecture.
-    if (failedIds.has(moduleId) || entry.parts || !term || term === "both" || term === termOf(semester)) continue;
+    if (isPast(semester) || failedIds.has(moduleId) || entry.parts || !term || term === "both" || term === termOf(semester)) continue;
     findings.push({ kind: "term", severity: "note", moduleId, term, semesterId: semester, entryIds: [entry.id] });
+  }
+
+  for (const a of areas) {
+    const surplus = a.earned + a.planned - a.required;
+    const removable = open.filter(({ entry }) => pack.module(entry.moduleId).area === a.id && creditsOf(entry) <= surplus + 0.01 && creditsOf(entry) > 0);
+    if (removable.length > 0) findings.push({ kind: "surplus", severity: "note", areaId: a.id, credits: surplus, entryIds: [] });
   }
 
   const covered = areas.reduce((n, a) => n + Math.min(a.required, a.earned + a.planned), 0);

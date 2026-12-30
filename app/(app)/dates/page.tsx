@@ -26,6 +26,7 @@ export default function DatesPage() {
   const span = Math.max(1, daysBetween(first, last));
   const at = (iso: string) => (daysBetween(first, iso) / span) * 100;
   const now = at(today);
+  const kinds = (Object.keys(COLORS) as Deadline["kind"][]).filter((kind) => events.some((e) => e.kind === kind));
   const linked = pack.data.sources.filter((s) => s.url);
 
   const download = () => {
@@ -47,6 +48,14 @@ export default function DatesPage() {
       >
         {t.dates.lead(pack.data.short, day(today), demo)}
       </PageTitle>
+      <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+        {kinds.map((kind) => (
+          <li key={kind} className="flex items-center gap-1.5">
+            <span aria-hidden className={`size-3 rounded-[1px] ${COLORS[kind]}`} />
+            {t.dates.kinds[kind]}
+          </li>
+        ))}
+      </ul>
       <ul className="grid gap-1">
         {events.map((d) => {
           const phase = phaseOf(d, today);

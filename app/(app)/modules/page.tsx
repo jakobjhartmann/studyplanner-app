@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { matches } from "@/components/ModulePicker";
 import { PageTitle } from "@/components/Shell";
 import type { Module } from "@/lib/domain/pack";
@@ -25,10 +25,17 @@ export default function ModulesPage() {
 function Modules() {
   const { pack } = useApp();
   const { t, text, number, grade, percent } = useI18n();
-  const [query, setQuery] = useState("");
-  const [area, setArea] = useState(useSearchParams().get("area") ?? "");
-  const [term, setTerm] = useState<Term | "">("");
-  const [sort, setSort] = useState<Sort>("handbook");
+  const params = useSearchParams();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [area, setArea] = useState(params.get("area") ?? "");
+  const [term, setTerm] = useState<Term | "">((params.get("term") as Term) ?? "");
+  const [sort, setSort] = useState<Sort>((params.get("sort") as Sort) ?? "handbook");
+
+  // The filters live in the address, so the way back from a module finds them again.
+  useEffect(() => {
+    const set = Object.entries({ q: query, area, term, sort: sort === "handbook" ? "" : sort }).filter(([, value]) => value);
+    window.history.replaceState(null, "", set.length ? `?${new URLSearchParams(set)}` : window.location.pathname);
+  }, [query, area, term, sort]);
 
   const all = useMemo(() => pack.modules.map((module) => ({ module, stats: summaryOf(pack, module.id) })), [pack]);
   const exams = useMemo(
@@ -48,7 +55,7 @@ function Modules() {
   return (
     <>
       <PageTitle title={t.modules.title}>
-        {t.modules.lead(pack.modules.length, `${pack.data.degree}, ${pack.data.regulation}`)}
+        {t.modules.lead(pack.modules.filter((m) => !pack.isOwn(m.id)).length, `${pack.data.degree}, ${pack.data.regulation}`)}
         {exams.length > 0 && t.modules.leadStatistics(t.semester(exams[0]), t.semester(exams.at(-1)!))}
       </PageTitle>
       <div className="mb-4 flex flex-wrap items-end gap-3">

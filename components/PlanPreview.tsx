@@ -26,6 +26,7 @@ export function PlanPreview() {
                 return (
                   <span
                     key={e.id}
+                    lang="de"
                     data-tone={pack.tone(m.area)}
                     data-status={e.status}
                     className="preview-block"

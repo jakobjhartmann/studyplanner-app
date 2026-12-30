@@ -13,7 +13,7 @@ import type { PackData, PackFile } from "./pack/schema";
 /** What a student has entered for one pack. */
 export type Profile = {
   plan: Plan;
-  /** True as long as this is the pack's fictional student. */
+  /** True for the pack's fictional student. The example is stored apart from the student's own plan. */
   demo: boolean;
   /** Grades assumed in the simulation, by module id. */
   assumptions: Record<string, number>;
@@ -31,9 +31,11 @@ export type AppState = Profile & {
   today: string;
   lang: Lang;
   ready: boolean;
+  /** The student has a plan of their own for this pack, even if the example is open right now. */
+  hasPlan: boolean;
 };
 
-export type OwnPack = { key: string; short: string; university: string; degree: string };
+export type OwnPack = Pick<PackData, "short" | "university" | "degree"> & Partial<Pick<PackData, "regulation" | "validFor">> & { key: string };
 
 const PREFIX = "studyplanner:v3:";
 const UNDO_LIMIT = 30;
@@ -57,6 +59,7 @@ const serverState: AppState = {
   today: defaultPack.data.demo!.today,
   lang: "en",
   ready: false,
+  hasPlan: false,
 };
 
 let state = serverState;
@@ -105,10 +108,33 @@ export function parseProfile(pack: Pack, value: unknown): Profile | null {
   };
 }
 
+const storageKey = (key: string, demo: boolean) => `${demo ? "example" : "plan"}:${key}`;
+
 function commit(change: Partial<Profile>) {
   state = { ...state, ...change };
   const { plan, demo, assumptions, checklist, own } = state;
-  save(`plan:${state.packKey}`, JSON.stringify({ plan, demo, assumptions, checklist, own }));
+  if (!demo) state.hasPlan = true;
+  save(storageKey(state.packKey, demo), JSON.stringify({ plan, demo, assumptions, checklist, own }));
+  notify();
+}
+
+/** The student's own plan. Earlier versions kept the example in the same place. */
+function savedPlan(pack: Pack, key: string): Profile | null {
+  const profile = parseProfile(pack, read(storageKey(key, false)));
+  return profile && !profile.demo ? profile : null;
+}
+
+function savedExample(pack: Pack, key: string): Profile | null {
+  const profile = demoPlan(pack) && parseProfile(pack, read(storageKey(key, true)));
+  return profile ? { ...profile, demo: true } : null;
+}
+
+function open(pack: Pack, packKey: string, example: boolean) {
+  const mine = savedPlan(pack, packKey);
+  const profile = (!example && mine) || savedExample(pack, packKey) || freshProfile(pack);
+  if (!profile.demo) profile.plan = advance(profile.plan, semesterAt(localDay()));
+  undoStack = [];
+  state = { ...state, ...profile, pack: withOwn(pack, profile.own), packKey, today: todayFor(pack, profile), ready: true, hasPlan: mine !== null };
   notify();
 }
 
@@ -125,7 +151,7 @@ async function loadPack(key: string): Promise<Pack | null> {
 const withOwn = (pack: Pack, own: Module[]): Pack =>
   createPack({ ...pack.data, modules: pack.modules.filter((m) => !pack.isOwn(m.id)) }, own);
 
-async function activate(key: string) {
+async function activate(key: string, example = false) {
   let pack: Pack | null = null;
   try {
     pack = await loadPack(key);
@@ -134,13 +160,16 @@ async function activate(key: string) {
     console.error(`Could not open the study pack "${key}"`, error);
     if (state.ready) return;
   }
-  const packKey = pack ? key : DEFAULT_KEY;
-  pack ??= defaultPack;
-  const profile = parseProfile(pack, read(`plan:${packKey}`)) ?? freshProfile(pack);
-  if (!profile.demo) profile.plan = advance(profile.plan, semesterAt(localDay()));
-  undoStack = [];
-  state = { ...state, ...profile, pack: withOwn(pack, profile.own), packKey, today: todayFor(pack, profile), ready: true };
-  notify();
+  open(pack ?? defaultPack, pack ? key : DEFAULT_KEY, example);
+}
+
+/** Another tab has changed something. Without this, the older tab would overwrite it with its next change. */
+function onStorage({ key }: StorageEvent) {
+  if (key === `${PREFIX}packs`) {
+    ownPacks = read<OwnPack[]>("packs") ?? [];
+    notify();
+  }
+  if (state.ready && key === PREFIX + storageKey(state.packKey, state.demo)) void activate(state.packKey, state.demo);
 }
 
 function subscribe(listener: () => void) {
@@ -149,7 +178,8 @@ function subscribe(listener: () => void) {
     const lang = read<Lang>("lang") ?? (navigator.language.startsWith("de") ? "de" : "en");
     state = { ...state, lang: lang === "de" ? "de" : "en" };
     ownPacks = read<OwnPack[]>("packs") ?? [];
-    void activate(read<string>("active") ?? DEFAULT_KEY);
+    window.addEventListener("storage", onStorage);
+    void activate(read<string>("active") ?? DEFAULT_KEY, read<boolean>("example") === true);
   }
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -165,16 +195,21 @@ export function setLang(lang: Lang) {
   notify();
 }
 
-export async function switchPack(key: string) {
-  await activate(key);
+/** With `example`, the pack's fictional student is shown even if there is a plan of one's own. */
+export async function switchPack(key: string, example = false) {
+  await activate(key, example);
   save("active", JSON.stringify(state.packKey));
+  save("example", JSON.stringify(example));
 }
+
+export const openExample = () => switchPack(DEFAULT_KEY, true);
+export const openOwnPlan = () => switchPack(state.packKey);
 
 /** Expects a validated pack. Returns false if the browser had no room for it. */
 export async function addOwnPack(data: PackData): Promise<boolean> {
   const key = `own/${data.id}`;
   if (!save(`pack:${key}`, JSON.stringify(data))) return false;
-  ownPacks = [...ownPacks.filter((p) => p.key !== key), { key, short: data.short, university: data.university, degree: data.degree }];
+  ownPacks = [...ownPacks.filter((p) => p.key !== key), { key, short: data.short, university: data.university, degree: data.degree, regulation: data.regulation, validFor: data.validFor }];
   save("packs", JSON.stringify(ownPacks));
   await switchPack(key);
   return true;
@@ -184,7 +219,7 @@ export async function removeOwnPack(key: string) {
   ownPacks = ownPacks.filter((p) => p.key !== key);
   save("packs", JSON.stringify(ownPacks));
   localStorage.removeItem(`${PREFIX}pack:${key}`);
-  localStorage.removeItem(`${PREFIX}plan:${key}`);
+  for (const demo of [false, true]) localStorage.removeItem(PREFIX + storageKey(key, demo));
   if (state.packKey === key) await switchPack(DEFAULT_KEY);
   else notify();
 }
@@ -206,12 +241,28 @@ export function undo() {
 /** Leaves the demo, or replaces the student's own plan. Only the second can be undone. */
 export function startOwnPlan(plan: Plan, own: Module[] = []) {
   const { demo, assumptions, checklist } = state;
+  save("example", "false");
   undoStack = demo ? [] : [...undoStack, state.plan].slice(-UNDO_LIMIT);
   // Undo brings back plans, not entries, so the earlier ones stay known.
   const ids = new Set(own.map((m) => m.id));
   const all = demo ? own : [...state.own.filter((m) => !ids.has(m.id)), ...own];
   state = { ...state, today: localDay(), pack: withOwn(state.pack, all) };
   commit({ plan, own: all, demo: false, assumptions: demo ? {} : assumptions, checklist: demo ? [] : checklist });
+}
+
+/** The example with another plan, for example from the sample transcript. The student's own plan is not touched. */
+export function startExample(plan: Plan, own: Module[]) {
+  const profile = { ...freshProfile(state.pack), plan, own };
+  save("example", "true");
+  undoStack = [];
+  state = { ...state, today: todayFor(state.pack, profile), pack: withOwn(state.pack, own) };
+  commit(profile);
+}
+
+/** Deletes the student's own plan for this degree. */
+export function deletePlan() {
+  localStorage.removeItem(PREFIX + storageKey(state.packKey, false));
+  open(withOwn(state.pack, []), state.packKey, false);
 }
 
 /** Adds an achievement the handbook does not list. */

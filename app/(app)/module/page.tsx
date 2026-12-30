@@ -89,24 +89,26 @@ function PlanStatus({ moduleId }: { moduleId: string }) {
 }
 
 /** The handbook in its own words, and whether it means it. */
-function Handbook({ module: { id, requires } }: { module: Module }) {
+function Handbook({ module: { id, requires, minCredits } }: { module: Module }) {
   const { pack } = useApp();
-  const { t } = useI18n();
+  const { t, text } = useI18n();
   if (pack.isOwn(id)) return <p className="text-muted">{t.module.ownEntry}</p>;
   return (
     <section data-testid="handbook">
       <h2 className="text-lg font-bold">{t.module.handbook}</h2>
-      {!requires && <p className="mt-1 text-muted">{t.module.noRequired}</p>}
-      {requires?.quote && (
-        <blockquote className="mt-2 border-l-4 border-line pl-3">
-          <p lang="de">{t.module.quote(requires.quote)}</p>
-          {requires.page && <footer className="mt-0.5 text-sm text-muted">{t.module.page(requires.page)}</footer>}
-        </blockquote>
+      {!requires && !minCredits && <p className="mt-1 text-muted">{t.module.noRequired}</p>}
+      {minCredits && (
+        <div className="mb-5">
+          {minCredits.quote && <Quote text={minCredits.quote} page={minCredits.page} />}
+          <p className="mt-3 font-semibold text-alert">{t.module.minCredits(minCredits.credits)}</p>
+          <p className="text-[0.9375rem] text-muted">{t.module.requiredText}</p>
+        </div>
       )}
+      {requires?.quote && <Quote text={requires.quote} page={requires.page} />}
       {requires && (
         <>
           <p className={`mt-3 font-semibold ${requires.type === "required" ? "text-alert" : ""}`}>{t.module[requires.type]}</p>
-          <p className="text-[0.9375rem] text-muted">{requires.type === "recommended" ? t.module.recommendedText : requires.modules ? t.module.requiredText : t.module.requiredUnchecked}</p>
+          <p className="text-[0.9375rem] text-muted">{requires.note ? text(requires.note) : requires.type === "recommended" ? t.module.recommendedText : requires.modules ? t.module.requiredText : t.module.requiredUnchecked}</p>
           <ul className="mt-2">
             {(requires.modules ?? []).map(pack.module).map((m) => (
               <li key={m.id} data-tone={pack.tone(m.area)} className="flex items-center gap-2.5 border-b border-line py-2">
@@ -120,5 +122,15 @@ function Handbook({ module: { id, requires } }: { module: Module }) {
         </>
       )}
     </section>
+  );
+}
+
+function Quote({ text, page }: { text: string; page?: number }) {
+  const { t } = useI18n();
+  return (
+    <blockquote className="mt-2 border-l-4 border-line pl-3">
+      <p lang="de">{t.module.quote(text)}</p>
+      {page && <footer className="mt-0.5 text-sm text-muted">{t.module.page(page)}</footer>}
+    </blockquote>
   );
 }

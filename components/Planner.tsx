@@ -95,7 +95,7 @@ export function Planner() {
       onDragEnd={drop}
       onDragCancel={() => setDragging(null)}
     >
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+      <div className="planner grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
         {/* On a phone the verdict comes first, the board below it. */}
         <div className="min-w-0 lg:row-span-2">
           <Board

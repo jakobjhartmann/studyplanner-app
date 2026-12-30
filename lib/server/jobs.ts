@@ -24,7 +24,8 @@ type Checked = { ok: true; data: unknown } | { ok: false; errors: string[] };
 const store = globalThis as typeof globalThis & { studyplannerJobs?: Map<string, Job> };
 const jobs = (store.studyplannerJobs ??= new Map());
 
-const ROOT = path.join(tmpdir(), "studyplanner");
+// One folder per user, because on Linux all of them share /tmp. scripts/start.mjs uses the same name.
+const ROOT = path.join(tmpdir(), `studyplanner-${process.getuid?.() ?? "app"}`);
 const GUIDES = path.join(/* turbopackIgnore: true */ process.cwd(), "public");
 const REPAIRS = 2;
 

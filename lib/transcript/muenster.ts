@@ -8,10 +8,9 @@
  *   SoSe24 Rechnungswesen 6,0 2,3 B               its exams
  */
 import { OWN, type Module, type Pack } from "../domain/pack";
-import { weightedMean } from "../domain/gpa";
 import { compareSemesters, parseSemesterLabel } from "../domain/semester";
 import type { Part, SemesterId } from "../domain/types";
-import { cut, ownModule, type Row, type Transcript } from "./transcript";
+import { ownModule, totalsOf, type Row, type Transcript } from "./transcript";
 
 type Result = { grade?: number; passed: boolean };
 type Exam = Part;
@@ -38,8 +37,7 @@ const plain = (s: string) => s.toLowerCase().replace(/[^a-zäöüß0-9]/g, "");
 const codeOf = (title: string) => /^([A-ZÄÖÜ]{1,3}) ?0*(\d{1,2}) ?-/.exec(title)?.slice(1).join("");
 const nameOf = (title: string) => title.replace(/^[A-ZÄÖÜ]{1,3} ?\d{0,2} ?- ?/, "").trim();
 
-function resultOf(text: string | undefined): Result {
-  if (!text) return { passed: true };
+function resultOf(text: string): Result {
   if (/\d/.test(text)) return { grade: toNumber(text), passed: toNumber(text) <= 4 };
   return { passed: !/^nicht/i.test(text) };
 }
@@ -48,7 +46,8 @@ function readExam(line: string): Exam | null {
   const [, label, rest] = EXAM.exec(line) ?? [];
   const semester = label && parseSemesterLabel(label);
   const values = rest && VALUES.exec(rest);
-  if (!semester || !values) return null;
+  // Without a result the line proves nothing: the exam may be registered only.
+  if (!semester || !values?.[3]) return null;
   let [, name, credits] = values;
   // Without a space the PDF glues them together: "Data Science 16,0" is module 1 with 6,0.
   if (toNumber(credits) > 15) {
@@ -83,10 +82,13 @@ function readBlocks(lines: string[]): { blocks: Block[]; unread: string[] } {
   return { blocks, unread };
 }
 
+/** Some handbook entries name two options: "Schlüsselqualifikation II oder Praktikum". */
+const optionsOf = (name: string) => [name, ...name.split(" oder ")].map(plain);
+
 /** Module numbers stay the same between handbooks, names change. Electives have no number, so they need the exact name. */
 function fromHandbook({ modules }: Pack, title: string): Module | undefined {
   const wanted = plain(nameOf(title));
-  return modules.find((m) => plain(m.name) === wanted) ?? modules.find((m) => /^(BWL|VWL|R|QM1)\d*$/.test(m.id) && m.id === codeOf(title));
+  return modules.find((m) => plain(m.name) === wanted) ?? modules.find((m) => optionsOf(m.name).includes(wanted)) ?? modules.find((m) => /^(BWL|VWL|R|QM1)\d*$/.test(m.id) && m.id === codeOf(title));
 }
 
 const latest = (exams: Exam[]): SemesterId => exams.map((e) => e.semester).sort(compareSemesters).at(-1)!;
@@ -123,8 +125,12 @@ function rowsOf(pack: Pack, block: Block): Row[] {
     ];
   }
   // A frame for free choices, such as key skills or a semester abroad. Its exams are the achievements.
+  const moduleFor = (exam: Exam) => {
+    const found = fromHandbook(pack, exam.name);
+    return found?.credits === exam.credits ? found : undefined;
+  };
   return exams.map((exam) => ({
-    module: fromHandbook(pack, exam.name) ?? ownModule(exam.name, block.group || pack.areas.at(-2)!.id, exam.credits, exam.grade !== undefined),
+    module: moduleFor(exam) ?? ownModule(exam.name, block.group || pack.areas.at(-2)!.id, exam.credits, exam.grade !== undefined),
     name: exam.name,
     status: exam.passed ? "passed" : "failed",
     semester: exam.semester,
@@ -151,13 +157,14 @@ export function parseTranscript(pack: Pack, text: string): Transcript {
     return found ? toNumber(found) : null;
   };
   const { blocks, unread } = readBlocks(all.filter((l) => !NOISE.test(l)));
-  const finished = blocks.filter((b) => b.summary?.passed);
-  const graded = finished.flatMap(({ summary }) => (summary!.grade === undefined ? [] : [{ grade: summary!.grade, weight: summary!.credits }]));
-  const average = weightedMean(graded);
+  const rows = distinct(blocks.flatMap((b) => rowsOf(pack, b)));
+  // A finished module without a single exam cannot become an entry, so it must not disappear silently.
+  const lost = blocks.filter((b) => b.summary?.passed && b.exams.length === 0).map((b) => `${b.title} (${b.summary!.credits} LP)`);
+  const { credits, average } = totalsOf(rows);
   return {
-    rows: distinct(blocks.flatMap((b) => rowsOf(pack, b))),
-    credits: { printed: number(/Bisher erreichte Leistungspunkte\*? ?(\d+(?:,\d)?)/), read: finished.reduce((n, b) => n + b.summary!.credits, 0) },
-    average: { printed: number(/Vorläufige Durchschnittsnote\*{0,2} ?(\d,\d)/), read: average === null ? null : cut(average) },
-    unread,
+    rows,
+    credits: { printed: number(/Bisher erreichte Leistungspunkte\*? ?(\d+(?:,\d)?)/), read: credits },
+    average: { printed: number(/Vorläufige Durchschnittsnote\*{0,2} ?(\d,\d)/), read: average },
+    unread: [...unread, ...lost],
   };
 }

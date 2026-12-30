@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { hasJob } from "@/lib/jobs";
+import type { SemesterId } from "@/lib/domain/types";
 import { removeOwnPack, switchPack, useApp, useOwnPacks } from "@/lib/store";
 import { PACKS } from "@/packs/registry";
 import { AddDegree } from "./AddDegree";
@@ -50,6 +51,11 @@ export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: 
                 <span className="min-w-0">
                   <span className="block font-semibold">{p.degree}</span>
                   <span className="block text-[0.9375rem] text-muted">{p.university}</span>
+                  {p.regulation && (
+                    <span className="block text-[0.9375rem] text-muted">
+                      {[p.regulation, t.programs.startedFrom(p.validFor?.from as SemesterId, p.validFor?.until as SemesterId)].filter(Boolean).join(", ")}
+                    </span>
+                  )}
                 </span>
               </button>
               {p.own && (
@@ -86,7 +92,10 @@ export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: 
 function PackSummary({ summary }: { summary: string | null }) {
   const { pack } = useApp();
   const { t, text } = useI18n();
-  const binding = pack.modules.filter((m) => m.requires?.type === "required");
+  const binding = pack.modules.flatMap((m) => [
+    ...(m.requires?.type === "required" ? [{ key: m.id, name: m.name, quote: m.requires.quote, page: m.requires.page }] : []),
+    ...(m.minCredits ? [{ key: `${m.id}-credits`, name: `${m.name}: ${t.module.minCredits(m.minCredits.credits)}`, quote: m.minCredits.quote, page: m.minCredits.page }] : []),
+  ]);
   return (
     <div className="panel p-5 text-[0.9375rem]" data-testid="pack-summary">
       <h3 className="text-lg font-bold">{t.programs.result(pack.modules.filter((m) => !pack.isOwn(m.id)).length)}</h3>
@@ -103,11 +112,11 @@ function PackSummary({ summary }: { summary: string | null }) {
       <h4 className="mt-4 font-semibold">{binding.length ? t.programs.binding : t.programs.noBinding}</h4>
       <ul className="mt-1 grid max-h-56 gap-2 overflow-y-auto">
         {binding.map((m) => (
-          <li key={m.id}>
+          <li key={m.key}>
             {m.name}
-            {m.requires?.quote && (
+            {m.quote && (
               <span className="block text-muted">
-                {t.module.quote(m.requires.quote)} {m.requires.page && `(${t.programs.from(m.requires.page)})`}
+                {t.module.quote(m.quote)} {m.page && `(${t.programs.from(m.page)})`}
               </span>
             )}
           </li>

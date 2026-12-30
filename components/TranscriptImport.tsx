@@ -4,27 +4,28 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { semesterAt } from "@/lib/domain/semester";
 import { useI18n } from "@/lib/i18n";
-import { useHasClaude, useJob } from "@/lib/jobs";
-import { startOwnPlan, updatePlan, useApp } from "@/lib/store";
-import { answerSchema, fromAnswer, withoutPersonalLines } from "@/lib/transcript/ai";
+import { useClaude, useJob } from "@/lib/jobs";
+import { startExample, startOwnPlan, useApp } from "@/lib/store";
+import { answerSchema, fromAnswer, withoutName, withoutPersonalLines } from "@/lib/transcript/ai";
 import { extractPages } from "@/lib/transcript/extract";
 import { parseTranscript } from "@/lib/transcript/muenster";
 import { agrees, ownModules, planFromTranscript, type Check, type Row, type Transcript } from "@/lib/transcript/transcript";
+import { ClaudeNotice } from "./ClaudeNotice";
 import { FileDrop } from "./FileDrop";
 import { JobProgress } from "./JobProgress";
 
 type Step =
   | { name: "choose"; error?: string }
   | { name: "reading" }
-  | { name: "consent"; text: string }
+  | { name: "consent"; text: string; person: string }
   | { name: "review"; transcript: Transcript; sample: boolean };
 
 /** From the PDF of the exam office to a plan. Nothing is taken over before the student has seen every line. */
 export function TranscriptImport({ onDone }: { onDone: () => void }) {
-  const { pack, plan, demo, today } = useApp();
+  const { pack, packKey, plan, demo, hasPlan } = useApp();
   const { t } = useI18n();
-  const claude = useHasClaude();
-  const job = useJob("transcript");
+  const claude = useClaude();
+  const job = useJob(`transcript:${packKey}`);
   const { progress, clear } = job;
   const [step, setStep] = useState<Step>({ name: "choose" });
   const builtIn = pack.data.transcript === "muenster";
@@ -48,7 +49,7 @@ export function TranscriptImport({ onDone }: { onDone: () => void }) {
     try {
       const text = (await extractPages(file)).join("\n");
       if (builtIn) show(parseTranscript(pack, text), sample);
-      else setStep(text.trim() ? { name: "consent", text: withoutPersonalLines(text) } : { name: "choose", error: t.transcript.nothing });
+      else setStep(text.trim() ? { name: "consent", text: withoutPersonalLines(text), person: "" } : { name: "choose", error: t.transcript.nothing });
     } catch {
       setStep({ name: "choose", error: t.transcript.unreadable });
     }
@@ -71,14 +72,13 @@ export function TranscriptImport({ onDone }: { onDone: () => void }) {
     return (
       <Review
         transcript={step.transcript}
-        keeps={!demo}
+        note={step.sample ? hasPlan && t.transcript.sampleTarget : hasPlan && t.transcript.keeps}
         onBack={() => setStep({ name: "choose" })}
         onAccept={(rows) => {
-          // The sample belongs to the demo and its frozen day. A real transcript starts a real plan.
-          const current = semesterAt(step.sample && demo ? today : new Date().toLocaleDateString("sv-SE"));
-          const next = planFromTranscript(pack, rows, current, demo ? undefined : plan);
-          if (step.sample && demo && ownModules(rows).length === 0) updatePlan(() => next);
-          else startOwnPlan(next, ownModules(rows));
+          // The sample belongs to the example and its frozen day. Only a real transcript changes a real plan.
+          const today = (step.sample && pack.data.demo?.today) || new Date().toLocaleDateString("sv-SE");
+          const next = planFromTranscript(pack, rows, semesterAt(today), demo || step.sample ? undefined : plan);
+          (step.sample ? startExample : startOwnPlan)(next, ownModules(rows));
           onDone();
         }}
       />
@@ -86,26 +86,38 @@ export function TranscriptImport({ onDone }: { onDone: () => void }) {
   }
 
   if (step.name === "consent") {
+    // Taken out of what is shown, so what is on the screen is exactly what gets sent.
+    const shown = withoutName(step.text, step.person);
     return (
       <form
         className="grid gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           const form = new FormData();
-          form.set("transcript", step.text);
-          form.set("modules", JSON.stringify(pack.modules.map(({ id, code, name, credits }) => ({ id, code, name, credits }))));
+          form.set("transcript", shown);
+          form.set("modules", JSON.stringify(pack.modules.filter((m) => !pack.isOwn(m.id)).map(({ id, code, name, credits }) => ({ id, code, name, credits }))));
           void job.start(form);
           setStep({ name: "choose" });
         }}
       >
         <p>{t.transcript.askAi}</p>
         <label className="grid gap-1 text-sm font-semibold">
+          {t.transcript.askAiName}
+          <input
+            name="person"
+            className="field w-full font-normal"
+            autoComplete="off"
+            value={step.person}
+            onChange={(e) => setStep({ ...step, person: e.target.value })}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
           {t.transcript.askAiLabel}
           <textarea
             className="field h-64 w-full p-3 font-mono text-[0.8125rem] font-normal"
-            value={step.text}
+            value={shown}
             spellCheck={false}
-            onChange={(e) => setStep({ name: "consent", text: e.target.value })}
+            onChange={(e) => setStep({ ...step, text: e.target.value })}
           />
         </label>
         <p className="text-[0.9375rem] text-muted">{t.transcript.askAiText}</p>
@@ -113,11 +125,11 @@ export function TranscriptImport({ onDone }: { onDone: () => void }) {
           <button type="button" className="btn" onClick={() => setStep({ name: "choose" })}>
             {t.transcript.other}
           </button>
-          <button type="submit" className="btn btn-primary" disabled={!claude || !step.text.trim()}>
+          <button type="submit" className="btn btn-primary" disabled={claude !== "ready" || !shown.trim()}>
             {t.transcript.askAiAction}
           </button>
         </div>
-        {claude === false && <p className="text-[0.9375rem] text-muted">{t.programs.needsClaude}</p>}
+        {(claude === "missing" || claude === "old") && <ClaudeNotice claude={claude} />}
       </form>
     );
   }
@@ -125,7 +137,7 @@ export function TranscriptImport({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid gap-3">
       <p className="text-muted">
-        {t.transcript.what} {builtIn && t.transcript.localOnly}
+        {builtIn ? `${t.transcript.whatMuenster} ${t.transcript.localOnly}` : t.transcript.what}
       </p>
       {step.name === "choose" && step.error && (
         <p role="alert" className="rounded-[3px] bg-alert-soft p-3 text-[0.9375rem] text-alert">
@@ -176,9 +188,9 @@ function Compare({ label, check, format }: { label: string; check: Check; format
   );
 }
 
-type ReviewProps = { transcript: Transcript; keeps: boolean; onBack: () => void; onAccept: (rows: Row[]) => void };
+type ReviewProps = { transcript: Transcript; note: string | false; onBack: () => void; onAccept: (rows: Row[]) => void };
 
-function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
+function Review({ transcript, note, onBack, onAccept }: ReviewProps) {
   const { pack } = useApp();
   const { t, text, grade, number } = useI18n();
   const [rows, setRows] = useState(transcript.rows);
@@ -229,10 +241,10 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.module.id} data-row={r.module.id} data-tone={pack.tone(r.module.area)} className={`align-top ${skipped.includes(r.module.id) ? "opacity-45" : ""}`}>
-                <td className="py-2 pr-3">
+                <td className="w-full py-2 pr-3">
                   <span className="flex gap-2.5">
                     <span aria-hidden className="swatch mt-1" />
-                    <span className="min-w-0">
+                    <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]" lang="de">
                       {r.module.name}
                       <span className="block text-sm text-muted">
                         {own.has(r.module.id) ? (
@@ -261,7 +273,7 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
                 </td>
                 <td className="py-2 pr-3 whitespace-nowrap max-sm:hidden">{t.semester(r.semester)}</td>
                 <td className="py-2 pr-3 text-right">{number(r.module.credits)}</td>
-                <td className="py-2 text-right whitespace-nowrap">
+                <td className="min-w-20 py-2 text-right sm:whitespace-nowrap">
                   {r.status === "failed" ? (
                     <span className="font-semibold text-alert">{t.plan.failed}</span>
                   ) : r.status === "started" ? (
@@ -282,7 +294,7 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
         <button type="button" className="btn" onClick={onBack}>
           {t.transcript.other}
         </button>
-        {keeps && <p className="text-sm text-muted">{t.transcript.keeps}</p>}
+        {note && <p className="text-sm text-muted">{note}</p>}
         <button type="button" className="btn btn-primary" onClick={() => onAccept(rows.filter((r) => !skipped.includes(r.module.id)))}>
           {t.transcript.accept}
         </button>

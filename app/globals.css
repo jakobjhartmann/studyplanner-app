@@ -91,6 +91,9 @@
 
   /* Takes a click and a dropped file. */
   .drop { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; cursor: pointer; border-radius: 3px; outline: 2px dashed transparent; outline-offset: 6px; }
+  @media (min-width: 640px) {
+    .upload .drop { max-width: 18rem; justify-content: flex-end; text-align: right; }
+  }
   .drop:hover .btn { border-color: var(--color-ink); }
   .drop[data-over] { outline-color: var(--color-action); }
   .drop:focus-within .btn { outline: 3px solid var(--color-action); outline-offset: 2px; }
@@ -133,7 +136,15 @@
   *:not(body), *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
+/* On paper the plan fits one page in landscape, with its colours. */
+@page { size: A4 landscape; margin: 11mm; }
 @media print {
-  header, aside, .no-print { display: none !important; }
-  body { background: #fff; }
+  header, aside, .no-print, [data-testid="picker"], [data-testid="detail"] { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main { max-width: none !important; padding: 0 !important; }
+  .planner { display: block !important; }
+  :root { --u: 3.6mm; }
+  .board { overflow: visible !important; }
+  .board > div { display: grid !important; grid-template-columns: repeat(var(--n), minmax(0, 1fr)) !important; column-gap: 1.5mm !important; padding-left: 7mm !important; }
+  .module { font-size: 7.5pt; line-height: 1.1; padding-inline: 1.2mm; }
 }

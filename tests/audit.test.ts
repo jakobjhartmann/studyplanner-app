@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { audit as auditPlan } from "@/lib/domain/audit";
 import { createPack, type Pack } from "@/lib/domain/pack";
-import { addModule, advance, moveEntry, newPlan, removeEntry, setResult } from "@/lib/domain/plan";
+import { addModule, advance, moveEntry, newPlan, pastModules, removeEntry, setResult } from "@/lib/domain/plan";
 import { nextSemester, semesterId } from "@/lib/domain/semester";
 import type { Plan, SemesterId, Term } from "@/lib/domain/types";
 import { lena, muenster, tiny } from "./packs";
@@ -83,23 +83,29 @@ describe("what the handbook says about earlier modules", () => {
   const first = (plan: Plan, kind: string) => audit(plan).findings.find((f) => f.kind === kind);
 
   it("never turns a recommendation into a finding", () => {
-    // Every module at once, in the first semester. Only the lecture terms and the load may be mentioned.
+    // Every module at once, in the first semester. Only terms, load, surplus and the thesis may be mentioned.
     let plan = newPlan(muenster, { start: "2026-2", current: "2026-2", prefill: false });
     for (const m of muenster.modules.filter((m) => m.requires?.type !== "required")) plan = addModule(plan, m.id, "2026-2");
-    expect(new Set(audit(plan).findings.map((f) => f.kind))).toEqual(new Set(["load", "term"]));
+    expect(new Set(audit(plan).findings.map((f) => f.kind))).toEqual(new Set(["credits", "load", "term", "surplus"]));
   });
 
-  it("knows the only module in Münster that demands others", () => {
-    expect(muenster.modules.filter((m) => m.requires?.type === "required").map((m) => m.name)).toEqual(["Empirische Wirtschaftsforschung"]);
-    const early = addModule(lena(), "TRV12", "2026-2");
-    expect(first(early, "admission")).toMatchObject({ severity: "problem", missing: ["QM2-1", "QM2-2"] });
-    const later = addModule(addModule(lena(), "QM2-1", "2027-1"), "TRV12", "2027-2");
-    expect(first(later, "admission")).toBeUndefined();
+  it("follows the regulations in Münster: no module demands another", () => {
+    expect(muenster.modules.filter((m) => m.requires?.type === "required")).toEqual([]);
+    // The handbook calls it a requirement, § 9 (4) says otherwise. Students read both.
+    expect(muenster.module("TRV12").requires).toMatchObject({ type: "recommended", quote: expect.stringContaining("Voraussetzung"), note: { de: expect.stringContaining("§ 9") } });
+    expect(first(addModule(lena(), "TRV12", "2026-2"), "admission")).toBeUndefined();
   });
 
-  it("does not question what is already passed", () => {
-    const passed = setResult(addModule(lena(), "TRV12", "2026-2"), "TRV12", "passed", 2);
-    expect(first(passed, "admission")).toBeUndefined();
+  it("lets the thesis begin after 90 credits", () => {
+    // 60 passed, 30 planned this winter.
+    const early = moveEntry(lena(), "BA", "2027-1");
+    expect(audit(early).findings.filter((f) => f.kind === "credits")).toEqual([]);
+    const tooEarly = moveEntry(lena(), "BA", "2026-2");
+    expect(first(tooEarly, "credits")).toMatchObject({ severity: "note", needed: 90, reached: 60 });
+    const farTooEarly = removeEntry(tooEarly, "BWL4");
+    expect(first(farTooEarly, "credits")).toMatchObject({ severity: "problem", needed: 90, reached: 60, moduleId: "BA" });
+    expect(audit(farTooEarly).complete).toBe(false);
+    expect(first(setResult(farTooEarly, "BA", "passed", 2), "credits")).toBeUndefined();
   });
 
   it("quotes the handbook with its page", () => {
@@ -108,6 +114,25 @@ describe("what the handbook says about earlier modules", () => {
 });
 
 describe("single rules", () => {
+  it("asks for the result of what was planned and is over", () => {
+    const later = advance(lena(), "2027-1");
+    const result = audit(later).findings.filter((f) => f.kind === "result");
+    expect(result).toEqual([{ kind: "result", severity: "note", count: 5, entryIds: ["BWL4", "BWL5", "VWL2", "QM2-2", "TRB8"] }]);
+  });
+
+  it("mentions credits that lead nowhere, but only if a module could go", () => {
+    const plan = addModule(lena(), "TRB7", "2027-1");
+    expect(audit(plan).findings).toContainEqual({ kind: "surplus", severity: "note", areaId: "SPEZ", credits: 6, entryIds: [] });
+    expect(audit(lena()).findings.some((f) => f.kind === "surplus")).toBe(false);
+    // One module of 20 credits for 15 required ones: nothing can be left out.
+    const data = tiny();
+    data.areas[1].credits = 15;
+    data.credits.total = 55;
+    const pack = createPack(data);
+    const only = addModule(newPlan(pack, { start: "2030-2", current: "2030-2", prefill: false }), "c", "2030-2");
+    expect(auditPlan(pack, only).findings).toEqual([]);
+  });
+
   it("asks for a pass or only for attendance, as the regulations do", () => {
     const degree = (attendance?: boolean) => {
       const data = tiny();
@@ -192,11 +217,22 @@ describe("new plan", () => {
   });
 
   it("counts past semesters as passed if the student says so", () => {
-    const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true, passedSoFar: true });
+    const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true, passed: muenster.modules.map((m) => m.id) });
     expect(plan.semesters.map((s) => s.id)).toEqual(["2025-2", "2026-1", "2026-2", "2027-1", "2027-2", "2028-1"]);
     expect(plan.semesters[0].entries.every((e) => e.status === "passed")).toBe(true);
     expect(plan.semesters[2].entries.every((e) => e.status === "planned")).toBe(true);
     expect(audit(plan).findings).toEqual([]);
+  });
+
+  it("takes over only the past modules that were confirmed", () => {
+    const past = pastModules(muenster, "2025-2", "2026-2");
+    expect(past.map((p) => p.semester)).toEqual(["2025-2", "2026-1"]);
+    const passed = past.flatMap((p) => p.modules).filter((id) => id !== "QM1");
+    const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true, passed });
+    const result = audit(plan);
+    expect(result.areas.find((a) => a.id === "METHODEN")!.missing).toBe(6);
+    expect(result.earned).toBe(passed.reduce((n, id) => n + muenster.module(id).credits, 0));
+    expect(pastModules(muenster, "2026-2", "2026-2")).toEqual([]);
   });
 
   it("stays empty without prefill, and reaches the current semester of a long degree", () => {
