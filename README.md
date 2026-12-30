@@ -46,7 +46,7 @@ This is a rewrite. Version 1 was reviewed from three angles (design, engineering
 
 | | Version 1 | Version 2 |
 |---|---|---|
-| TypeScript in app and libraries | 16,495 lines | 2,718 lines |
+| TypeScript in app and libraries | 16,495 lines | 2,719 lines |
 | Largest file | 1,433 lines | 183 lines |
 | JavaScript on the landing page | 318 kB | 188 kB |
 | JavaScript on the simulation page | 402 kB | 212 kB |

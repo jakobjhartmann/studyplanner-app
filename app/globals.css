@@ -24,7 +24,7 @@
 :root {
   color-scheme: light;
   /* Height of one ECTS on the board. Everything on it is drawn to this scale. */
-  --u: clamp(11.5px, 1.6vh, 17px);
+  --u: clamp(13px, 1.6vh, 17px);
 }
 
 /* Fill and text for passed modules, tint for planned ones. */
@@ -83,6 +83,7 @@
 
   @media (min-width: 768px) {
     .module { height: calc(var(--ects) * var(--u) - 3px); min-height: 0; }
+    .module[data-compact="true"] { padding-block: 0.15rem; }
     .module[data-status="nicht_bestanden"] { height: 1.6rem; padding-block: 0.3rem; }
   }
 }

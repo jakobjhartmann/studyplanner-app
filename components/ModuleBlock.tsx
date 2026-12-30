@@ -14,6 +14,7 @@ export function blockProps({ moduleId, status, flagged, selected }: Props) {
     className: "module w-full select-none",
     "data-area": m.area,
     "data-status": status,
+    "data-compact": m.ects < 6 || undefined,
     "data-flag": flagged || undefined,
     "data-selected": selected || undefined,
     style: { "--ects": m.ects } as CSSProperties,
@@ -33,11 +34,11 @@ export function BlockContent({ moduleId, status, grade, flagged }: Props) {
   }
   return (
     <>
-      <span className="line-clamp-3 font-semibold break-words hyphens-auto" lang="de">
+      <span className={`${m.ects < 6 ? "line-clamp-2" : "line-clamp-3"} self-start font-semibold break-words hyphens-auto`} lang="de">
         {m.name}
         <span className="sr-only">, {getArea(m.area).name}</span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-1">
+      <span className={`flex shrink-0 ${m.ects < 6 ? "flex-row-reverse items-start gap-1.5" : "flex-col items-end gap-1"}`}>
         <span aria-label={`${m.ects} ECTS`}>{m.ects}</span>
         {status === "bestanden" && (
           <span className="flex items-center gap-0.5 font-semibold">

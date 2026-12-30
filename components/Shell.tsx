@@ -61,7 +61,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </ul>
           </nav>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            <span className="hidden text-muted sm:inline" title="Lena ist erfunden, ihre Module sind echt">Demoprofil {DEMO_STUDENT.name}</span>
+            <span className="hidden text-muted sm:inline xl:hidden min-[1400px]:inline" title="Lena ist erfunden, ihre Module sind echt">Demoprofil {DEMO_STUDENT.name}</span>
             <button type="button" className="btn" onClick={resetDemo} title="Zurück zum Ausgangszustand">
               <RotateCcw size={15} aria-hidden /> Zurücksetzen
             </button>
