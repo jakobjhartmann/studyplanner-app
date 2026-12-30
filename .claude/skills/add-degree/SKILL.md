@@ -35,7 +35,7 @@ Follow `public/studypack-prompt.md` exactly. Here you write the result to `packs
 ## 4. Check it
 
 1. Run `node --version`. It must be 22.18 or newer. If Node is missing or older, skip this step and step 5a. The app checks the file too when the student opens it in 5b.
-   Otherwise run `npm install` if `node_modules` is missing, then `npm run packs`. Fix what it reports, in the pack and never in the validator.
+   Otherwise run `npm install` if `node_modules` is missing, then `npm run packs`. Fix what it reports, in the pack and never in the validator. A fix must match the handbook. If the handbook is right and the app disagrees, leave the pack correct and tell the student.
 2. The validator does not know the handbook. Compare at least ten modules with the PDF, spread over all areas: credits, term, prerequisites. Correct mistakes and check more modules in the same table.
 3. Tell the student in a few sentences what the pack covers, which rules the app cannot check (`limits`), and where you had to interpret something.
 
