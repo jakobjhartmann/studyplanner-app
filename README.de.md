@@ -100,7 +100,7 @@ Deiner fehlt? [Füg ihn hinzu](CONTRIBUTING.md) (Englisch), dann können ihn die
 
 ## Wer das gemacht hat
 
-Ich bin [Jakob](https://github.com/jakobjhartmann) und studiere BWL in Münster. Ich baue meine Software mit KI-Agenten, und den größten Teil dieses Codes hat Claude Code geschrieben.
+Ich bin [Jakob](https://github.com/jakobjhartmann) und studiere BWL in Münster.
 
 Zwei Fehler haben die App geprägt. Eine frühere Version hielt jede Empfehlung im Handbuch für eine Voraussetzung und warnte vor Plänen, die in Ordnung waren. In Münster verlangt die Prüfungsordnung für kein Modul ein anderes, nur 90 LP vor der Bachelorarbeit. Und eine KI hat einmal 7 ECTS aus einer Tabelle übernommen, in der 4 richtig gewesen wären, ohne dass eine automatische Prüfung anschlug. Deshalb zitiert die App das Handbuch und zeigt dir, was gelesen wurde, bevor sie es benutzt.
 

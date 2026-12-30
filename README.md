@@ -100,7 +100,7 @@ Yours is missing? [Add it](CONTRIBUTING.md), and the next student can choose it 
 
 ## Who made this
 
-I'm [Jakob](https://github.com/jakobjhartmann), a business student in Münster. I build my own software with AI coding agents, and Claude Code wrote most of this code.
+I'm [Jakob](https://github.com/jakobjhartmann), a business student in Münster.
 
 Two mistakes shaped it. An earlier version treated every recommendation in the handbook as a prerequisite and warned about plans that were fine. In Münster the regulations demand no module before another, only 90 credits before the thesis. And an AI once copied 7 credits from a table where 4 were right, while every automatic check passed. That is why the app quotes the handbook and shows you what was read before it uses it.
 
