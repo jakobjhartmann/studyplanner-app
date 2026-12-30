@@ -119,19 +119,18 @@ async function story(path) {
   await page.context().close();
 }
 
-/* The same app with another degree. */
-async function otherDegree(path) {
-  const page = await open("/programs", { width: 1400, height: 760, scale: 1.4, ready: "[data-pack]" });
-  await page.locator('[data-pack="heidelberg-informatik-2015"]').getByRole("button").click();
-  await page.locator('header a[title]', { hasText: "Heidelberg" }).waitFor();
-  await page.locator("select[name=start]").selectOption({ index: 3 });
-  await page.locator("form button[type=submit]").click();
-  await page.waitForURL("**/plan");
-  await page.addStyleTag({ content: "html{font-size:18px} header .truncate{max-width:none!important}" });
-  await page.waitForTimeout(300);
+/* A page of the app as visitors see it. */
+async function shot(path, route, height, ready) {
+  const page = await open(route, { width: 1400, height, scale: 1.4, ready, css: "html{font-size:18px} header .truncate{max-width:none!important}" });
   await page.screenshot({ path });
   await page.context().close();
 }
 
-await Promise.all([otherDegree("docs/heidelberg.png"), banner("docs/banner.png", 1280, 440, 12.2, 92), banner("docs/social-preview.png", 1280, 640, 17, 92), story("docs/story.gif")]);
+await Promise.all([
+  shot("docs/degree-check.png", "/check", 800, "h1"),
+  shot("docs/exam-statistics.png", "/module?id=QM2-1", 720, "h1"),
+  banner("docs/banner.png", 1280, 440, 12.2, 92),
+  banner("docs/social-preview.png", 1280, 640, 17, 92),
+  story("docs/story.gif"),
+]);
 await browser.close();

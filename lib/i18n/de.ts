@@ -58,8 +58,8 @@ export const de = {
   },
 
   steps: [
-    ["Modulhandbuch bereitlegen", "Das PDF von der Website deiner Uni. Notenstatistik und Prüfungsordnung dazu, falls du sie hast."],
-    ["Von einer KI umwandeln lassen", "Kopiere die Anleitung und schick sie zusammen mit den PDFs an ChatGPT, Claude oder ein anderes Modell."],
+    ["Uni und Studiengang nennen", "Mehr brauchst du nicht. Hast du Modulhandbuch oder Notenstatistik schon als PDF, leg sie bereit."],
+    ["Von einer KI umwandeln lassen", "Kopiere die Anleitung in ChatGPT, Claude oder ein anderes Modell. Häng deine PDFs an, oder lass die KI selbst danach suchen."],
     ["Datei hier öffnen", "StudyPlanner prüft das Ergebnis und nennt jede Stelle, die nicht aufgeht."],
   ],
 
@@ -73,6 +73,12 @@ export const de = {
     remove: "Entfernen",
     removeConfirm: (name: string) => `${name} und deinen Plan dazu löschen?`,
     addTitle: "Studiengang hinzufügen",
+    university: "Universität oder Hochschule",
+    universityExample: "z. B. Universität Leipzig",
+    degree: "Studiengang",
+    degreeExample: "z. B. B.Sc. Psychologie",
+    intro: (university: string, degree: string) =>
+      `Ich studiere: ${degree}\nMeine Hochschule: ${university}\n\nSprich Deutsch mit mir. Wenn unten kein Modulhandbuch angehängt ist, such bitte danach.`,
     copy: "Anleitung kopieren",
     copied: "Anleitung kopiert",
     copyFailed: "Kopieren hat nicht geklappt. Du findest die Anleitung hier:",

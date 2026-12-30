@@ -6,37 +6,45 @@ StudyPlanner is an open-source degree planner that knows the rules of your degre
 
 You fail an exam. When do you retake it? That depends on which modules build on it, how full the next semesters are and when the lecture runs. The answers sit in a module handbook, a website and a stack of PDFs. StudyPlanner puts them on one board: the taller a module, the more credits it has, and the line marks how much fits into a semester.
 
-## Try it
+## Set it up for your degree
+
+**With Claude Code**, download this repository, open the folder in a terminal and run:
+
+```bash
+claude "/add-degree"
+```
+
+Claude asks where and what you study. If you don't have the module handbook or grade statistics at hand, it offers to look for them, builds the file for your degree, compares it with the handbook and opens the app. Other coding agents find the same steps in [AGENTS.md](AGENTS.md).
+
+**With ChatGPT, Claude or another chat**, use the page **Degree** in the app:
+
+1. **Say where and what you study.**
+2. **Let an AI convert your handbook.** The app gives you [instructions](public/studypack-prompt.md) to paste. Attach your PDFs, or let the AI look for them.
+3. **Open the file in the app.** It checks every sum and reference and names what does not add up. You send that list back until it does.
+
+The app itself knows nothing about any university. Everything comes from this one file, the **study pack**.
+
+*Computer Science at Heidelberg was added this way. The app contains no code for it. The first file already passed the check. Comparing it with the PDF still turned up one module with the wrong credits, so always compare with your handbook.*
+
+The file stays in your browser. If you want others to use it too, [contribute it](CONTRIBUTING.md).
+
+## Try it with an example
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. You start as Lena, a fictional student who has just failed Data Science 1. Find a semester for her second attempt. Next summer has room, but look at what builds on it.
+Open http://localhost:3000. You start as Lena, a fictional student in Münster who has just failed Data Science 1. Find a semester for her second attempt. Next summer has room, but look at what builds on it.
 
-## Bring your own degree
-
-The app itself knows nothing about any university. Everything comes from a **study pack**, one JSON file per degree.
-
-1. **Get your module handbook**, and grade statistics and exam regulations if you have them.
-2. **Let an AI convert it.** The app gives you [instructions](public/studypack-prompt.md) to send to ChatGPT, Claude or another model together with the PDFs.
-3. **Open the file in the app.** It checks every sum and reference and names what does not add up. You send that list back until it does.
-
-![The same app with Computer Science at Heidelberg: nine areas, other modules, other rules](docs/heidelberg.png)
-
-*Computer Science at Heidelberg was added this way. The app contains no code for it. The first file already passed the check. Comparing it with the PDF still turned up one module with the wrong credits, so always compare with your handbook.*
-
-The file stays in your browser. If you want others to use it too, [contribute it](CONTRIBUTING.md).
-
-### Included degrees
+## Included degrees
 
 | University | Degree | Modules | Curriculum | Grade statistics | Dates |
 |---|---|---|---|---|---|
 | Münster | B.Sc. Betriebswirtschaftslehre, 2022 | 97 | yes | 47 modules | winter 2026/27 |
 | Heidelberg | B.Sc. Informatik, 2015 (amended 2022) | 117 | yes | | |
 
-### Will my degree fit?
+## Will my degree fit?
 
 It fits if it has semesters, credits per area, and numeric grades where lower is better. The two included degrees are the only ones tested so far.
 
@@ -52,6 +60,10 @@ It does not fit yet if it runs in trimesters or grades upwards. Some rules canno
 | Modules | How did past exams go, and what builds on this module? |
 | Dates | Which deadline is next? With calendar export |
 | First semester | What do I have to do in the first weeks? |
+
+![Exam statistics for Data Science 1 in Münster: 127 of 648 attempts failed in summer 2025](docs/exam-statistics.png)
+
+![The degree check for Business in Münster shows passed, planned and missing credits per area](docs/degree-check.png)
 
 Students in Münster can also load their transcript PDF. It is read in the browser and never uploaded.
 

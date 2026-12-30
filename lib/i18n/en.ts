@@ -56,8 +56,8 @@ export const en: Dictionary = {
   },
 
   steps: [
-    ["Get your module handbook", "The PDF from your university's website. Add grade statistics and exam regulations if you have them."],
-    ["Let an AI convert it", "Copy the instructions and send them to ChatGPT, Claude or another model together with the PDFs."],
+    ["Say where and what you study", "That is all you need. If you already have the module handbook or grade statistics as PDFs, keep them ready."],
+    ["Let an AI convert it", "Paste the instructions into ChatGPT, Claude or another model. Attach your PDFs, or let the AI look for them."],
     ["Open the file here", "StudyPlanner checks the result and names every spot that does not add up."],
   ],
 
@@ -71,6 +71,12 @@ export const en: Dictionary = {
     remove: "Remove",
     removeConfirm: (name) => `Delete ${name} and your plan for it?`,
     addTitle: "Add your degree",
+    university: "University",
+    universityExample: "e.g. Leipzig University",
+    degree: "Degree",
+    degreeExample: "e.g. B.Sc. Psychology",
+    intro: (university, degree) =>
+      `I study: ${degree}\nMy university: ${university}\n\nPlease talk to me in English. If no module handbook is attached, look for it.`,
     copy: "Copy instructions",
     copied: "Instructions copied",
     copyFailed: "Copying did not work. You can find the instructions here:",

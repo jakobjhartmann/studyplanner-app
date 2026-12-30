@@ -8,8 +8,8 @@ import { addOwnPack, useApp } from "@/lib/store";
 
 type Copied = "prompt" | "errors" | "failed" | null;
 
-/** Everything an AI needs in one text: the instructions and the format. */
-async function instructions(): Promise<string> {
+/** Everything an AI needs in one text: who is asking, the instructions and the format. */
+async function instructions(intro: string): Promise<string> {
   const [prompt, schema] = await Promise.all(
     ["studypack-prompt.md", "studypack.schema.json"].map(async (file) => {
       const response = await fetch(`${BASE_PATH}/${file}`);
@@ -17,7 +17,7 @@ async function instructions(): Promise<string> {
       return response.text();
     }),
   );
-  return `${prompt}\n## JSON schema\n\n\`\`\`json\n${schema.trim()}\n\`\`\`\n`;
+  return `${intro}${prompt}\n## JSON schema\n\n\`\`\`json\n${schema.trim()}\n\`\`\`\n`;
 }
 
 export function AddDegree() {
@@ -28,6 +28,8 @@ export function AddDegree() {
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   const [pasted, setPasted] = useState("");
+  const [university, setUniversity] = useState("");
+  const [degree, setDegree] = useState("");
 
   const open = async (raw: string) => {
     setBusy(true);
@@ -42,22 +44,53 @@ export function AddDegree() {
   };
 
   const copy = async (what: "prompt" | "errors") => {
+    const known = university.trim() && degree.trim();
     try {
-      await navigator.clipboard.writeText(what === "prompt" ? await instructions() : `Fix these errors in the study pack:\n\n${errors.map((e) => `- ${e}`).join("\n")}`);
+      await navigator.clipboard.writeText(what === "prompt" ? await instructions(known ? `${t.programs.intro(university.trim(), degree.trim())}\n\n` : "") : `Fix these errors in the study pack:\n\n${errors.map((e) => `- ${e}`).join("\n")}`);
       setCopied(what);
     } catch {
       setCopied("failed");
     }
   };
 
-  const [handbook, convert, load] = t.steps;
+  const [who, convert, load] = t.steps;
   return (
     <section aria-labelledby="add">
       <h2 id="add" className="mb-3 text-xl font-bold">
         {t.programs.addTitle}
       </h2>
       <ol className="panel divide-y divide-line">
-        <Step n={1} title={handbook[0]} text={handbook[1]} />
+        <Step n={1} title={who[0]} text={who[1]}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm font-semibold">
+              {t.programs.university}
+              <input
+                className="field w-full font-normal"
+                autoComplete="organization"
+                value={university}
+                maxLength={80}
+                placeholder={t.programs.universityExample}
+                onChange={(e) => {
+                  setUniversity(e.target.value);
+                  setCopied(null);
+                }}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">
+              {t.programs.degree}
+              <input
+                className="field w-full font-normal"
+                value={degree}
+                maxLength={120}
+                placeholder={t.programs.degreeExample}
+                onChange={(e) => {
+                  setDegree(e.target.value);
+                  setCopied(null);
+                }}
+              />
+            </label>
+          </div>
+        </Step>
         <Step n={2} title={convert[0]} text={convert[1]}>
           <div className="flex flex-wrap items-center gap-4">
             <button type="button" className="btn btn-primary" onClick={() => void copy("prompt")}>

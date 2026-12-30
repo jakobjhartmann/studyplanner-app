@@ -7,6 +7,9 @@ next-env.d.ts
 .env*
 .DS_Store
 .context/
+.claude/settings.local.json
+# Handbooks and statistics that an AI downloads for a study pack.
+sources/
 # Transcripts are personal data and never belong in this repo.
 *.pdf
 !public/sample-transcript.pdf
