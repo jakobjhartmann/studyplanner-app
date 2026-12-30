@@ -55,6 +55,8 @@
   h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
   button, select, input, [role="button"] { font: inherit; }
   button:not(:disabled), select, summary { cursor: pointer; }
+  /* Long module names must shrink instead of widening the page. */
+  .grid > * { min-width: 0; }
   :focus-visible { outline: 3px solid var(--color-action); outline-offset: 2px; }
 }
 

@@ -47,7 +47,7 @@ Never ask for a transcript of records or a student number. You do not need them.
 4. **Curriculum.** If there is an official model plan (Studienverlaufsplan), list the module ids per semester under `winter` or `summer`, depending on when a student starts. Leave out free choices. If the plan gives a module only a year, use the first semester of that year in which it is offered. Thesis and colloquium go into the last semester. If there are several official plans, take the first. If the plan is not tied to a start term, use the term in which most students start.
 5. **Statistics.** Only if you have grade distributions. `counts` holds one number per passing grade, best first, and then the number of failed attempts. Check that they add up to the published number of participants. Skip rows that do not.
 6. **Dates.** Only official dates with a source.
-7. **Limits.** In `limits`, tell students which rules of their degree the app does not check. At most 8 entries of one or two short sentences, the most consequential first. Write them in German and English: `{ "de": "…", "en": "…" }`. Merge similar cases. Notes about single modules only belong here if they change someone's plan.
+7. **Limits.** In `limits`, tell students which rules of their degree the app does not check. At most 8 entries of one or two short sentences, the most consequential first. Write them in German and English: `{ "de": "…", "en": "…" }`. If a document calls itself a draft or a non-official version, say so here. Merge similar cases. Notes about single modules only belong here if they change someone's plan.
 8. **Sources.** Name every document you used, with its date or version and its URL if you know it. `retrieved` is today's date.
 
 ## Semesters

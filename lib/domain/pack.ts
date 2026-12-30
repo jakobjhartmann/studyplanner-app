@@ -15,6 +15,8 @@ export type Pack = {
   areas: Area[];
   total: number;
   perSemester: number;
+  /** The load from which a semester counts as too full. Higher than `perSemester` if the official curriculum is. */
+  heaviest: number;
   /** Best first. */
   grades: number[];
   /** Passing grades, then the failing one. Matches the counts in the statistics. */
@@ -47,12 +49,17 @@ export function createPack(file: PackFile): Pack {
   };
   const weight = (id: string) => moduleById(id).gradeWeight ?? moduleById(id).credits;
 
+  const official = Object.values(data.curriculum ?? {}).flatMap((semesters) =>
+    (semesters ?? []).map((ids) => ids.reduce((sum, id) => sum + moduleById(id).credits, 0)),
+  );
+
   return {
     data,
     modules: data.modules,
     areas: data.areas,
     total: data.credits.total,
     perSemester: data.credits.perSemester,
+    heaviest: Math.max(data.credits.perSemester, ...official),
     grades: data.grades.passing,
     gradeSteps: [...data.grades.passing, data.grades.fail],
     has: (id) => modules.has(id),

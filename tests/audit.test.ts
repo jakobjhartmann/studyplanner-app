@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { audit as auditPlan } from "@/lib/domain/audit";
+import { createPack } from "@/lib/domain/pack";
 import { addModule, advance, moveEntry, newPlan, removeEntry, setResult } from "@/lib/domain/plan";
 import { nextSemester, semesterId } from "@/lib/domain/semester";
 import type { Plan, SemesterId, Term } from "@/lib/domain/types";
-import { lena, muenster } from "./packs";
+import { lena, muenster, tiny } from "./packs";
 
 const audit = (plan: Plan) => auditPlan(muenster, plan);
 const CURRICULUM = muenster.data.curriculum as Record<Term, string[][]>;
@@ -109,6 +110,17 @@ describe("single rules", () => {
     expect(audit(failedAgain).openRetakes).toEqual(["QM2-1"]);
     const ids = failedAgain.semesters.flatMap((s) => s.entries.map((e) => e.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("accepts a semester above the norm if the official curriculum has one as full", () => {
+    const data = tiny();
+    data.modules[1].requires = undefined;
+    data.curriculum = { winter: [["a", "b"], ["t"], []] };
+    const pack = createPack(data);
+    const plan = newPlan(pack, { start: "2030-2", current: "2030-2", prefill: true });
+    expect(auditPlan(pack, plan)).toMatchObject({ loads: { "2030-2": 30 }, findings: [] });
+    const fuller = addModule(plan, "c", "2030-2");
+    expect(auditPlan(pack, fuller).findings).toMatchObject([{ kind: "overload", load: 50 }]);
   });
 
   it("ignores overload in past semesters", () => {

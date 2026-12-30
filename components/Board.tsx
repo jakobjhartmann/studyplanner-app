@@ -43,9 +43,10 @@ export function Board({ plan, audit, selected, onSelect }: BoardProps) {
               {n > 0 && n !== norm && <span className="absolute right-0 left-5 border-t border-ink/12" />}
             </div>
           ))}
+          {/* Behind the modules, so it never strikes through a name. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute right-0 left-7 z-10 hidden border-t-2 border-dashed border-ink md:block"
+            className="pointer-events-none absolute right-0 left-7 hidden border-t-2 border-dashed border-ink md:block"
             style={heightOf(norm)}
           >
             <span className="absolute -top-6 left-0 text-[0.8125rem] font-semibold">{t.plan.line(norm)}</span>
@@ -89,7 +90,7 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
   const { t } = useI18n();
   const norm = pack.perSemester;
   const { setNodeRef, isOver } = useDroppable({ id: semester.id, disabled: phase < 0 });
-  const over = load > norm && phase >= 0;
+  const over = load > pack.heaviest && phase >= 0;
   const label = t.semester(semester.id);
   const failed = semester.entries.filter((e) => e.status === "failed");
   const counting = semester.entries.filter((e) => e.status !== "failed");
@@ -105,7 +106,7 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
         <div
           aria-hidden
           className={`absolute inset-x-0 bottom-0 -z-10 hidden md:block ${phase < 0 ? "bg-transparent" : "bg-white/75"}`}
-          style={{ height: `calc(${norm} * var(--u))` }}
+          style={{ height: `calc(${norm} * var(--u) - 2px)` }}
         />
         {semester.entries.length === 0 && (
           <p className="px-2 py-4 text-center text-sm text-muted">{t.plan.empty}</p>

@@ -70,7 +70,7 @@ export function audit(pack: Pack, plan: Plan): Audit {
   }));
 
   for (const { id } of semesters) {
-    if (compareSemesters(id, plan.current) >= 0 && loads[id] > pack.perSemester) {
+    if (compareSemesters(id, plan.current) >= 0 && loads[id] > pack.heaviest) {
       findings.push({ kind: "overload", semesterId: id, load: loads[id], entryIds: [] });
     }
   }

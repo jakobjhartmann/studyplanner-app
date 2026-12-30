@@ -30,7 +30,7 @@ Students who have passed some modules, failed one or two, and plan the rest in t
 | First attempts only in the term the module is offered | `term` |
 | Failed modules need another attempt | the student's plan |
 
-If the official curriculum contradicts one of the handbook's own recommendations, the curriculum wins.
+If the official curriculum contradicts one of the handbook's own recommendations, the curriculum wins. The same goes for the load: a semester counts as too full once it exceeds the fullest one in the curriculum.
 
 ## Why a file and not an upload
 
