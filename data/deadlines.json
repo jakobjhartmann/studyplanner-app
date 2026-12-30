@@ -1,0 +1,14 @@
+{
+  "source": "https://www.wiwi.uni-muenster.de/pam/de/pruefungen/terminuebersicht-pruefungsangebot-pruefungsraeume",
+  "termSource": "https://www.uni-muenster.de/studium/orga/termine.html",
+  "retrieved": "2026-12-30",
+  "events": [
+    { "id": "lectures", "group": "Semester", "title": "Vorlesungszeit WiSe 26/27", "from": "2026-10-12", "to": "2027-02-05" },
+    { "id": "reg-early", "group": "Anmeldung", "title": "Vorgezogene Prüfungen und Seminare anmelden", "from": "2026-10-12", "to": "2026-10-27" },
+    { "id": "reg-main", "group": "Anmeldung", "title": "Reguläre Prüfungen anmelden", "from": "2026-10-26", "to": "2026-12-15" },
+    { "id": "exam-early", "group": "Prüfungen", "title": "Vorgezogene Prüfungen", "from": "2026-12-16", "to": "2026-12-22" },
+    { "id": "holidays", "group": "Semester", "title": "Weihnachtspause", "from": "2026-12-23", "to": "2027-01-06" },
+    { "id": "exam-main", "group": "Prüfungen", "title": "Reguläre Prüfungen", "from": "2027-02-08", "to": "2027-02-26" },
+    { "id": "lectures-ss", "group": "Semester", "title": "Vorlesungszeit SoSe 27", "from": "2027-04-05", "to": "2027-07-16" }
+  ]
+}

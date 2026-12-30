@@ -1,0 +1,121 @@
+/**
+ * Reads a "Datenblatt" (transcript of records) from the University of Münster.
+ *
+ * Works on plain text, so it can be tested without a PDF. A module header is followed by its
+ * credits and grade, then by one line per exam:
+ *
+ *   BWL 02 - Grundlagen des Rechnungswesens
+ *   6,0 2,3
+ *   SoSe24 Rechnungswesen 6,0 2,3 B
+ */
+import { MODULES } from "../domain/catalog";
+import { compareSemesters, nextSemester, parseSemesterLabel } from "../domain/semester";
+import type { Entry, Module, Plan, SemesterId } from "../domain/types";
+
+export type RecognizedModule = { module: Module; semester: SemesterId; grade?: number };
+export type Transcript = { recognized: RecognizedModule[]; unknown: string[] };
+
+type Exam = { semester: SemesterId; name: string; ects: number; grade?: number };
+type Block = { code: string; name: string; grade?: number; exams: Exam[] };
+
+const HEADER = /^([A-ZÄÖÜ]{1,3} ?\d{1,2}|SK) ?- ?(.+)$/;
+const EXAM = /^((?:WiSe|SoSe) ?\d{2}(?:\/\d{2})?) ?(.+)$/;
+const DECIMAL = /\d{1,2},\d/g;
+
+const toNumber = (s: string) => Number(s.replace(",", "."));
+const normalize = (s: string) => s.toLowerCase().replace(/[^a-zäöüß0-9]/g, "");
+const normalizeCode = (s: string) => s.replace(/\s+/g, "").replace(/([A-Z])0+(\d)/, "$1$2").toUpperCase();
+
+/** Credits and grade from "6,0 2,3 B". Names may end in a digit ("Data Science 1 6,0 1,7"). */
+function numbers(text: string): { name: string; ects: number; grade?: number } | null {
+  const match = /^(.*?)\s*(\d{1,2},\d)\s*(?:(\d,\d)|bestanden|anerkannt)?\s*[A-E]?$/i.exec(text);
+  if (!match) return null;
+  let [, name, ects] = match;
+  // Without a space the extractor glues them together: "Data Science 16,0" is module 1 with 6,0.
+  if (toNumber(ects) > 15) {
+    name += ects[0];
+    ects = ects.slice(1);
+  }
+  const grade = match[3] ? toNumber(match[3]) : undefined;
+  return { name: name.trim(), ects: toNumber(ects), grade };
+}
+
+function readBlocks(text: string): Block[] {
+  const lines = text.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const blocks: Block[] = [];
+  lines.forEach((line, i) => {
+    const header = HEADER.exec(line);
+    if (header) {
+      const block: Block = { code: normalizeCode(header[1]), name: header[2].trim(), exams: [] };
+      const summary = lines[i + 1];
+      if (summary && !EXAM.test(summary)) {
+        const found = summary.match(DECIMAL);
+        if (found && found.length >= 2) block.grade = toNumber(found[1]);
+      }
+      blocks.push(block);
+      return;
+    }
+    const exam = EXAM.exec(line);
+    const semester = exam && parseSemesterLabel(exam[1]);
+    const values = exam && numbers(exam[2]);
+    if (semester && values) blocks.at(-1)?.exams.push({ semester, ...values });
+  });
+  return blocks;
+}
+
+function matchModule(code: string, name: string): Module | undefined {
+  const wanted = normalize(name);
+  return (
+    MODULES.find((m) => normalize(m.name) === wanted) ??
+    // Only core modules have codes that stay stable between handbook versions.
+    MODULES.find((m) => /^(BWL|VWL|R|QM1)\d*$/.test(m.id) && m.id === code)
+  );
+}
+
+export function parseTranscript(text: string): Transcript {
+  const recognized: RecognizedModule[] = [];
+  const unknown: string[] = [];
+  const seen = new Set<string>();
+
+  const add = (module: Module, semester: SemesterId, grade?: number) => {
+    if (seen.has(module.id)) return;
+    seen.add(module.id);
+    recognized.push({ module, semester, ...(grade !== undefined && grade <= 4 ? { grade } : {}) });
+  };
+
+  for (const block of readBlocks(text)) {
+    const last = block.exams.map((e) => e.semester).sort(compareSemesters).at(-1);
+    if (!last) continue;
+    const whole = block.code === "SK" ? undefined : matchModule(block.code, block.name);
+    if (whole) {
+      add(whole, last, block.grade);
+      continue;
+    }
+    for (const exam of block.exams) {
+      const single = matchModule("", exam.name);
+      const freeSkill = ["SK-1", "SK-2"].find((id) => !seen.has(id));
+      if (single) add(single, exam.semester, exam.grade);
+      else if (block.code === "SK" && exam.ects === 6 && freeSkill) {
+        add(MODULES.find((m) => m.id === freeSkill)!, exam.semester);
+      } else unknown.push(exam.name);
+    }
+  }
+  return { recognized, unknown };
+}
+
+/** Turns a transcript into a plan: history filled in, the rest of six semesters left open. */
+export function planFromTranscript({ recognized }: Transcript, current: SemesterId): Plan {
+  const first = recognized.map((r) => r.semester).sort(compareSemesters)[0] ?? current;
+  const ids: SemesterId[] = [first];
+  while (ids.length < 6 || compareSemesters(ids.at(-1)!, current) < 0) ids.push(nextSemester(ids.at(-1)!));
+  const entriesOf = (id: SemesterId): Entry[] =>
+    recognized
+      .filter((r) => r.semester === id)
+      .map((r) => ({
+        id: r.module.id,
+        moduleId: r.module.id,
+        status: "bestanden",
+        ...(r.grade !== undefined ? { grade: r.grade } : {}),
+      }));
+  return { current, semesters: ids.map((id) => ({ id, entries: entriesOf(id) })) };
+}

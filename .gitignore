@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.DS_Store
+.context/
+# Transcripts are personal data and never belong in this repo.
+*.pdf
+!public/beispiel-leistungsnachweis.pdf

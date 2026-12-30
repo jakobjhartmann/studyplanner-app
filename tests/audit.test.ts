@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { demoPlan } from "@/lib/demo";
+import { audit } from "@/lib/domain/audit";
+import { MODULES, getModule } from "@/lib/domain/catalog";
+import { addModule, moveEntry, removeEntry, setResult } from "@/lib/domain/plan";
+import { AREAS, CURRICULUM, SEMESTER_ECTS, TOTAL_ECTS } from "@/lib/domain/regulation";
+import { nextSemester, semesterId } from "@/lib/domain/semester";
+import type { Plan, SemesterId, Term } from "@/lib/domain/types";
+
+/** Electives that fit the official curriculum of each start term. */
+const ELECTIVES: Record<Term, Record<number, string[]>> = {
+  WiSe: { 4: ["TRB1", "TRB4", "TRB8", "TRB14", "TRB15"], 5: ["TRB3", "TRB36", "TRB37"] },
+  SoSe: { 4: ["TRB3", "TRB7", "TRB8", "TRB36", "TRB37"], 5: ["TRB1", "TRB14", "TRB15"] },
+};
+
+function officialPlan(start: Term): Plan {
+  let id: SemesterId = semesterId(start, 2025);
+  const first = id;
+  const semesters = CURRICULUM[start].map((modules, i) => {
+    const entries = [...modules, ...(ELECTIVES[start][i] ?? [])].map((m) => ({
+      id: m,
+      moduleId: m,
+      status: "geplant" as const,
+    }));
+    const semester = { id, entries };
+    id = nextSemester(id);
+    return semester;
+  });
+  return { current: first, semesters };
+}
+
+describe("regulation", () => {
+  it("adds up to 180 ECTS", () => {
+    expect(AREAS.reduce((n, a) => n + a.required, 0)).toBe(TOTAL_ECTS);
+  });
+
+  it("only references modules that exist", () => {
+    const ids = new Set(MODULES.map((m) => m.id));
+    const referenced = [...Object.values(CURRICULUM).flat(2), ...MODULES.flatMap((m) => m.requires?.modules ?? [])];
+    expect(referenced.filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it("covers every compulsory area in both curricula", () => {
+    for (const start of ["WiSe", "SoSe"] as const) {
+      for (const area of AREAS.filter((a) => a.id !== "SPEZ")) {
+        const ects = CURRICULUM[start].flat().map(getModule).filter((m) => m.area === area.id).reduce((n, m) => n + m.ects, 0);
+        expect(ects, `${start} ${area.id}`).toBe(area.required);
+      }
+    }
+  });
+});
+
+describe("audit of the official curriculum", () => {
+  it.each(["WiSe", "SoSe"] as const)("finds nothing to complain about when starting in the %s", (start) => {
+    const result = audit(officialPlan(start));
+    expect(result.findings).toEqual([]);
+    expect(Object.values(result.loads)).toEqual(Array(6).fill(SEMESTER_ECTS));
+    expect(result.covered).toBe(TOTAL_ECTS);
+    expect(result.complete).toBe(true);
+  });
+});
+
+describe("Lena's failed exam", () => {
+  const kinds = (plan: Plan) => audit(plan).findings.map((f) => f.kind);
+
+  it("starts as an open retake that three modules wait for", () => {
+    const result = audit(demoPlan());
+    expect(result.earned).toBe(60);
+    expect(result.covered).toBe(174);
+    expect(result.openRetakes).toEqual(["QM2-1"]);
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0].detail).toContain("Corporate Finance, Marketing Analytics und Operations Management");
+    expect(result.graduation).toBeNull();
+  });
+
+  it("is too late in summer, although the semester has room", () => {
+    const plan = addModule(demoPlan(), "QM2-1", "2027-1");
+    const result = audit(plan);
+    expect(result.loads["2027-1"]).toBe(30);
+    expect(kinds(plan)).toEqual(["order"]);
+    expect(result.complete).toBe(false);
+  });
+
+  it("overloads this winter", () => {
+    const plan = addModule(demoPlan(), "QM2-1", "2026-2");
+    expect(audit(plan).loads["2026-2"]).toBe(36);
+    expect(kinds(plan)).toEqual(["overload"]);
+  });
+
+  it("works out once commercial law moves to summer", () => {
+    const plan = moveEntry(addModule(demoPlan(), "QM2-1", "2026-2"), "TRB8", "2027-1");
+    const result = audit(plan);
+    expect(result.findings).toEqual([]);
+    expect(result.complete).toBe(true);
+    expect(result.graduation).toBe("2028-1");
+  });
+});
+
+describe("single rules", () => {
+  it("flags a first attempt outside the lecture term, but not a retake", () => {
+    const first = moveEntry(demoPlan(), "BWL5", "2027-1");
+    expect(audit(first).findings.map((f) => f.title)).toContain("Controlling läuft nur im Wintersemester");
+    // Data Science 1 is a summer lecture; the retake in winter is fine.
+    const retake = addModule(demoPlan(), "QM2-1", "2026-2");
+    expect(audit(retake).findings.some((f) => f.kind === "term")).toBe(false);
+  });
+
+  it("does not count failed attempts", () => {
+    const failedAgain = setResult(addModule(demoPlan(), "QM2-1", "2026-2"), "QM2-1", "nicht_bestanden");
+    expect(audit(failedAgain).loads["2026-2"]).toBe(30);
+    expect(audit(failedAgain).openRetakes).toEqual(["QM2-1"]);
+    const ids = failedAgain.semesters.flatMap((s) => s.entries.map((e) => e.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("ignores overload in past semesters", () => {
+    const plan = moveEntry(demoPlan(), "BWL1", "2026-1");
+    expect(audit(plan).findings.some((f) => f.kind === "overload")).toBe(false);
+  });
+
+  it("caps an overfull area instead of letting it hide a gap elsewhere", () => {
+    const plan = addModule(removeEntry(demoPlan(), "BWL6"), "TRB7", "2027-1");
+    const result = audit(plan);
+    expect(result.areas.find((a) => a.id === "BWL")!.missing).toBe(6);
+    expect(result.covered).toBe(168);
+  });
+});
