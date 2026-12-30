@@ -27,7 +27,7 @@ If you use [Claude Code](https://claude.com/claude-code), you can also open the 
 
 ![After reading the example transcript, the app shows 45 credits on the transcript and 45 credits read, then every single result](docs/transcript.png)
 
-**Module handbook, regulations, grade statistics.** If your degree is not in the list, upload the PDFs. Claude Code on your computer turns them into a file the app understands. That took about six minutes for Psychology in Leipzig (81 pages), and all 28 modules had the right name and credits. For universities without a reader of their own, Claude Code can read the transcript too, but only after you have seen the text and agreed.
+**Module handbook, regulations, grade statistics.** If your degree is not in the list, upload the PDFs. Claude Code on your computer turns them into a file the app understands. That took about five minutes for Psychology in Leipzig (81 pages). All 28 modules had the right name and credits, and the app told conditions from recommendations. Compare the result with your handbook anyway. For universities without a reader of their own, Claude Code can read the transcript too, but only after you have seen the text and agreed.
 
 Without Claude Code you can copy the instructions into ChatGPT or another AI and open the file you get back.
 

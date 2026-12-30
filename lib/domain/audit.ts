@@ -82,8 +82,9 @@ export function audit(pack: Pack, plan: Plan): Audit {
     const { requires } = pack.module(entry.moduleId);
     if (requires?.type !== "required") continue;
     const missing = (requires.modules ?? []).filter((id) => {
-      const at = semesterOf.get(id);
-      return !at || compareSemesters(at, semester) >= 0;
+      if (!requires.attendance) return !(semesterOf.has(id) && compareSemesters(semesterOf.get(id)!, semester) < 0);
+      // Whoever only has to attend may have failed, and nothing says that it cannot be in the same semester.
+      return !placed.some((p) => p.entry.moduleId === id && compareSemesters(p.semester, semester) <= 0);
     });
     if (missing.length === 0) continue;
     findings.push({ kind: "admission", severity: "problem", moduleId: entry.moduleId, missing, semesterId: semester, entryIds: [entry.id] });

@@ -40,7 +40,10 @@ Never ask for a transcript of records or a student number. You do not need them.
    - If a module comes in several sizes, add one entry per size and put the credits in the name.
    - `term`: `winter`, `summer` or `both`. Leave it out if the handbook is silent or the cycle does not follow winter and summer ("every third semester"). A module offered every second winter is `winter`.
    - `requires`: what the handbook says about earlier modules, nothing else. The order of the chapters, the number in a name ("Analytics 2") or the place in the model plan is not a prerequisite. If the field says "none" or is empty, leave `requires` out.
-     Use `required` only if the regulations refuse admission without the other module ("Zulassungsvoraussetzung", "must have passed"). Everything softer is `recommended`: "empfohlen", "sollte", "Kenntnisse aus", "helpful". When in doubt, use `recommended`. The app blocks a plan for `required` and only shows the text for `recommended`.
+     First look at the wording of the entry itself. If it says "empfohlen", "sollte", "recommended", "helpful", or asks for knowledge ("Kenntnisse aus", "Inhalte des Moduls"), it is `recommended`, whatever the field is called.
+     If nothing softens it and it names modules in a field for conditions ("Teilnahmevoraussetzungen", "Zulassungsvoraussetzung", "Voraussetzung", "prerequisites"), it is `required`. That also holds for "Teilnahme am Modul X": it is a condition, not a recommendation. Set `attendance: true` then, because students need not have passed X. A handbook that writes "empfohlen" in some entries means the others as conditions.
+     The app reports a plan that breaks a `required` and only shows the text for `recommended`. If you really cannot tell, use `recommended` and name the module in `limits`.
+     If an entry mixes both ("Abschluss von A sowie Teilnahme an B"), list only what must be passed in `modules` and leave out `attendance`. The quote says the rest.
      Always add `quote`, the exact words of the handbook, and `page`, the page of the PDF.
      `modules` means "all of these, in an earlier semester". Leave it out for alternatives ("one of the following"), for general knowledge ("basic maths skills") and for modules usually taken in the same semester, such as a thesis and its colloquium. The quote alone is enough then, also for `required`. Match modules by name if the codes differ.
    - If a condition is about credits ("at least 120 credits before the thesis"), it cannot be expressed. Put it in `limits`.
@@ -88,7 +91,7 @@ Never ask for a transcript of records or a student number. You do not need them.
 - Does every area offer enough modules to reach its credits?
 - Does every id in `requires`, `curriculum` and `statistics` exist in `modules`?
 - Is every module of the handbook in the list?
-- Does every `requires` have a quote that really says so, and is `required` only used where admission is refused?
+- Does every `requires` have a quote? Does every `recommended` quote contain a softening word or ask for knowledge? Does no `required` quote contain one?
 
 If the app reports errors, fix exactly those and return the whole file again.
 

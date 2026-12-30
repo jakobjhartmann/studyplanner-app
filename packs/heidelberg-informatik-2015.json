@@ -157,7 +157,9 @@
         "modules": [
           "IPI",
           "IPK"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), und entweder Lineare Algebra 1 (MA4) oder Analysis 1 (MA1) oder Mathematik für die Informatik (IMI1 oder IMI2)",
+        "page": 19
       }
     },
     {
@@ -171,7 +173,9 @@
         "type": "recommended",
         "modules": [
           "IPI"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI)",
+        "page": 21
       }
     },
     {
@@ -187,7 +191,9 @@
           "IPI",
           "IPK",
           "IAD"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), Algorithmen und Datenstrukturen (IAD)",
+        "page": 25
       }
     },
     {
@@ -211,7 +217,9 @@
           "IPI",
           "IPK",
           "IAD"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), Algorithmen und Datenstrukturen (IAD)",
+        "page": 29
       }
     },
     {
@@ -225,7 +233,9 @@
         "type": "recommended",
         "modules": [
           "IPI"
-        ]
+        ],
+        "quote": "empfohlen ist: Einführung in die Praktische Informatik (IPI)",
+        "page": 30
       }
     },
     {
@@ -240,7 +250,9 @@
         "modules": [
           "IPI",
           "IPK"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK)",
+        "page": 32
       }
     },
     {
@@ -255,7 +267,9 @@
         "modules": [
           "IAP",
           "ISE"
-        ]
+        ],
+        "quote": "empfohlen sind: Anfängerpraktikum (IAP), Einführung ins Software Engineering (ISE)",
+        "page": 33
       }
     },
     {
@@ -271,7 +285,9 @@
         "modules": [
           "IBS",
           "IFP"
-        ]
+        ],
+        "quote": "nach Prüfungsordnung mindestens 120 LP; weiterhin sind empfohlen: Wahlpflichtvorlesungen und Module Seminar (IS) und Fortgeschrittenenpraktikum (IFP)",
+        "page": 35
       }
     },
     {
@@ -281,7 +297,12 @@
       "credits": 4,
       "area": "THESIS",
       "term": "both",
-      "gradeWeight": 16.0714
+      "gradeWeight": 16.0714,
+      "requires": {
+        "type": "required",
+        "quote": "abgeschlossene Bachelorarbeit",
+        "page": 36
+      }
     },
     {
       "id": "IMI1",
@@ -310,7 +331,9 @@
         "type": "recommended",
         "modules": [
           "IMI1"
-        ]
+        ],
+        "quote": "empfohlen: Mathematik für die Informatik 1 (IMI1)",
+        "page": 41
       }
     },
     {
@@ -336,7 +359,9 @@
           "LA1",
           "IPI",
           "IPK"
-        ]
+        ],
+        "quote": "empfohlen sind: Analysis I und II (MA1/ MA2) und Lineare Algebra I (MA4), Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), Programmierkenntnisse",
+        "page": 43
       }
     },
     {
@@ -352,7 +377,9 @@
           "Ana2",
           "LA1",
           "LA2"
-        ]
+        ],
+        "quote": "empfohlen sind: Analysis I und II (MA1, MA2), Lineare Algebra I und II (MA4, MA5)",
+        "page": 44
       }
     },
     {
@@ -366,7 +393,9 @@
         "type": "recommended",
         "modules": [
           "LA1"
-        ]
+        ],
+        "quote": "empfohlen ist: Lineare Algebra I (MA4)",
+        "page": 45
       }
     },
     {
@@ -381,7 +410,9 @@
         "modules": [
           "Ana1",
           "LA1"
-        ]
+        ],
+        "quote": "empfohlen sind: Analysis I (MA1), Lineare Algebra I (MA4)",
+        "page": 46
       }
     },
     {
@@ -396,7 +427,9 @@
           "IPI",
           "IAD",
           "ITH"
-        ]
+        ],
+        "quote": "recommended are: Einführung in die Praktische Informatik, Algorithmen und Datenstrukturen, Einführung in die Theoretische Informatik",
+        "page": 49
       }
     },
     {
@@ -412,7 +445,9 @@
           "IPI",
           "IPK",
           "IAD"
-        ]
+        ],
+        "quote": "recommended are: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), Algorithmen und Datenstrukturen (IAD), Mathematik für die Informatik 1 (IMI1) oder Lineare Algebra 1 (MA4)",
+        "page": 50
       }
     },
     {
@@ -434,7 +469,9 @@
           "IPI",
           "IPK",
           "IAD"
-        ]
+        ],
+        "quote": "recommended are: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), Algorithmen und Datenstrukturen (IAD)",
+        "page": 54
       }
     },
     {
@@ -456,7 +493,9 @@
         "type": "recommended",
         "modules": [
           "IPI"
-        ]
+        ],
+        "quote": "recommended are: Einführung in die Praktische Informatik (IPI), Mathematik für die Informatik 1 (IMI1) or Lineare Algebra 1 (MA4), Mathematik für die Informatik 2 (IMI2) or Analysis 1 (MA1)",
+        "page": 57
       }
     },
     {
@@ -470,7 +509,9 @@
         "type": "recommended",
         "modules": [
           "IPI"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), zwei Module aus Betriebssysteme und Netzwerke (IBN), Einführung ins Software Engineering (ISE), Datenbanken (IDB) oder vergleichbar",
+        "page": 58
       }
     },
     {
@@ -484,7 +525,9 @@
         "modules": [
           "IPI",
           "IAD"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Algorithmen und Datenstrukturen (IAD)",
+        "page": 60
       }
     },
     {
@@ -498,7 +541,9 @@
         "modules": [
           "IPI",
           "IPK"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IIP), Programmierkurs (IPK), Grundkenntnisse in Git",
+        "page": 61
       }
     },
     {
@@ -518,7 +563,9 @@
         "type": "recommended",
         "modules": [
           "IAD"
-        ]
+        ],
+        "quote": "recommended are: a basic understanding of algorithms, such as taught in the module Algorithms and Data Structures (IAD)",
+        "page": 63
       }
     },
     {
@@ -532,7 +579,9 @@
         "modules": [
           "IPI",
           "IPK"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Programmierkurs (IPK), Computergraphik 1 (ICG1)",
+        "page": 65
       }
     },
     {
@@ -544,7 +593,9 @@
         "type": "recommended",
         "modules": [
           "IPI"
-        ]
+        ],
+        "quote": "empfohlen sind: Einführung in die Praktische Informatik (IPI), Einführung in die Wahrscheinlichkeitstheorie u. Statistik (MA8) (diese kann auch parallel gehört werden)",
+        "page": 66
       }
     },
     {
@@ -559,7 +610,9 @@
           "Ana2",
           "LA1",
           "LA2"
-        ]
+        ],
+        "quote": "recommended are: Analysis I and II (MA1, MA2), Lineare Algebra I and II (MA4, MA5), Algebra 1 (MB1)",
+        "page": 67
       }
     },
     {
@@ -660,7 +713,9 @@
         "type": "recommended",
         "modules": [
           "PHY-TH1"
-        ]
+        ],
+        "quote": "Die Module sollten in der jeweils angegebenen Reihenfolge absolviert werden.",
+        "page": 87
       }
     },
     {
@@ -743,7 +798,9 @@
         "type": "recommended",
         "modules": [
           "CHE-AC1"
-        ]
+        ],
+        "quote": "Die Module sollten in der angegebenen Reihenfolge absolviert werden.",
+        "page": 76
       }
     },
     {
@@ -756,7 +813,9 @@
         "type": "recommended",
         "modules": [
           "CHE-ACPR"
-        ]
+        ],
+        "quote": "Die Module sollten in der angegebenen Reihenfolge absolviert werden.",
+        "page": 76
       }
     },
     {
@@ -769,7 +828,9 @@
         "type": "recommended",
         "modules": [
           "CHE-ACPR"
-        ]
+        ],
+        "quote": "Die Module sollten in der angegebenen Reihenfolge absolviert werden.",
+        "page": 76
       }
     },
     {
@@ -789,7 +850,9 @@
         "type": "recommended",
         "modules": [
           "CL-EINF"
-        ]
+        ],
+        "quote": "Die Module sollten in der angegeben Reihenfolge absolviert werden, wobei die letzten beiden Module im gleichen Wintersemester absolviert werden können.",
+        "page": 77
       }
     },
     {
@@ -802,7 +865,9 @@
         "type": "recommended",
         "modules": [
           "CL-SYN"
-        ]
+        ],
+        "quote": "Die Module sollten in der angegeben Reihenfolge absolviert werden, wobei die letzten beiden Module im gleichen Wintersemester absolviert werden können.",
+        "page": 77
       }
     },
     {
@@ -815,7 +880,9 @@
         "type": "recommended",
         "modules": [
           "CL-SYN"
-        ]
+        ],
+        "quote": "Die Module sollten in der angegeben Reihenfolge absolviert werden, wobei die letzten beiden Module im gleichen Wintersemester absolviert werden können.",
+        "page": 77
       }
     },
     {
@@ -1002,7 +1069,9 @@
         "type": "recommended",
         "modules": [
           "MT-BMS"
-        ]
+        ],
+        "quote": "Die Module aus dem Wahlbereich sollten erst nach dem Pflichtteil Grundlagen zur Medizin absolviert werden.",
+        "page": 85
       }
     },
     {
@@ -1014,7 +1083,9 @@
         "type": "recommended",
         "modules": [
           "MT-BMS"
-        ]
+        ],
+        "quote": "Die Module aus dem Wahlbereich sollten erst nach dem Pflichtteil Grundlagen zur Medizin absolviert werden.",
+        "page": 85
       }
     },
     {
@@ -1026,7 +1097,9 @@
         "type": "recommended",
         "modules": [
           "MT-BMS"
-        ]
+        ],
+        "quote": "Die Module aus dem Wahlbereich sollten erst nach dem Pflichtteil Grundlagen zur Medizin absolviert werden.",
+        "page": 85
       }
     },
     {
@@ -1082,7 +1155,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1096,7 +1171,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1110,7 +1187,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1124,7 +1203,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1138,7 +1219,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1152,7 +1235,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1166,7 +1251,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1180,7 +1267,9 @@
         "modules": [
           "PSY-EINF",
           "PSY-ALL1"
-        ]
+        ],
+        "quote": "Mit der Einführung in die Psychologie und Erkenntnistheorie und der Allgemeinen Psychologie I sollte begonnen werden",
+        "page": 88
       }
     },
     {
@@ -1200,7 +1289,9 @@
         "type": "recommended",
         "modules": [
           "WI-VWL"
-        ]
+        ],
+        "quote": "Die Module sollten in der jeweils angegebenen Reihenfolge absolviert werden.",
+        "page": 89
       }
     },
     {
@@ -1213,7 +1304,9 @@
         "type": "recommended",
         "modules": [
           "WI-VWL"
-        ]
+        ],
+        "quote": "Die Module sollten in der jeweils angegebenen Reihenfolge absolviert werden.",
+        "page": 89
       }
     },
     {
@@ -1226,7 +1319,9 @@
         "type": "recommended",
         "modules": [
           "WI-MAK"
-        ]
+        ],
+        "quote": "Die Module sollten in der jeweils angegebenen Reihenfolge absolviert werden.",
+        "page": 89
       }
     },
     {
@@ -1239,7 +1334,9 @@
         "type": "recommended",
         "modules": [
           "WI-MIK"
-        ]
+        ],
+        "quote": "Die Module sollten in der jeweils angegebenen Reihenfolge absolviert werden.",
+        "page": 89
       }
     },
     {
@@ -1252,7 +1349,9 @@
         "type": "recommended",
         "modules": [
           "WI-MIK"
-        ]
+        ],
+        "quote": "Die Module sollten in der jeweils angegebenen Reihenfolge absolviert werden.",
+        "page": 89
       }
     },
     {
@@ -1296,7 +1395,13 @@
         "ITH",
         "IDB"
       ],
-      ["IFP"], ["IBa_100", "IBK"]
+      [
+        "IFP"
+      ],
+      [
+        "IBa_100",
+        "IBK"
+      ]
     ]
   },
   "sources": [

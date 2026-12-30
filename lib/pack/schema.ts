@@ -74,7 +74,8 @@ const shape = z
               .object({
                 type: z
                   .enum(["recommended", "required"])
-                  .describe('"required" only if the regulations refuse admission without it. Everything else is "recommended"'),
+                  .describe('"required" if it is a condition for taking the module. "recommended" if the handbook only recommends it or asks for knowledge'),
+                attendance: z.boolean().optional().describe("true if having attended the modules is enough and nobody has to pass them first"),
                 modules: z.array(id).min(1).max(40).optional().describe("All of these, in an earlier semester. Leave out what cannot be said that way, the quote is enough then"),
                 quote: line(400).optional().describe("The handbook's own words"),
                 page: z.number().int().positive().optional().describe("Page of the PDF the quote is on"),
@@ -173,6 +174,14 @@ export const packSchema = shape.superRefine((p, ctx) => {
 
   for (const start of ["winter", "summer"] as const) {
     const ids = p.curriculum?.[start]?.flat() ?? [];
+    const position = new Map(p.curriculum?.[start]?.flatMap((list, i) => list.map((v) => [v, i] as const)));
+    p.modules.forEach((m, i) => {
+      if (m.requires?.type !== "required" || !position.has(m.id)) return;
+      const latest = position.get(m.id)! - (m.requires.attendance ? 0 : 1);
+      for (const r of m.requires.modules ?? [])
+        if (position.has(r) && position.get(r)! > latest)
+          fail(["modules", i, "requires"], `the ${start} curriculum does not take "${r}" before "${m.id}". Read both again. If both are right, leave out "modules" and keep the quote`);
+    });
     for (const v of ids) if (!modules.has(v)) fail(["curriculum", start], `module "${v}" does not exist`);
     for (const v of repeated(ids)) fail(["curriculum", start], `module "${v}" appears twice`);
   }

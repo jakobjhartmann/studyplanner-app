@@ -19,7 +19,7 @@ The format is `studypack/1`, defined in [`lib/pack/schema.ts`](../lib/pack/schem
 | `transcript` | | Name of a built-in reader for transcript PDFs. Without one, Claude Code reads the transcript if the student agrees |
 | `limits` | | Rules the app does not check for this degree |
 
-`requires` is what the handbook says about earlier modules. `required` only if the regulations refuse admission, everything else is `recommended`. Add `quote` with the exact words and `page`. The app treats only `required` with `modules` as a rule.
+`requires` is what the handbook says about earlier modules. `required` if it is a condition for taking the module, `recommended` if the entry only recommends or asks for knowledge. `attendance: true` if having attended is enough. Add `quote` with the exact words and `page`. The app treats only `required` with `modules` as a rule.
 
 Texts that students read can be a string or `{ "de": "…", "en": "…" }`.
 

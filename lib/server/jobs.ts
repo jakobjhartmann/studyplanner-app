@@ -35,7 +35,8 @@ export const isBusy = () => [...jobs.values()].some((j) => j.status.state === "r
 function start(work: (job: Job) => Promise<JobState>): string {
   const id = randomUUID();
   const job: Job = {
-    dir: path.join(ROOT, id),
+    // scripts/start.mjs deletes the folders of servers that were stopped in the middle of a job.
+    dir: path.join(ROOT, `${process.pid}-${id}`),
     status: { state: "running", startedAt: Date.now(), stage: "extract", pages: 0 },
     abort: new AbortController(),
   };

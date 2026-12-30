@@ -241,7 +241,11 @@
                   "recommended",
                   "required"
                 ],
-                "description": "\"required\" only if the regulations refuse admission without it. Everything else is \"recommended\""
+                "description": "\"required\" if it is a condition for taking the module. \"recommended\" if the handbook only recommends it or asks for knowledge"
+              },
+              "attendance": {
+                "description": "true if having attended the modules is enough and nobody has to pass them first",
+                "type": "boolean"
               },
               "modules": {
                 "description": "All of these, in an earlier semester. Leave out what cannot be said that way, the quote is enough then",

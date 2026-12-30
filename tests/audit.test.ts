@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { audit as auditPlan } from "@/lib/domain/audit";
-import { createPack } from "@/lib/domain/pack";
+import { createPack, type Pack } from "@/lib/domain/pack";
 import { addModule, advance, moveEntry, newPlan, removeEntry, setResult } from "@/lib/domain/plan";
 import { nextSemester, semesterId } from "@/lib/domain/semester";
 import type { Plan, SemesterId, Term } from "@/lib/domain/types";
@@ -108,6 +108,25 @@ describe("what the handbook says about earlier modules", () => {
 });
 
 describe("single rules", () => {
+  it("asks for a pass or only for attendance, as the regulations do", () => {
+    const degree = (attendance?: boolean) => {
+      const data = tiny();
+      data.modules[1].requires = { type: "required", modules: ["a"], quote: "Teilnahme am Modul a", attendance };
+      return createPack(data);
+    };
+    const kinds = (pack: Pack, plan: Plan) => auditPlan(pack, plan).findings.filter((f) => f.kind === "admission").length;
+    const empty = (pack: Pack) => newPlan(pack, { start: "2030-2", current: "2030-2", prefill: false });
+    for (const attendance of [undefined, true]) {
+      const pack = degree(attendance);
+      expect(kinds(pack, addModule(empty(pack), "b", "2031-1"))).toBe(1);
+      expect(kinds(pack, addModule(addModule(empty(pack), "a", "2030-2"), "b", "2031-1"))).toBe(0);
+      const together = addModule(addModule(empty(pack), "a", "2030-2"), "b", "2030-2");
+      expect(kinds(pack, together)).toBe(attendance ? 0 : 1);
+      const failed = addModule(setResult(addModule(empty(pack), "a", "2030-2"), "a", "failed"), "b", "2031-1");
+      expect(kinds(pack, failed)).toBe(attendance ? 0 : 1);
+    }
+  });
+
   it("flags a first attempt outside the lecture term, but not a retake", () => {
     const first = moveEntry(lena(), "BWL5", "2027-1");
     expect(audit(first).findings).toContainEqual({

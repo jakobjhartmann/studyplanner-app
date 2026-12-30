@@ -81,6 +81,7 @@ describe("reading a pack", () => {
     ["an area without enough modules", (p) => void p.modules.pop(), /"thesis" needs 10 credits, but its modules offer only 0/],
     ["an unknown area", (p) => void (p.modules[0].area = "nope"), /area "nope" does not exist/],
     ["an unknown prerequisite", (p) => void (p.modules[1].requires!.modules = ["zzz"]), /module "zzz" does not exist/],
+    ["a condition the official curriculum breaks", (p) => void (p.curriculum = { winter: [["a", "b"], ["t"]] }), /does not take "a" before "b"/],
     ["a module that requires itself", (p) => void (p.modules[1].requires!.modules = ["b"]), /cannot require itself/],
     ["a duplicate module", (p) => void (p.modules[1].id = "a"), /"a" is used twice/],
     ["negative credits", (p) => void (p.modules[0].credits = -5), /credits/],

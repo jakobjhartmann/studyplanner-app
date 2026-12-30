@@ -36,7 +36,7 @@ Follow `public/studypack-prompt.md` exactly. Here you write the result to `packs
 
 1. Run `node --version`. It must be 22.18 or newer. If Node is missing or older, help the student install it from https://nodejs.org, because the app needs it too.
    Run `npm install` if `node_modules` is missing, then `npm run packs`. Fix what it reports, in the pack and never in the validator. A fix must match the handbook. If the handbook is right and the app disagrees, leave the pack correct and tell the student.
-2. The validator does not know the handbook. Compare at least ten modules with the PDF, spread over all areas: credits, term, prerequisites. Correct mistakes and check more modules in the same table. Read the quote of every `required` prerequisite again: does it really refuse admission? If it only recommends, change it to `recommended`.
+2. The validator does not know the handbook. Compare at least ten modules with the PDF, spread over all areas: credits, term, prerequisites. Correct mistakes and check more modules in the same table. Read every quote in `requires` again. If the words only recommend or ask for knowledge, it is `recommended`. If they are a plain condition ("Teilnahmevoraussetzungen: Teilnahme am Modul X"), it is `required`.
 3. Tell the student in a few sentences what the pack covers, which rules the app cannot check (`limits`), and where you had to interpret something.
 
 ## 5. Open it

@@ -1,6 +1,7 @@
 /** npm start: builds the app if needed, starts it on this computer only and opens the browser. */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -17,6 +18,20 @@ if (major < 22 || (major === 22 && minor < 18)) {
 if (!existsSync(next[0])) {
   console.error("Run npm install first.");
   process.exit(1);
+}
+
+// A server that was stopped while it read a transcript leaves its folder behind. The name starts with its process id.
+const running = (pid) => {
+  try {
+    return process.kill(pid, 0);
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+};
+const jobs = `${tmpdir()}/studyplanner`;
+for (const name of existsSync(jobs) ? readdirSync(jobs) : []) {
+  const pid = /^(\d+)-[0-9a-f]{8}-/.exec(name)?.[1];
+  if (pid && !running(Number(pid))) rmSync(`${jobs}/${name}`, { recursive: true, force: true });
 }
 
 const newest = (dir) =>
