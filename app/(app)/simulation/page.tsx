@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { PageTitle } from "@/components/Shell";
 import { currentGrade, neededAverage, project } from "@/lib/domain/gpa";
@@ -20,6 +21,9 @@ export default function SimulationPage() {
   const now = currentGrade(pack, plan);
   const { expected, best, worst } = project(pack, plan, assume);
   const needed = neededAverage(pack, plan, target);
+  const ungraded = plan.semesters
+    .flatMap((s) => s.entries)
+    .filter((e) => e.status === "passed" && e.grade === undefined && pack.weight(e.moduleId) > 0).length;
   const position = (grade: number) => `${((grade - bestGrade) / (worstGrade - bestGrade)) * 100}%`;
   const open = plan.semesters
     .flatMap((s) => s.entries)
@@ -108,6 +112,14 @@ export default function SimulationPage() {
                   )}
                 </p>
               </>
+            )}
+            {ungraded > 0 && (
+              <p className="mt-3 border-t border-line pt-3 text-[0.9375rem]">
+                {t.simulation.ungraded(ungraded)}{" "}
+                <Link href="/plan" className="link">
+                  {t.simulation.addGrades}
+                </Link>
+              </p>
             )}
           </section>
           <section className="panel p-5">

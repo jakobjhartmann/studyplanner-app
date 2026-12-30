@@ -105,7 +105,7 @@ export function Planner({ catalog = true }: { catalog?: boolean }) {
             onSelect={(id) => setSelected((now) => (now === id ? null : id))}
           />
         </div>
-        <aside className="order-first grid gap-4 lg:order-none">
+        <aside className="rail order-first grid gap-5 lg:order-none">
           {result.openRetakes.length > 0 && <RetakeTray moduleIds={result.openRetakes} />}
           <Findings audit={result} />
         </aside>

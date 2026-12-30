@@ -39,8 +39,8 @@ export const de = {
     open: "App öffnen",
     title: "Geht dein Studium noch auf?",
     demoLead: (name: string, module: string) =>
-      `${name} ist durch ${module} gefallen. Finde ein Semester für den nächsten Versuch. Je höher ein Modul, desto mehr ECTS. Die Linie zeigt, wie viel in ein Semester passt.`,
-    ownLead: (program: string) => `Dein Plan für ${program}. Je höher ein Modul, desto mehr ECTS. Die Linie zeigt, wie viel in ein Semester passt.`,
+      `${name} ist durch ${module} gefallen. Finde ein Semester für den nächsten Versuch.`,
+    ownLead: (program: string) => `Dein Plan für ${program}.`,
     rulesTitle: "Was der Plan bei jedem Zug prüft",
     rules: [
       ["Reihenfolge", "Baut ein Modul auf einem anderen auf, sagt dir der Plan, wenn die Reihenfolge nicht stimmt."],
@@ -78,7 +78,17 @@ export const de = {
     degree: "Studiengang",
     degreeExample: "z. B. B.Sc. Psychologie",
     intro: (university: string, degree: string) =>
-      `Ich studiere: ${degree}\nMeine Hochschule: ${university}\n\nSprich Deutsch mit mir. Wenn unten kein Modulhandbuch angehängt ist, such bitte danach.`,
+      [
+        degree && `Ich studiere: ${degree}`,
+        university && `Meine Hochschule: ${university}`,
+        "Sprich Deutsch mit mir. Wenn ich kein Modulhandbuch angehängt habe, such bitte danach.",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    nothing: "In diesem Text steht keine Studiengang-Datei",
+    cut: "Die Antwort der KI ist mittendrin abgebrochen",
+    cutHint: "Schreib der KI: „Gib mir die ganze Datei noch einmal, am besten zum Herunterladen.“",
+    opened: (name: string) => `${name} ist geöffnet`,
     copy: "Anleitung kopieren",
     copied: "Anleitung kopiert",
     copyFailed: "Kopieren hat nicht geklappt. Du findest die Anleitung hier:",
@@ -108,6 +118,7 @@ export const de = {
     none: "Für diesen Studienbeginn enthält das Paket keinen Studienverlauf. Du startest mit leeren Semestern.",
     action: "Plan anlegen",
     replaces: "Dein bisheriger Plan für diesen Studiengang wird ersetzt.",
+    replacesConfirm: "Deinen bisherigen Plan für diesen Studiengang ersetzen? Du kannst das im Semesterplan rückgängig machen.",
     toDemo: (name: string) => `Zurück zum Beispielplan von ${name}`,
     toDemoConfirm: "Deinen eigenen Plan für diesen Studiengang löschen und das Beispiel öffnen?",
   },
@@ -137,7 +148,7 @@ export const de = {
     resetDemo: "Demo zurücksetzen",
     demoBadge: (name: string) => `Demo: ${name} ist erfunden.`,
     ownPlan: "Eigenen Plan anlegen",
-    line: (n: number) => `${num(n)} ECTS`,
+    line: (n: number) => `${num(n)} ECTS empfohlen`,
     load: (n: number, norm: number) => `${num(n)} von ${num(norm)}`,
     now: "jetzt",
     empty: "Modul hierher ziehen",
@@ -257,6 +268,9 @@ export const de = {
     open: "offen",
     today: (now: string, best: string, worst: string) => [`Heute stehst du bei `, now, ` (Strich). Möglich ist noch alles zwischen ${best} und ${worst}.`],
     range: (best: string, worst: string) => `Möglich ist alles zwischen ${best} und ${worst}.`,
+    ungraded: (n: number) =>
+      n === 1 ? "Ein bestandenes Modul hat noch keine Note und fehlt in dieser Rechnung." : `${n} bestandene Module haben noch keine Note und fehlen in dieser Rechnung.`,
+    addGrades: "Noten im Plan eintragen",
     target: "Mein Ziel",
     fixed: "Es ist nichts mehr offen, das den Schnitt ändern kann.",
     impossible: "Mit den offenen Modulen ist dieses Ziel nicht mehr erreichbar.",

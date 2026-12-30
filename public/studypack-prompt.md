@@ -23,7 +23,7 @@ Never ask for a transcript of records or a student number. You do not need them.
 4. Return the complete list of modules. Do not shorten it with "…" or examples.
 5. Look at tables as page images, not only as extracted text. Lines and merged cells often decide which credits belong to which module.
 6. If documents contradict each other, the exam regulations win over the handbook. If one document contradicts itself, leave the optional field out.
-7. Once the documents are clear, answer with the JSON file and nothing else. If something was unclear and matters to students, name it in `limits`.
+7. Once the documents are clear, deliver the JSON as a file named `<id>.json` to download. If you cannot create files, answer with one code block that holds the whole JSON. If something was unclear and matters to students, name it in `limits`.
 
 ## Steps
 
@@ -88,3 +88,5 @@ Never ask for a transcript of records or a student number. You do not need them.
 - Is every module of the handbook in the list?
 
 If the app reports errors, fix exactly those and return the whole file again.
+
+When you deliver the file, tell the student in one sentence what comes next: go back to StudyPlanner, page Degree, step 3, and open the file there.

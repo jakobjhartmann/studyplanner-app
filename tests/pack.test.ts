@@ -57,6 +57,7 @@ describe("reading a pack", () => {
     const json = JSON.stringify(tiny());
     expect(readPack(json).ok).toBe(true);
     expect(readPack(`\`\`\`json\n${json}\n\`\`\``).ok).toBe(true);
+    expect(readPack(`Hier ist dein Paket:\n\n\`\`\`json\n${json}\n\`\`\`\n\nViel Erfolg!`).ok).toBe(true);
   });
 
   it("fills in the German grades when a pack has none", () => {
@@ -89,6 +90,13 @@ describe("reading a pack", () => {
     const result = readPack(JSON.stringify(pack));
     expect(result.ok).toBe(false);
     expect(result.ok ? "" : result.errors.join("\n")).toMatch(message);
+  });
+
+  it("tells a cut-off answer from a wrong one", () => {
+    const json = JSON.stringify(tiny());
+    expect(readPack(json.slice(0, -200))).toMatchObject({ ok: false, problem: "cut" });
+    expect(readPack("Sorry, I cannot do that.")).toMatchObject({ ok: false, problem: "nothing" });
+    expect(readPack(json.replace(":", ";"))).not.toHaveProperty("problem");
   });
 
   it.each(["", "{", "[]", "null", "42", "Here is your pack:"])("does not choke on %j", (raw) => {

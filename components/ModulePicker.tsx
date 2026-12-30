@@ -21,7 +21,7 @@ export function matches(m: Module, query: string): boolean {
 }
 
 /** The way in without dragging: works on phones, with a keyboard and with a screen reader. */
-export function AddTo({ moduleId, retake = false }: { moduleId: string; retake?: boolean }) {
+export function AddTo({ moduleId }: { moduleId: string }) {
   const { pack, plan } = useApp();
   const { t } = useI18n();
   const option = (id: SemesterId) => (
@@ -30,7 +30,9 @@ export function AddTo({ moduleId, retake = false }: { moduleId: string; retake?:
     </option>
   );
   const ids = plan.semesters.map((s) => s.id).sort(compareSemesters);
-  const past = retake ? [] : ids.filter((id) => compareSemesters(id, plan.current) < 0);
+  // A retake may already have happened, but only after the exam that was failed.
+  const failedIn = plan.semesters.filter((s) => s.entries.some((e) => e.moduleId === moduleId && e.status === "failed")).map((s) => s.id);
+  const past = ids.filter((id) => compareSemesters(id, plan.current) < 0 && failedIn.every((f) => compareSemesters(id, f) > 0));
   return (
     <select
       className="field w-full"
@@ -76,7 +78,7 @@ export function RetakeTray({ moduleIds }: { moduleIds: string[] }) {
         {moduleIds.map((id) => (
           <div key={id} className="grid gap-2">
             <DraggableModule moduleId={id} />
-            <AddTo moduleId={id} retake />
+            <AddTo moduleId={id} />
           </div>
         ))}
       </div>

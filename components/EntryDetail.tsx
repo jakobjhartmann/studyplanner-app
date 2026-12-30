@@ -36,13 +36,13 @@ export function EntryDetail({ entry, semester, onClose }: Props) {
 
   return (
     <section
-      className="panel fixed inset-x-0 bottom-0 z-40 max-h-[75vh] overflow-y-auto rounded-b-none p-4 shadow-2xl lg:static lg:max-h-none lg:rounded-b-[10px] lg:shadow-none"
+      className="panel fixed inset-x-0 bottom-0 z-40 max-h-[75vh] overflow-y-auto rounded-b-none p-4 shadow-2xl lg:static lg:max-h-none lg:rounded-b-[3px] lg:shadow-none"
       aria-label={t.plan.details(m.name)}
       data-testid="detail"
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-lg leading-snug font-bold">{m.name}</h2>
-        <button type="button" onClick={onClose} aria-label={t.plan.close} className="rounded p-1 text-muted hover:text-ink">
+        <button type="button" onClick={onClose} aria-label={t.plan.close} className="rounded-[2px] p-1 text-muted hover:text-ink">
           <X size={18} aria-hidden />
         </button>
       </div>

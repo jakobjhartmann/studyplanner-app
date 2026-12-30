@@ -38,7 +38,7 @@ export default function DegreeCheckPage() {
                   </p>
                 </div>
                 <div
-                  className="mt-2 flex h-7 min-w-2 gap-[2px] overflow-hidden rounded-[5px] bg-white ring-1 ring-line"
+                  className="mt-2 flex h-7 min-w-2 gap-[2px] overflow-hidden rounded-[3px] bg-white ring-1 ring-line"
                   style={{ width: `${(a.required / widest) * 100}%` }}
                   role="img"
                   aria-label={t.check.bar(a.earned, a.planned, a.missing)}

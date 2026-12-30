@@ -4,6 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "engines": { "node": ">=22.18" },
   "description": "An open-source degree planner that checks your plan against the rules of your degree.",
   "scripts": {
     "dev": "next dev",

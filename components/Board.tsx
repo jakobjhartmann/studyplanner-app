@@ -10,28 +10,43 @@ import { useI18n } from "@/lib/i18n";
 import { updatePlan, useApp } from "@/lib/store";
 import { BlockContent, blockProps } from "./ModuleBlock";
 
+/** Distance between two marks on the scale, chosen so that the recommended load is one of them. */
+const stepFor = (norm: number) => [6, 5, 4].find((s) => norm % s === 0) ?? norm / 5;
+
 type BoardProps = { plan: Plan; audit: Audit; selected: string | null; onSelect: (entryId: string) => void };
 
 export function Board({ plan, audit, selected, onSelect }: BoardProps) {
   const { pack } = useApp();
-  const { t } = useI18n();
+  const { t, number } = useI18n();
   const norm = pack.perSemester;
   const semesters = [...plan.semesters].sort((a, b) => compareSemesters(a.id, b.id));
   const flagged = new Set(audit.findings.flatMap((f) => f.entryIds));
   // Leave headroom above the line, so an overfull semester has somewhere to stick out.
   const tallest = Math.max(norm + 8, ...Object.values(audit.loads).map((n) => n + 2));
 
+  const step = stepFor(norm);
+  const marks = Array.from({ length: Math.floor(tallest / step) + 1 }, (_, i) => i * step);
+  const heightOf = (credits: number) => ({ top: `calc((var(--tallest) - ${credits}) * var(--u))` });
+
   return (
     <section aria-label={t.plan.title} className="min-w-0">
       <div className="overflow-x-auto pb-1">
         <div
-          className="relative grid gap-x-2 gap-y-6 md:grid-cols-[repeat(var(--n),minmax(7.75rem,1fr))]"
+          className="relative isolate grid gap-x-2 gap-y-6 md:pl-7 md:grid-cols-[repeat(var(--n),minmax(7.75rem,1fr))]"
           style={{ "--n": semesters.length, "--tallest": tallest } as React.CSSProperties}
         >
+          {marks.map((n) => (
+            <div key={n} aria-hidden className="pointer-events-none absolute inset-x-0 -z-10 hidden md:block" style={heightOf(n)}>
+              <span className={`absolute left-0 -translate-y-1/2 text-xs ${n === norm ? "font-bold" : "font-medium text-muted"}`}>
+                {number(n)}
+              </span>
+              {n > 0 && n !== norm && <span className="absolute right-0 left-5 border-t border-ink/12" />}
+            </div>
+          ))}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 z-10 hidden border-t-2 border-dashed border-ink/55 md:block"
-            style={{ top: `calc((var(--tallest) - ${norm}) * var(--u))` }}
+            className="pointer-events-none absolute right-0 left-7 z-10 hidden border-t-2 border-dashed border-ink md:block"
+            style={heightOf(norm)}
           >
             <span className="absolute -top-6 left-0 text-[0.8125rem] font-semibold">{t.plan.line(norm)}</span>
           </div>
@@ -76,32 +91,36 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
   const { setNodeRef, isOver } = useDroppable({ id: semester.id, disabled: phase < 0 });
   const over = load > norm && phase >= 0;
   const label = t.semester(semester.id);
+  const failed = semester.entries.filter((e) => e.status === "failed");
+  const counting = semester.entries.filter((e) => e.status !== "failed");
+  const entryProps = (entry: Entry) => ({ entry, flagged: flagged.has(entry.id), selected: selected === entry.id, onSelect });
   return (
     <div className="flex min-w-0 flex-col-reverse md:flex-col" role="group" aria-label={`${label}, ${t.credits(load)}`}>
       <div
         ref={setNodeRef}
         data-semester={semester.id}
         data-load={load}
-        className={`relative isolate flex flex-col justify-end gap-[3px] md:h-[calc(var(--tallest)*var(--u))] ${isOver ? "bg-action/10" : ""} rounded-t-md transition-colors`}
+        className={`relative isolate flex flex-col justify-end gap-[3px] md:h-[calc(var(--tallest)*var(--u))] ${isOver ? "bg-action/10" : ""} transition-colors`}
       >
         <div
           aria-hidden
-          className={`absolute inset-x-0 bottom-0 -z-10 hidden rounded-t-md md:block ${phase < 0 ? "bg-transparent" : "bg-white/75"}`}
+          className={`absolute inset-x-0 bottom-0 -z-10 hidden md:block ${phase < 0 ? "bg-transparent" : "bg-white/75"}`}
           style={{ height: `calc(${norm} * var(--u))` }}
         />
         {semester.entries.length === 0 && (
           <p className="px-2 py-4 text-center text-sm text-muted">{t.plan.empty}</p>
         )}
         {/* Stacked from the ground up: the first module of a semester sits at the bottom. */}
-        {[...semester.entries].reverse().map((entry) => (
-          <BoardEntry
-            key={entry.id}
-            entry={entry}
-            flagged={flagged.has(entry.id)}
-            selected={selected === entry.id}
-            onSelect={onSelect}
-          />
+        {[...counting].reverse().map((entry) => (
+          <BoardEntry key={entry.id} {...entryProps(entry)} />
         ))}
+        {over && (
+          <div
+            aria-hidden
+            className="overload pointer-events-none absolute inset-x-0 hidden md:block"
+            style={{ bottom: `calc(${norm} * var(--u))`, height: `calc(${load - norm} * var(--u) - 3px)` }}
+          />
+        )}
       </div>
       <div className="mb-2 border-t-2 border-ink pt-2 md:mb-0">
         <p className="flex items-center justify-between gap-1 text-[0.9375rem] font-bold">
@@ -109,7 +128,7 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
           {removable && (
             <button
               type="button"
-              className="rounded p-1 text-muted hover:text-ink"
+              className="rounded-[2px] p-1 text-muted hover:text-ink"
               aria-label={t.plan.removeSemester(label)}
               onClick={() => updatePlan((p) => removeEmptySemester(p, semester.id))}
             >
@@ -121,6 +140,10 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
           {t.plan.load(load, norm)}
           {phase === 0 && <span className="ml-1.5 font-semibold text-action">{t.plan.now}</span>}
         </p>
+        {/* A failed attempt earns nothing, so it has no place on the scale. */}
+        {failed.map((entry) => (
+          <BoardEntry key={entry.id} {...entryProps(entry)} />
+        ))}
       </div>
     </div>
   );

@@ -46,7 +46,7 @@ export function ImportDialog() {
       <dialog
         ref={dialog}
         aria-labelledby="import-title"
-        className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl p-6 text-ink backdrop:bg-ink/50"
+        className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-[3px] p-6 text-ink backdrop:bg-ink/50"
       >
         <h2 id="import-title" className="text-xl font-bold">
           {t.transcript.action}
@@ -70,7 +70,7 @@ export function ImportDialog() {
               {t.transcript.intro}
             </p>
             {step.name === "choose" && step.error && (
-              <p role="alert" className="mt-3 rounded-md bg-alert-soft p-3 text-[0.9375rem] text-alert">
+              <p role="alert" className="mt-3 rounded-[3px] bg-alert-soft p-3 text-[0.9375rem] text-alert">
                 {step.error}
               </p>
             )}

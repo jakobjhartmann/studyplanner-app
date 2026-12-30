@@ -83,6 +83,14 @@ export function demoPlan(pack: Pack): Plan | null {
   };
 }
 
+/** Moves a student's plan on to today's semester, and makes sure that it has a column. */
+export function advance(plan: Plan, now: SemesterId): Plan {
+  if (compareSemesters(now, plan.current) <= 0) return plan;
+  let next: Plan = { ...plan, current: now };
+  while (next.semesters.length > 0 && next.semesters.every((s) => compareSemesters(s.id, now) < 0)) next = addSemester(next);
+  return next;
+}
+
 type Start = { start: SemesterId; current: SemesterId; prefill: boolean };
 
 /** A new student's plan: empty, or filled in from the official curriculum. */

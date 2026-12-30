@@ -37,8 +37,8 @@ export const en: Dictionary = {
     open: "Open the app",
     title: "Does your degree still add up?",
     demoLead: (name, module) =>
-      `${name} has failed ${module}. Find a semester for the next attempt. The taller a module, the more credits it has. The line marks how much fits into one semester.`,
-    ownLead: (program) => `Your plan for ${program}. The taller a module, the more credits it has. The line marks how much fits into one semester.`,
+      `${name} has failed ${module}. Find a semester for the next attempt.`,
+    ownLead: (program) => `Your plan for ${program}.`,
     rulesTitle: "What the plan checks on every move",
     rules: [
       ["Order", "If one module builds on another, the plan tells you when they are the wrong way round."],
@@ -76,7 +76,17 @@ export const en: Dictionary = {
     degree: "Degree",
     degreeExample: "e.g. B.Sc. Psychology",
     intro: (university, degree) =>
-      `I study: ${degree}\nMy university: ${university}\n\nPlease talk to me in English. If no module handbook is attached, look for it.`,
+      [
+        degree && `I study: ${degree}`,
+        university && `My university: ${university}`,
+        "Please talk to me in English. If I have not attached a module handbook, look for it.",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    nothing: "This text contains no degree file",
+    cut: "The AI's answer stops in the middle",
+    cutHint: "Tell the AI: “Give me the whole file again, as a download if you can.”",
+    opened: (name) => `${name} is open`,
     copy: "Copy instructions",
     copied: "Instructions copied",
     copyFailed: "Copying did not work. You can find the instructions here:",
@@ -106,6 +116,7 @@ export const en: Dictionary = {
     none: "The pack has no curriculum for this start term. You begin with empty semesters.",
     action: "Create plan",
     replaces: "This replaces your current plan for this degree.",
+    replacesConfirm: "Replace your current plan for this degree? You can undo this in the semester plan.",
     toDemo: (name) => `Back to ${name}'s example plan`,
     toDemoConfirm: "Delete your own plan for this degree and open the example?",
   },
@@ -134,7 +145,7 @@ export const en: Dictionary = {
     resetDemo: "Reset demo",
     demoBadge: (name) => `Demo: ${name} is fictional.`,
     ownPlan: "Start your own plan",
-    line: (n) => `${num(n)} credits`,
+    line: (n) => `${num(n)} credits recommended`,
     load: (n, norm) => `${num(n)} of ${num(norm)}`,
     now: "now",
     empty: "Drag a module here",
@@ -249,6 +260,9 @@ export const en: Dictionary = {
     open: "open",
     today: (now, best, worst) => [`Today you are at `, now, ` (dark line). Anything between ${best} and ${worst} is still possible.`],
     range: (best, worst) => `Anything between ${best} and ${worst} is possible.`,
+    ungraded: (n) =>
+      n === 1 ? "One passed module has no grade yet and is missing from this calculation." : `${n} passed modules have no grade yet and are missing from this calculation.`,
+    addGrades: "Add grades in the plan",
     target: "My goal",
     fixed: "Nothing is open that could change your average.",
     impossible: "This goal is out of reach with the modules that are still open.",

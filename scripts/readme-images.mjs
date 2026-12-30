@@ -22,18 +22,22 @@ async function open(path, { width, height, css = "", scale = 2, ready = "[data-s
   return page;
 }
 
-/* Banner and social preview: semesters as columns, one of them too full. */
-const T = ["#1d5fbf", "#8f2a6b", "#e0a526", "#4f9d3c", "#ab8bea", "#ffffff"];
+/* Banner and social preview: the board of the app without words. [credits, tone, status] */
+const P = "passed";
 const COLUMNS = [
-  [[12, 0], [9, 1], [6, 2], [3, 3]],
-  [[6, 0], [6, 0], [6, 1], [6, 3], [6, 3]],
-  [[6, 0], [6, 0], [6, 1], [6, 2], [6, 4], [6, 2, "over"]],
+  [[12, 0, P], [9, 1, P], [6, 2, P], [3, 3, P]],
+  [[6, 0, P], [6, 0, P], [6, 1, P], [6, 3, P], [6, 3, P]],
+  [[6, 0], [6, 0], [6, 1], [6, 2], [6, 4], [6, 2]],
   [[6, 0], [6, 0], [6, 0], [6, 0]],
   [[6, 0], [6, 4], [6, 4], [6, 4], [6, 4]],
   [[12, 5], [6, 4], [6, 4], [6, 4]],
 ];
-const column = (blocks, i) =>
-  `<div class="col">${blocks.map(([h, tone, over]) => `<i class="${over ? "over" : ""}" style="height:calc(${h} * var(--u) - 5px);--c:${T[tone]};${i > 1 && !over ? "opacity:.45" : ""}"></i>`).join("")}</div>`;
+const column = (blocks) => {
+  const load = blocks.reduce((n, [credits]) => n + credits, 0);
+  const over = load > 30 ? `<i class="overload" style="position:absolute;inset-inline:0;bottom:calc(30*var(--u));height:calc(${load - 30}*var(--u) - 3px)"></i>` : "";
+  return `<div class="col">${blocks.map(([h, tone, status]) => `<i class="module" data-tone="${tone}" data-status="${status ?? "planned"}" style="--credits:${h}"></i>`).join("")}${over}</div>`;
+};
+const mark = (n) => `<span class="mark ${n === 30 ? "norm" : ""}" style="bottom:calc(${n}*var(--u))"><b>${n}</b></span>`;
 
 async function banner(path, width, height, unit, size) {
   const page = await open("/", { width, height });
@@ -45,17 +49,17 @@ async function banner(path, width, height, unit, size) {
       document.head.append(style);
     },
     [
-      `<main class="b"><div class="t"><h1>StudyPlanner</h1><p>Does your degree still add up?</p></div><div class="g">${COLUMNS.map(column).join("")}<hr></div></main>`,
-      `body{margin:0;background:#14213d}
-       .b{--u:${unit}px;display:grid;grid-template-columns:1fr 1.06fr;gap:${size * 0.5}px;align-items:end;width:${width}px;height:${height}px;padding:0 ${size * 0.75}px;box-sizing:border-box;color:#fff;overflow:hidden}
-       .t{align-self:center}
-       h1{font-size:${size}px;line-height:1;font-weight:700;letter-spacing:-.035em;margin:0}
-       p{font-size:${size * 0.4}px;line-height:1.3;margin:${size * 0.28}px 0 0;color:#c6d0e0}
-       .g{position:relative;display:flex;gap:9px;align-items:end}
-       .col{flex:1;display:flex;flex-direction:column-reverse;gap:5px}
-       .col i{display:block;border-radius:6px;background:var(--c)}
-       .col i.over{background:repeating-linear-gradient(-45deg,#ff6b5b 0 7px,#ff6b5b88 7px 14px)}
-       .g hr{position:absolute;left:-14px;right:-14px;bottom:calc(30 * var(--u) + 1px);margin:0;border:0;border-top:3px dashed #fff}`,
+      `<main class="b"><div><h1>StudyPlanner</h1><p>Does your degree still add up?</p></div><div class="g">${[0, 6, 12, 18, 24, 30].map(mark).join("")}${COLUMNS.map(column).join("")}</div></main>`,
+      `.b{--u:${unit}px;display:grid;grid-template-columns:auto 1fr;gap:${size * 0.95}px;align-items:end;width:${width}px;height:${height}px;padding:0 ${size * 0.7}px ${size * 0.55}px;box-sizing:border-box}
+       .b h1{font-size:${size}px;line-height:1;font-weight:700;letter-spacing:-.035em;margin:0}
+       .b p{font-size:${size * 0.36}px;line-height:1;margin:${size * 0.24}px 0 0;color:var(--color-muted)}
+       .g{position:relative;isolation:isolate;display:flex;gap:8px;align-items:end}
+       .col{position:relative;flex:1;display:flex;flex-direction:column-reverse;gap:3px;border-bottom:2px solid var(--color-ink)}
+       .col .module{padding:0;min-height:0}
+       .mark{position:absolute;left:-10px;right:0;border-top:1px solid rgb(20 33 61 / .14);z-index:-1}
+       .mark.norm{border-top:3px dashed var(--color-ink);z-index:1}
+       .mark b{position:absolute;right:100%;margin-right:8px;transform:translateY(-50%);font-size:${size * 0.19}px;font-weight:500;color:var(--color-muted)}
+       .mark.norm b{font-weight:700;color:var(--color-ink)}`,
     ],
   );
   await page.waitForTimeout(100);
@@ -67,9 +71,9 @@ async function banner(path, width, height, unit, size) {
 async function story(path) {
   const page = await open("/", {
     width: 1400,
-    height: 650,
+    height: 690,
     scale: 1.15,
-    css: `html{font-size:18.5px} body>header,main>div:first-child,main>section,footer{display:none!important} main{padding-top:14px!important}
+    css: `:root{--u:15px} html{font-size:18px} body>header,main>div:first-child,main>section,footer,.no-print{display:none!important} main{padding-top:14px!important}
       #cursor{position:fixed;left:0;top:0;z-index:99;pointer-events:none;filter:drop-shadow(0 2px 3px #0006)}`,
   });
   await page.evaluate(() => {
@@ -119,18 +123,19 @@ async function story(path) {
   await page.context().close();
 }
 
-/* A page of the app as visitors see it. */
-async function shot(path, route, height, ready) {
-  const page = await open(route, { width: 1400, height, scale: 1.4, ready, css: "html{font-size:18px} header .truncate{max-width:none!important}" });
-  await page.screenshot({ path });
+/* A page of the app without its header, cut right below a finished section. */
+async function shot(path, route, last) {
+  const page = await open(route, { width: 1280, height: 1400, ready: "h1", scale: 1.6, css: "html{font-size:18px} header{display:none!important}" });
+  const box = await page.locator(last).boundingBox();
+  await page.screenshot({ path, clip: { x: 0, y: 0, width: 1280, height: Math.ceil(box.y + box.height + 28) } });
   await page.context().close();
 }
 
 await Promise.all([
-  shot("docs/degree-check.png", "/check", 800, "h1"),
-  shot("docs/exam-statistics.png", "/module?id=QM2-1", 720, "h1"),
-  banner("docs/banner.png", 1280, 440, 12.2, 92),
-  banner("docs/social-preview.png", 1280, 640, 17, 92),
+  shot("docs/degree-check.png", "/check", "section[aria-labelledby=area-METHODEN]"),
+  shot("docs/exam-statistics.png", "/module?id=QM2-1", "main .panel >> nth=0"),
+  banner("docs/banner.png", 1280, 440, 10.4, 88),
+  banner("docs/social-preview.png", 1280, 640, 15, 88),
   story("docs/story.gif"),
 ]);
 await browser.close();

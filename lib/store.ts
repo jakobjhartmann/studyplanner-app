@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import muenster from "@/packs/muenster-bwl-2022.json";
 import { PACKS } from "@/packs/registry";
 import { createPack, type Pack } from "./domain/pack";
-import { demoPlan, newPlan } from "./domain/plan";
+import { advance, demoPlan, newPlan } from "./domain/plan";
 import { semesterAt } from "./domain/semester";
 import type { Lang, Plan } from "./domain/types";
 import type { PackData, PackFile } from "./pack/schema";
@@ -125,6 +125,7 @@ async function activate(key: string) {
   const packKey = pack ? key : DEFAULT_KEY;
   pack ??= defaultPack;
   const profile = parseProfile(pack, read(`plan:${packKey}`)) ?? freshProfile(pack);
+  if (!profile.demo) profile.plan = advance(profile.plan, semesterAt(localDay()));
   undoStack = [];
   state = { ...state, ...profile, pack, packKey, today: todayFor(pack, profile), ready: true };
   notify();
@@ -190,9 +191,9 @@ export function undo() {
   commit({ plan });
 }
 
-/** Leaves the demo, or starts over. */
+/** Leaves the demo, or replaces the student's own plan. Only the second can be undone. */
 export function startOwnPlan(plan: Plan) {
-  undoStack = [];
+  undoStack = state.demo ? [] : [...undoStack, state.plan].slice(-UNDO_LIMIT);
   state = { ...state, today: localDay() };
   commit({ plan, demo: false, assumptions: {}, checklist: [] });
 }

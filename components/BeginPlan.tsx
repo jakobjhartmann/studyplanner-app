@@ -12,11 +12,12 @@ const YEARS_BACK = 6;
 
 export function BeginPlan() {
   const router = useRouter();
-  const { pack, demo } = useApp();
+  const { pack, plan, demo } = useApp();
   const { t } = useI18n();
   const now = semesterAt(new Date().toLocaleDateString("sv-SE"));
   const [start, setStart] = useState<SemesterId>(now);
   const [prefill, setPrefill] = useState(true);
+  const replaces = !demo && plan.semesters.some((s) => s.entries.length > 0);
   const hasCurriculum = Boolean(pack.data.curriculum?.[termOf(start)]);
 
   const options: SemesterId[] = [];
@@ -32,6 +33,7 @@ export function BeginPlan() {
         className="panel mt-3 grid gap-4 p-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (replaces && !window.confirm(t.begin.replacesConfirm)) return;
           const current = compareSemesters(start, now) > 0 ? start : now;
           startOwnPlan(newPlan(pack, { start, current, prefill: prefill && hasCurriculum }));
           router.push("/plan");
@@ -69,7 +71,7 @@ export function BeginPlan() {
           <button type="submit" className="btn btn-primary">
             {t.begin.action}
           </button>
-          {!demo && <p className="mt-2 text-sm text-muted">{t.begin.replaces}</p>}
+          {replaces && <p className="mt-2 text-sm text-muted">{t.begin.replaces}</p>}
         </div>
       </form>
       {!demo && pack.data.demo && (

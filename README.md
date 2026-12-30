@@ -1,113 +1,78 @@
 ![StudyPlanner. Does your degree still add up?](docs/banner.png)
 
-StudyPlanner is an open-source degree planner that knows the rules of your degree. You move modules between semesters, and it tells you at once what no longer fits. It runs entirely in the browser, without an account, in English and German.
+StudyPlanner checks your study plan against the main rules of your degree: credits, order, workload, and winter or summer term. You move modules between semesters and see at once what no longer fits.
+
+**[Try it in your browser](https://jakobjhartmann.github.io/studyplanner-app/)**, without an account or installation, in English or German.
 
 ![A failed exam is planned for the winter term, which then sticks out above the 30-credit line. Moving one module to the summer fixes the plan.](docs/story.gif)
 
-You fail an exam. When do you retake it? That depends on which modules build on it, how full the next semesters are and when the lecture runs. The answers sit in a module handbook, a website and a stack of PDFs. StudyPlanner puts them on one board: the taller a module, the more credits it has, and the line marks how much fits into a semester.
+You fail an exam. When do you retake it? That depends on which modules build on it and how full the next semesters are. The answers sit in a module handbook, a website and a stack of PDFs. Here they are on one board: the taller a module, the more credits it has, and the line marks how much fits into a semester.
 
-## Set it up for your degree
+The example is Business Administration in Münster, exam regulations 2022. You can [add your own degree](#add-your-own-degree).
 
-**With Claude Code**, download this repository, open the folder in a terminal and run:
+## Who made this
+
+I'm [Jakob](https://github.com/jakobjhartmann), a business student in Münster. I build my own software with AI coding agents, and Claude Code wrote most of this code. The product decisions are mine:
+
+- **No accounts.** The first version had logins, a hosted database and a pricing page. When the database went away, nobody could open it any more. Now everything runs in the browser.
+- **Any degree, as a file.** The first version knew one degree in Münster. Now a degree is one file that students can create, check and share without a server.
+- **Warn, never block.** Handbooks mostly recommend prerequisites, so the app explains the problem and leaves the decision to you.
+
+**What the AI got wrong.** To test the import, an AI converted the handbook for Computer Science in Heidelberg. The file passed every automatic check, but one module had 7 credits instead of 4. Only a comparison with the PDF showed it. That is why the setup compares at least ten modules with the handbook.
+
+## What you can do with it
+
+| Page | Question it answers |
+|---|---|
+| Semester plan | Where does this module fit? Drag it, use the keyboard, or pick a semester on your phone |
+| Degree check | Which credits are still missing, and in which area? |
+| Simulation | What does one grade do to my final grade? What do I need for my goal? |
+| Modules | How did past exams go, and what builds on this module? |
+| Dates | Which deadline is next? |
+| First semester | What do I have to do in the first weeks? |
+
+![Exam statistics for Data Science 1 in Münster: 127 of 648 attempts failed in summer 2025](docs/exam-statistics.png)
+
+![The degree check for Business Administration in Münster shows passed, planned and missing credits per area](docs/degree-check.png)
+
+Students in Münster can also load their transcript PDF. It is read in the browser and never uploaded.
+
+## Add your own degree
+
+**In the app.** Open [Degree](https://jakobjhartmann.github.io/studyplanner-app/programs), enter your university and what you study, and copy the instructions into ChatGPT, Claude or another AI. Attach your module handbook and grade statistics, or let the AI look for them. You get a file back. Open it in the app, which lists everything that does not add up.
+
+**With Claude Code.** You need [Claude Code](https://code.claude.com/docs) on your computer. Download this repository (green button **Code**, then **Download ZIP**), unpack it, open a terminal in the folder and run:
 
 ```bash
 claude "/add-degree"
 ```
 
-Claude asks where and what you study. If you don't have the module handbook or grade statistics at hand, it offers to look for them, builds the file for your degree, compares it with the handbook and opens the app. Other coding agents find the same steps in [AGENTS.md](AGENTS.md).
+Claude asks where and what you study, offers to find the documents, builds and checks the file, and opens the app. Other coding agents find the same steps in [AGENTS.md](AGENTS.md).
 
-**With ChatGPT, Claude or another chat**, use the page **Degree** in the app:
+| Included | Modules | Model curriculum | Grade statistics | Dates |
+|---|---|---|---|---|
+| Münster, B.Sc. Betriebswirtschaftslehre, 2022 | 97 | yes | 47 modules | winter 2026/27 |
+| Heidelberg, B.Sc. Informatik, 2015 (amended 2022) | 117 | yes | no | no |
 
-1. **Say where and what you study.**
-2. **Let an AI convert your handbook.** The app gives you [instructions](public/studypack-prompt.md) to paste. Attach your PDFs, or let the AI look for them.
-3. **Open the file in the app.** It checks every sum and reference and names what does not add up. You send that list back until it does.
+Your degree fits if it has semesters, credits per area, and numeric grades where lower is better. Trimesters do not work yet, and neither do rules like “choose one of these fields” or “at least 120 credits before the thesis”. Each file lists the rules it leaves out, and the degree check shows them.
 
-The app itself knows nothing about any university. Everything comes from this one file, the **study pack**.
+If others at your university should have it too, [contribute the file](CONTRIBUTING.md). You don't need to write code.
 
-*Computer Science at Heidelberg was added this way. The app contains no code for it. The first file already passed the check. Comparing it with the PDF still turned up one module with the wrong credits, so always compare with your handbook.*
+## How it works
 
-The file stays in your browser. If you want others to use it too, [contribute it](CONTRIBUTING.md).
+A degree is a JSON file in [`packs/`](packs). [`lib/pack/schema.ts`](lib/pack/schema.ts) defines the format once and produces the validation, the TypeScript types and the JSON schema. The rules in [`lib/domain`](lib/domain) are pure functions: [`audit.ts`](lib/domain/audit.ts) takes a degree and a plan and returns what is wrong. The tests plan every included degree by its official curriculum and expect no conflict. Imported files are treated as untrusted.
 
-## Try it with an example
+Two rules took some thought. Retakes can go into any semester, because exams usually run more often than lectures. And grades count the way the handbook says: in Münster the thesis is 6.7 % of the credits but 11.7 % of the final grade.
+
+Next.js 16 (static export), React 19, TypeScript, Tailwind CSS 4, dnd-kit, zod, pdf.js, Vitest.
 
 ```bash
 npm install
-npm run dev
+npm run dev     # http://localhost:3000
+npm run check   # everything CI runs
 ```
 
-Open http://localhost:3000. You start as Lena, a fictional student in Münster who has just failed Data Science 1. Find a semester for her second attempt. Next summer has room, but look at what builds on it.
-
-## Included degrees
-
-| University | Degree | Modules | Curriculum | Grade statistics | Dates |
-|---|---|---|---|---|---|
-| Münster | B.Sc. Betriebswirtschaftslehre, 2022 | 97 | yes | 47 modules | winter 2026/27 |
-| Heidelberg | B.Sc. Informatik, 2015 (amended 2022) | 117 | yes | | |
-
-## Will my degree fit?
-
-It fits if it has semesters, credits per area, and numeric grades where lower is better. The two included degrees are the only ones tested so far.
-
-It does not fit yet if it runs in trimesters or grades upwards. Some rules cannot be expressed so far: “choose one of these fields”, “one of these three modules first” and “at least 120 credits before the thesis”. Each pack lists the rules it leaves out, and the degree check shows them.
-
-## What it does
-
-| Page | Question it answers |
-|---|---|
-| Semester plan | Where does this module fit? By drag and drop, keyboard, or a menu on phones |
-| Degree check | Which credits are still missing, and in which area? |
-| Simulation | What does one grade do to my final grade? What do I need for my goal? |
-| Modules | How did past exams go, and what builds on this module? |
-| Dates | Which deadline is next? With calendar export |
-| First semester | What do I have to do in the first weeks? |
-
-![Exam statistics for Data Science 1 in Münster: 127 of 648 attempts failed in summer 2025](docs/exam-statistics.png)
-
-![The degree check for Business in Münster shows passed, planned and missing credits per area](docs/degree-check.png)
-
-Students in Münster can also load their transcript PDF. It is read in the browser and never uploaded.
-
-## How it is built
-
-- **Degrees are data, rules are pure functions.** [`lib/domain`](lib/domain) knows nothing about React, storage or any university. [`audit.ts`](lib/domain/audit.ts) takes a pack and a plan and returns findings. The tests run every bundled curriculum and expect no conflict.
-- **One definition of the format.** [`lib/pack/schema.ts`](lib/pack/schema.ts) produces the validation, the TypeScript types and the JSON schema. The validator is only downloaded when someone imports a pack.
-- **Hints, not bans.** Handbooks mostly *recommend* prerequisites. The app says so instead of blocking the move.
-- **A retake is not a first attempt.** Exams usually run more often than lectures, so the rule about winter and summer only applies to first attempts.
-- **Grades are weighted like the handbook says.** In Münster the thesis is 6.7 % of the credits but 11.7 % of the final grade.
-- **No server.** The app is a static export. An imported pack is treated as untrusted: strict validation, no HTML, only http links.
-
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, dnd-kit, zod, pdf.js, Vitest. Built with AI coding agents.
-
-```
-packs/       one file per degree, and how the format works
-lib/pack/    format and validation
-lib/domain/  rules, grades, plan operations
-lib/i18n/    all texts in German and English
-components/  board, side panel, charts, import
-app/         one folder per page
-tests/       rules, grades, packs, transcript, storage
-```
-
-`npm run check` runs everything CI runs.
-
-<details>
-<summary>Where it comes from</summary>
-
-Version 1 was a planner for one degree with accounts, a hosted database and pricing pages. It stopped working when the database went away. Version 2 was a rewrite without a server, cut down to what helps someone plan. Version 3 moved the degree out of the code.
-
-| | Version 1 | Version 3 |
-|---|---|---|
-| TypeScript in app and libraries | 16,495 lines | 4,073 lines |
-| JavaScript on the landing page | 318 kB | 199 kB |
-| Automated tests | 0 | 81 |
-
-JavaScript is the compressed transfer size of a production build in Chrome, including prefetched routes. Version 1 also had features that are gone on purpose: accounts, sync between devices, semesters abroad.
-
-</details>
-
-## Contributing
-
-Degrees are the most welcome contribution, and you don't need to write code. See [CONTRIBUTING.md](CONTRIBUTING.md). The [product notes](docs/PRD.md) say what comes next.
+More: [contributing](CONTRIBUTING.md), [the format of a degree file](packs/README.md), [product notes and what comes next](docs/PRD.md).
 
 ## Licence
 

@@ -33,7 +33,7 @@ export default function OverviewPage() {
           <p className="text-xl font-bold">{t.overview.progress(result.earned, pack.total)}</p>
           {grade !== null && <p className="text-xl font-bold">{t.overview.average(formatGrade(grade, 2))}</p>}
         </div>
-        <div className="flex h-10 gap-[2px] overflow-hidden rounded-md bg-white ring-1 ring-line" aria-hidden>
+        <div className="flex h-10 gap-[2px] overflow-hidden rounded-[3px] bg-white ring-1 ring-line" aria-hidden>
           {result.areas
             .filter((a) => a.earned > 0)
             .map((a) => (

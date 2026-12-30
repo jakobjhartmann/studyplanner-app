@@ -31,46 +31,47 @@ export default function Home() {
         </div>
       </header>
       <main className="mx-auto max-w-[110rem] px-4 md:px-8">
-        <div className="grid items-end gap-x-10 gap-y-5 pt-4 pb-4 lg:grid-cols-[auto_minmax(0,1fr)]">
-          <h1 className="max-w-[18ch] text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.03em]">{t.home.title}</h1>
-          <p className="max-w-[56ch] pb-1.5 text-lg text-muted">
-            {demo && story ? t.home.demoLead(pack.data.demo!.name, pack.module(story).name) : t.home.ownLead(pack.data.short)}
+        <div className="flex flex-wrap items-baseline gap-x-10 gap-y-3 pt-4 pb-5">
+          <h1 className="text-[clamp(2.25rem,4vw,3.25rem)] leading-none font-bold tracking-[-0.03em]">{t.home.title}</h1>
+          <p className="max-w-[60ch] text-lg text-muted">
+            {demo && story ? t.home.demoLead(pack.data.demo!.name, pack.module(story).name) : t.home.ownLead(pack.data.short)}{" "}
+            <Link href="/programs#add" className="link">
+              {t.home.anyAction}
+            </Link>
           </p>
         </div>
         <Planner catalog={!demo} />
 
-        <section className="mt-20 rounded-xl bg-ink p-6 text-white md:p-10" aria-labelledby="any">
-          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-            <div>
-              <h2 id="any" className="max-w-[16ch] text-4xl leading-tight font-bold">
-                {t.home.anyTitle}
-              </h2>
-              <p className="mt-4 max-w-[52ch] text-[#c6d0e0]">{t.home.anyText}</p>
-              <Link href="/programs" className="btn mt-6 border-white bg-white">
-                {t.home.anyAction}
-              </Link>
-            </div>
-            <ol className="grid gap-6 sm:grid-cols-3">
-              {t.steps.map(([title, text], i) => (
-                <li key={title} className="border-t-4 border-tone-2 pt-4">
-                  <p className="text-3xl font-bold text-tone-2">{i + 1}</p>
-                  <h3 className="mt-2 text-lg font-bold">{title}</h3>
-                  <p className="mt-1.5 text-[#c6d0e0]">{text}</p>
-                </li>
-              ))}
-            </ol>
+        <section className="mt-20 grid gap-x-12 gap-y-6 border-t-2 border-ink pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]" aria-labelledby="any">
+          <div>
+            <h2 id="any" className="max-w-[20ch] text-3xl leading-tight font-bold">
+              {t.home.anyTitle}
+            </h2>
+            <p className="mt-3 max-w-[52ch] text-muted">{t.home.anyText}</p>
+            <Link href="/programs" className="btn btn-primary mt-5">
+              {t.home.anyAction}
+            </Link>
           </div>
+          <ol className="divide-y divide-line">
+            {t.steps.map(([title, text], i) => (
+              <li key={title} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-y-1 py-3 sm:grid-cols-[1.5rem_12.5rem_minmax(0,1fr)] sm:gap-x-3">
+                <span className="font-bold">{i + 1}</span>
+                <h3 className="font-bold">{title}</h3>
+                <p className="col-start-2 text-muted sm:col-start-3">{text}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <section className="mt-16" aria-labelledby="rules">
-          <h2 id="rules" className="max-w-[24ch] text-3xl font-bold">
+        <section className="mt-16 grid gap-x-12 gap-y-6 border-t-2 border-ink pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]" aria-labelledby="rules">
+          <h2 id="rules" className="max-w-[20ch] text-3xl leading-tight font-bold">
             {t.home.rulesTitle}
           </h2>
-          <dl className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+          <dl className="divide-y divide-line">
             {t.home.rules.map(([title, text]) => (
-              <div key={title}>
-                <dt className="text-lg font-bold">{title}</dt>
-                <dd className="mt-1.5 text-muted">{text}</dd>
+              <div key={title} className="grid gap-y-1 py-3 sm:grid-cols-[14.75rem_minmax(0,1fr)]">
+                <dt className="font-bold">{title}</dt>
+                <dd className="text-muted">{text}</dd>
               </div>
             ))}
           </dl>

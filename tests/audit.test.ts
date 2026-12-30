@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { audit as auditPlan } from "@/lib/domain/audit";
-import { addModule, moveEntry, newPlan, removeEntry, setResult } from "@/lib/domain/plan";
+import { addModule, advance, moveEntry, newPlan, removeEntry, setResult } from "@/lib/domain/plan";
 import { nextSemester, semesterId } from "@/lib/domain/semester";
 import type { Plan, SemesterId, Term } from "@/lib/domain/types";
 import { lena, muenster } from "./packs";
@@ -121,6 +121,16 @@ describe("single rules", () => {
     const result = audit(plan);
     expect(result.areas.find((a) => a.id === "BWL")!.missing).toBe(6);
     expect(result.covered).toBe(168);
+  });
+});
+
+describe("time goes on", () => {
+  it("moves an own plan to today's semester and adds missing columns", () => {
+    const plan = newPlan(muenster, { start: "2025-2", current: "2026-2", prefill: true });
+    expect(advance(plan, "2027-1").current).toBe("2027-1");
+    expect(advance(plan, "2027-1").semesters).toEqual(plan.semesters);
+    expect(advance(plan, "2029-1").semesters.at(-1)!.id).toBe("2029-1");
+    expect(advance(plan, "2026-1")).toBe(plan);
   });
 });
 

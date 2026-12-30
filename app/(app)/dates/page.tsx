@@ -64,9 +64,9 @@ export default function DatesPage() {
                   {phase.state === "over" ? t.dates.over : phase.state === "running" ? t.dates.running(phase.days) : t.dates.ahead(phase.days)}
                 </p>
               </div>
-              <div className="relative h-8 rounded bg-white ring-1 ring-line" aria-hidden>
+              <div className="relative h-8 rounded-[2px] bg-white ring-1 ring-line" aria-hidden>
                 <span
-                  className={`absolute inset-y-0 min-w-1.5 rounded ${COLORS[d.kind]} ${phase.state === "over" ? "opacity-30" : ""}`}
+                  className={`absolute inset-y-0 min-w-1.5 rounded-[2px] ${COLORS[d.kind]} ${phase.state === "over" ? "opacity-30" : ""}`}
                   style={{ left: `${at(d.from)}%`, width: `${at(d.to) - at(d.from)}%` }}
                 />
                 {now >= 0 && now <= 100 && <span className="absolute -inset-y-2 w-0.5 bg-ink" style={{ left: `${now}%` }} />}

@@ -10,6 +10,7 @@ If they come with a programming task, skip this and work on the task.
 
 ## Working on the code
 
+- "Start StudyPlanner" means: `npm run dev -- -p 3000`, then open http://localhost:3000. Keep the port, because the browser stores plans per address.
 - `npm run dev` starts the app, `npm run check` runs everything CI runs.
 - `lib/domain/` holds pure functions. No React, no texts, nothing about a single university.
 - `lib/pack/schema.ts` is the only definition of the format. Run `npm run packs` after changing it or any pack, and commit the generated files.
