@@ -46,11 +46,11 @@ This is a rewrite. Version 1 was reviewed from three angles (design, engineering
 
 | | Version 1 | Version 2 |
 |---|---|---|
-| TypeScript in app and libraries | 16,495 lines | 2,719 lines |
+| TypeScript in app and libraries | 16,495 lines | 2,723 lines |
 | Largest file | 1,433 lines | 183 lines |
 | JavaScript on the landing page | 318 kB | 188 kB |
 | JavaScript on the simulation page | 402 kB | 212 kB |
-| Automated tests | 0 | 44 |
+| Automated tests | 0 | 46 |
 
 JavaScript is the compressed transfer size of a production build in Chrome, including prefetched routes. Version 2 also does less: no accounts, no sync between devices, no planning for semesters abroad.
 

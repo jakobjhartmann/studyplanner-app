@@ -115,7 +115,7 @@ function Review({ transcript, onBack, onAccept }: { transcript: Transcript; onBa
           <li key={r.module.id} className="flex justify-between gap-4 py-2 pr-2">
             <span>{r.module.name}</span>
             <span className="shrink-0 text-muted">
-              {semesterLabel(r.semester)}, {r.grade ? formatGrade(r.grade) : "bestanden"}
+              {semesterLabel(r.semester)}, {r.failed ? "nicht bestanden" : r.grade ? formatGrade(r.grade) : "bestanden"}
             </span>
           </li>
         ))}

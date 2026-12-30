@@ -65,6 +65,23 @@ describe("transcript", () => {
     expect(plan.semesters[1].entries).toHaveLength(3);
   });
 
+  it("never counts a failed exam as passed", () => {
+    for (const row of ["SoSe26 Data Science 1 6,0 5,0", "SoSe26 Data Science 1 6,0 nicht bestanden"]) {
+      const failed = parseTranscript(`QM 02 - Data Science 1\n${row}`);
+      expect(failed.recognized).toMatchObject([{ failed: true, semester: "2026-1" }]);
+      const entries = planFromTranscript(failed, "2026-2").semesters.flatMap((s) => s.entries);
+      expect(entries).toEqual([{ id: "QM2-1#1", moduleId: "QM2-1", status: "nicht_bestanden" }]);
+    }
+  });
+
+  it("lets a later pass replace a failed attempt", () => {
+    const attempts = ["SoSe26 Data Science 1 6,0 5,0", "WiSe26/27 Data Science 1 6,0 2,3 B"];
+    for (const rows of [attempts, [...attempts].reverse()]) {
+      const { recognized } = parseTranscript(`QM 02 - Data Science 1\n6,0 2,3\n${rows.join("\n")}`);
+      expect(recognized).toEqual([expect.objectContaining({ grade: 2.3, semester: "2026-2" })]);
+    }
+  });
+
   it("joins PDF items by baseline", () => {
     const at = (str: string, y: number) => ({ str, transform: [1, 0, 0, 1, 0, y] });
     expect(joinLines([at("BWL 02", 9), at(" - Test", 9), at("6,0", 5)])).toBe("BWL 02 - Test\n6,0");

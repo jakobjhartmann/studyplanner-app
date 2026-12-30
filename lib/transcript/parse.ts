@@ -12,10 +12,10 @@ import { MODULES } from "../domain/catalog";
 import { compareSemesters, nextSemester, parseSemesterLabel } from "../domain/semester";
 import type { Entry, Module, Plan, SemesterId } from "../domain/types";
 
-export type RecognizedModule = { module: Module; semester: SemesterId; grade?: number };
+export type RecognizedModule = { module: Module; semester: SemesterId; grade?: number; failed?: boolean };
 export type Transcript = { recognized: RecognizedModule[]; unknown: string[] };
 
-type Exam = { semester: SemesterId; name: string; ects: number; grade?: number };
+type Exam = { semester: SemesterId; name: string; ects: number; grade?: number; failed: boolean };
 type Block = { code: string; name: string; grade?: number; exams: Exam[] };
 
 const HEADER = /^([A-ZÄÖÜ]{1,3} ?\d{1,2}|SK) ?- ?(.+)$/;
@@ -26,9 +26,11 @@ const toNumber = (s: string) => Number(s.replace(",", "."));
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-zäöüß0-9]/g, "");
 const normalizeCode = (s: string) => s.replace(/\s+/g, "").replace(/([A-Z])0+(\d)/, "$1$2").toUpperCase();
 
+const isFail = (grade?: number) => grade !== undefined && grade > 4;
+
 /** Credits and grade from "6,0 2,3 B". Names may end in a digit ("Data Science 1 6,0 1,7"). */
-function numbers(text: string): { name: string; ects: number; grade?: number } | null {
-  const match = /^(.*?)\s*(\d{1,2},\d)\s*(?:(\d,\d)|bestanden|anerkannt)?\s*[A-E]?$/i.exec(text);
+function numbers(text: string): Omit<Exam, "semester"> | null {
+  const match = /^(.*?)\s*(\d{1,2},\d)\s*(?:(\d,\d)|(nicht bestanden)|bestanden|anerkannt)?\s*[A-E]?$/i.exec(text);
   if (!match) return null;
   let [, name, ects] = match;
   // Without a space the extractor glues them together: "Data Science 16,0" is module 1 with 6,0.
@@ -37,7 +39,7 @@ function numbers(text: string): { name: string; ects: number; grade?: number } |
     ects = ects.slice(1);
   }
   const grade = match[3] ? toNumber(match[3]) : undefined;
-  return { name: name.trim(), ects: toNumber(ects), grade };
+  return { name: name.trim(), ects: toNumber(ects), grade, failed: isFail(grade) || Boolean(match[4]) };
 }
 
 function readBlocks(text: string): Block[] {
@@ -73,14 +75,15 @@ function matchModule(code: string, name: string): Module | undefined {
 }
 
 export function parseTranscript(text: string): Transcript {
-  const recognized: RecognizedModule[] = [];
+  const recognized = new Map<string, RecognizedModule>();
   const unknown: string[] = [];
-  const seen = new Set<string>();
 
-  const add = (module: Module, semester: SemesterId, grade?: number) => {
-    if (seen.has(module.id)) return;
-    seen.add(module.id);
-    recognized.push({ module, semester, ...(grade !== undefined && grade <= 4 ? { grade } : {}) });
+  const add = (module: Module, semester: SemesterId, failed: boolean, grade?: number) => {
+    const known = recognized.get(module.id);
+    // A passed attempt replaces a failed one, never the other way round.
+    if (known && (!known.failed || failed)) return;
+    if (failed) recognized.set(module.id, { module, semester, failed });
+    else recognized.set(module.id, { module, semester, ...(grade !== undefined ? { grade } : {}) });
   };
 
   for (const block of readBlocks(text)) {
@@ -88,19 +91,20 @@ export function parseTranscript(text: string): Transcript {
     if (!last) continue;
     const whole = block.code === "SK" ? undefined : matchModule(block.code, block.name);
     if (whole) {
-      add(whole, last, block.grade);
+      const failed = block.grade !== undefined ? isFail(block.grade) : block.exams.some((e) => e.failed && e.semester === last);
+      add(whole, last, failed, block.grade);
       continue;
     }
     for (const exam of block.exams) {
       const single = matchModule("", exam.name);
-      const freeSkill = ["SK-1", "SK-2"].find((id) => !seen.has(id));
-      if (single) add(single, exam.semester, exam.grade);
-      else if (block.code === "SK" && exam.ects === 6 && freeSkill) {
-        add(MODULES.find((m) => m.id === freeSkill)!, exam.semester);
+      const freeSkill = ["SK-1", "SK-2"].find((id) => !recognized.has(id));
+      if (single) add(single, exam.semester, exam.failed, exam.grade);
+      else if (block.code === "SK" && exam.ects === 6 && freeSkill && !exam.failed) {
+        add(MODULES.find((m) => m.id === freeSkill)!, exam.semester, false);
       } else unknown.push(exam.name);
     }
   }
-  return { recognized, unknown };
+  return { recognized: [...recognized.values()], unknown };
 }
 
 /** Turns a transcript into a plan: history filled in, the rest of six semesters left open. */
@@ -112,9 +116,9 @@ export function planFromTranscript({ recognized }: Transcript, current: Semester
     recognized
       .filter((r) => r.semester === id)
       .map((r) => ({
-        id: r.module.id,
+        id: r.failed ? `${r.module.id}#1` : r.module.id,
         moduleId: r.module.id,
-        status: "bestanden",
+        status: r.failed ? "nicht_bestanden" : "bestanden",
         ...(r.grade !== undefined ? { grade: r.grade } : {}),
       }));
   return { current, semesters: ids.map((id) => ({ id, entries: entriesOf(id) })) };
