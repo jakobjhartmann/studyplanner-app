@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import type { Module } from "@/lib/domain/pack";
 import type { Audit } from "@/lib/domain/audit";
@@ -23,7 +23,7 @@ export function matches(m: Module, query: string): boolean {
 }
 
 /** The way in without dragging: works on phones, with a keyboard and with a screen reader. */
-export function AddTo({ moduleId }: { moduleId: string }) {
+export function AddTo({ moduleId, compact = false }: { moduleId: string; compact?: boolean }) {
   const { pack, plan } = useApp();
   const { t } = useI18n();
   const option = (id: SemesterId) => (
@@ -35,9 +35,9 @@ export function AddTo({ moduleId }: { moduleId: string }) {
   // A retake may already have happened, but only after the exam that was failed.
   const failedIn = plan.semesters.filter((s) => s.entries.some((e) => e.moduleId === moduleId && e.status === "failed")).map((s) => s.id);
   const past = ids.filter((id) => compareSemesters(id, plan.current) < 0 && failedIn.every((f) => compareSemesters(id, f) > 0));
-  return (
+  const select = (
     <select
-      className="field w-full"
+      className={compact ? "absolute inset-0 w-full cursor-pointer opacity-0" : "field w-full"}
       value=""
       aria-label={t.plan.addToLabel(pack.module(moduleId).name)}
       onChange={(e) => updatePlan((p) => addModule(p, moduleId, e.target.value as SemesterId))}
@@ -49,9 +49,17 @@ export function AddTo({ moduleId }: { moduleId: string }) {
       {past.length > 0 && <optgroup label={t.plan.past}>{past.map(option)}</optgroup>}
     </select>
   );
+  if (!compact) return select;
+  // The menu of the browser behind a button, because a list of select boxes is hard to read.
+  return (
+    <span className="relative grid w-10 place-items-center rounded-[2px] border border-edge hover:bg-shade has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-action">
+      <Plus size={17} aria-hidden />
+      {select}
+    </span>
+  );
 }
 
-function DraggableModule({ moduleId }: { moduleId: string }) {
+function DraggableModule({ moduleId, note }: { moduleId: string; note?: string }) {
   const { pack } = useApp();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `new:${moduleId}`, data: { moduleId } });
   const look = blockProps(pack, { moduleId, status: "planned" });
@@ -65,7 +73,16 @@ function DraggableModule({ moduleId }: { moduleId: string }) {
       style={{ ...look.style, height: "auto", minHeight: "2.75rem" }}
       className={`${look.className} cursor-grab touch-manipulation ${isDragging ? "opacity-30" : ""}`}
     >
-      <BlockContent moduleId={moduleId} status="planned" />
+      {note === undefined ? (
+        <BlockContent moduleId={moduleId} status="planned" />
+      ) : (
+        <span className="min-w-0">
+          <span className="block font-semibold" lang="de">
+            {pack.module(moduleId).name}
+          </span>
+          <span className="text-muted">{note}</span>
+        </span>
+      )}
     </div>
   );
 }
@@ -122,18 +139,13 @@ export function ModulePicker({ audit }: { audit: Audit }) {
           </option>
         ))}
       </select>
-      <ul className="mt-3 grid max-h-[26rem] gap-3 overflow-y-auto pr-1">
+      <ul className="mt-3 grid max-h-[26rem] gap-1.5 overflow-y-auto pr-1">
         {free.slice(0, VISIBLE).map((m) => {
           const stats = summaryOf(pack, m.id);
           return (
-            <li key={m.id}>
-              <DraggableModule moduleId={m.id} />
-              <div className="mt-1 grid grid-cols-[minmax(0,1fr)_8.5rem] items-center gap-2 text-[0.8125rem] text-muted">
-                <span>
-                  {[m.term && t.term(m.term), stats && t.plan.passRate(percent(1 - stats.failRate))].filter(Boolean).join(", ")}
-                </span>
-                <AddTo moduleId={m.id} />
-              </div>
+            <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-1.5">
+              <DraggableModule moduleId={m.id} note={[t.credits(m.credits), m.term && t.term(m.term), stats && t.plan.passRate(percent(1 - stats.failRate))].filter(Boolean).join(", ")} />
+              <AddTo moduleId={m.id} compact />
             </li>
           );
         })}

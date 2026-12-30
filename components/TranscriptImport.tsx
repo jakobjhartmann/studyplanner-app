@@ -144,6 +144,7 @@ export function TranscriptImport({ onDone }: { onDone: () => void }) {
         <button
           type="button"
           className="link justify-self-start text-[0.9375rem]"
+          data-testid="sample"
           disabled={step.name === "reading"}
           onClick={async () => read(await (await fetch("/sample-transcript.pdf")).blob(), true)}
         >
@@ -181,11 +182,15 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
   const { pack } = useApp();
   const { t, text, grade, number } = useI18n();
   const [rows, setRows] = useState(transcript.rows);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const checks = [agrees(transcript.credits), agrees(transcript.average)].filter((c) => c !== null);
   const verdict = checks.length === 0 ? "nothingPrinted" : checks.every(Boolean) ? "match" : "mismatch";
   const pending = useMemo(() => rows.filter((r) => r.status === "passed" && !r.counted).reduce((n, r) => n + r.module.credits, 0), [rows]);
   const own = new Set(ownModules(rows).map((m) => m.id));
-  const setArea = (id: string, area: string) => setRows((all) => all.map((r) => (r.module.id === id ? { ...r, module: { ...r.module, area } } : r)));
+  const setArea = (id: string, area: string) => {
+    setSkipped((all) => (area ? all.filter((s) => s !== id) : [...all, id]));
+    if (area) setRows((all) => all.map((r) => (r.module.id === id ? { ...r, module: { ...r.module, area } } : r)));
+  };
 
   return (
     <div className="grid gap-4" data-testid="review" data-verdict={verdict}>
@@ -194,7 +199,7 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
         <Compare label={t.transcript.printedAverage} check={transcript.average} format={(n) => grade(n)} />
       </dl>
       <p className={`flex gap-2 font-semibold ${verdict === "mismatch" ? "text-alert" : ""}`}>
-        {verdict === "match" && <CheckCircle2 size={19} aria-hidden className="mt-0.5 shrink-0 text-action" />}
+        {verdict === "match" && <CheckCircle2 size={19} aria-hidden className="mt-0.5 shrink-0 text-good" />}
         {verdict === "mismatch" && <AlertTriangle size={19} aria-hidden className="mt-0.5 shrink-0" />}
         {t.transcript[verdict]}
       </p>
@@ -223,7 +228,7 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
-              <tr key={r.module.id} data-row={r.module.id} data-tone={pack.tone(r.module.area)} className="align-top">
+              <tr key={r.module.id} data-row={r.module.id} data-tone={pack.tone(r.module.area)} className={`align-top ${skipped.includes(r.module.id) ? "opacity-45" : ""}`}>
                 <td className="py-2 pr-3">
                   <span className="flex gap-2.5">
                     <span aria-hidden className="swatch mt-1" />
@@ -234,9 +239,9 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
                           <>
                             {t.transcript.own},{" "}
                             <select
-                              className="max-w-44 truncate border-b border-[#8693a8] bg-transparent"
+                              className="max-w-44 truncate border-b border-edge bg-transparent"
                               aria-label={t.transcript.areaFor(r.module.name)}
-                              value={r.module.area}
+                              value={skipped.includes(r.module.id) ? "" : r.module.area}
                               onChange={(e) => setArea(r.module.id, e.target.value)}
                             >
                               {pack.areas.map((a) => (
@@ -244,6 +249,7 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
                                   {text(a.name)}
                                 </option>
                               ))}
+                              <option value="">{t.transcript.skip}</option>
                             </select>
                           </>
                         ) : (
@@ -277,7 +283,7 @@ function Review({ transcript, keeps, onBack, onAccept }: ReviewProps) {
           {t.transcript.other}
         </button>
         {keeps && <p className="text-sm text-muted">{t.transcript.keeps}</p>}
-        <button type="button" className="btn btn-primary" onClick={() => onAccept(rows)}>
+        <button type="button" className="btn btn-primary" onClick={() => onAccept(rows.filter((r) => !skipped.includes(r.module.id)))}>
           {t.transcript.accept}
         </button>
       </div>

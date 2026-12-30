@@ -15,7 +15,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
         <rect x="1" y="9" width="6" height="14" rx="1.5" fill="var(--color-tone-0)" />
         <rect x="9" y="4" width="6" height="19" rx="1.5" fill="var(--color-tone-2)" />
-        <rect x="17.75" y="9.75" width="4.5" height="12.5" rx="1" fill="none" stroke="var(--color-action)" strokeWidth="1.5" />
+        <rect x="17.75" y="9.75" width="4.5" height="12.5" rx="1" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" />
       </svg>
       <span className={compact ? "max-sm:sr-only" : ""}>StudyPlanner</span>
     </span>

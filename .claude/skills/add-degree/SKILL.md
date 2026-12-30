@@ -34,18 +34,18 @@ Follow `public/studypack-prompt.md` exactly. Here you write the result to `packs
 
 ## 4. Check it
 
-1. Run `node --version`. It must be 22.18 or newer. If Node is missing or older, skip this step and step 5a. The app checks the file too when the student opens it in 5b.
-   Otherwise run `npm install` if `node_modules` is missing, then `npm run packs`. Fix what it reports, in the pack and never in the validator. A fix must match the handbook. If the handbook is right and the app disagrees, leave the pack correct and tell the student.
-2. The validator does not know the handbook. Compare at least ten modules with the PDF, spread over all areas: credits, term, prerequisites. Correct mistakes and check more modules in the same table.
+1. Run `node --version`. It must be 22.18 or newer. If Node is missing or older, help the student install it from https://nodejs.org, because the app needs it too.
+   Run `npm install` if `node_modules` is missing, then `npm run packs`. Fix what it reports, in the pack and never in the validator. A fix must match the handbook. If the handbook is right and the app disagrees, leave the pack correct and tell the student.
+2. The validator does not know the handbook. Compare at least ten modules with the PDF, spread over all areas: credits, term, prerequisites. Correct mistakes and check more modules in the same table. Read the quote of every `required` prerequisite again: does it really refuse admission? If it only recommends, change it to `recommended`.
 3. Tell the student in a few sentences what the pack covers, which rules the app cannot check (`limits`), and where you had to interpret something.
 
 ## 5. Open it
 
-Offer both ways and recommend 5b to anyone who does not write code.
+Run `npm start` in the background. It builds the app and opens http://localhost:3000. Always keep port 3000, because the browser stores the plan per address.
 
-**5a. On this computer.** Run `npm run dev -- -p 3000` in the background and open http://localhost:3000/programs. Always use port 3000, because the browser stores the plan per address. Tell the student to press **Open** next to their degree and then **Create plan**. Explain how to come back tomorrow: open this folder in Claude Code and say "start StudyPlanner".
+Tell the student to select their degree on the start page and then upload their transcript in step 2, or start without one. The app reads the transcript, not you: do not ask for it and do not open it. For Münster it is read in the browser. For other universities the app shows the text without personal lines and asks before Claude Code reads it.
 
-**5b. On the website.** Open the hosted app (the link is at the top of `README.md`), page Degree, step 3, and let the student choose the file `packs/<id>.json`. Show them the folder, for example with `open -R packs/<id>.json` on a Mac. Nothing has to be installed, the plan is there again tomorrow, and the file stays in their browser.
+Explain how to come back tomorrow: open this folder in Claude Code and say "start StudyPlanner", or run `npm start`.
 
 ## 6. Offer to share it
 

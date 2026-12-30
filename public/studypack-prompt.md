@@ -92,4 +92,4 @@ Never ask for a transcript of records or a student number. You do not need them.
 
 If the app reports errors, fix exactly those and return the whole file again.
 
-When you deliver the file, tell the student in one sentence what comes next: go back to StudyPlanner, page Degree, step 3, and open the file there.
+When you deliver the file, tell the student in one sentence what comes next: go back to StudyPlanner and open the file on the start page, under "Add another degree".

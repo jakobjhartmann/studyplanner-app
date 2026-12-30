@@ -16,8 +16,10 @@ The format is `studypack/1`, defined in [`lib/pack/schema.ts`](../lib/pack/schem
 | `statistics` | | Grade distributions by module |
 | `deadlines`, `checklist` | | Dates, and steps for the first semester. Without them the app hides the page |
 | `demo` | | A fictional student |
-| `transcript` | | Name of a built-in reader for transcript PDFs |
+| `transcript` | | Name of a built-in reader for transcript PDFs. Without one, Claude Code reads the transcript if the student agrees |
 | `limits` | | Rules the app does not check for this degree |
+
+`requires` is what the handbook says about earlier modules. `required` only if the regulations refuse admission, everything else is `recommended`. Add `quote` with the exact words and `page`. The app treats only `required` with `modules` as a rule.
 
 Texts that students read can be a string or `{ "de": "…", "en": "…" }`.
 

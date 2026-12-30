@@ -12,7 +12,7 @@ export function JobProgress({ progress, onCancel }: { progress: Progress; onCanc
     // eslint-disable-next-line react-hooks/purity
     const minutes = Math.floor((Date.now() - progress.startedAt) / 60_000);
     return (
-      <div className="rounded-[3px] bg-action-soft p-4" role="status" data-testid="job">
+      <div className="rounded-[3px] bg-shade p-4" role="status" data-testid="job">
         <p className="flex items-center gap-2.5 font-semibold">
           <LoaderCircle size={18} aria-hidden className="shrink-0 animate-spin text-action" />
           {t.programs.stage[progress.stage]}

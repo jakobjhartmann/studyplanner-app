@@ -3,23 +3,28 @@
 @theme inline {
   --font-sans: var(--font-schibsted), system-ui, sans-serif;
 
-  --color-ground: #eff3f7;
+  --color-ground: #ffffff;
   --color-surface: #ffffff;
-  --color-ink: #14213d;
-  --color-muted: #55637d;
-  --color-line: #d3dce6;
-  --color-action: #0b6e69;
-  --color-action-soft: #e0f0ee;
-  --color-alert: #c22f1c;
-  --color-alert-soft: #fdecea;
+  /* Quiet areas on the page: table heads, the current semester, notices. */
+  --color-shade: #f4f5f7;
+  --color-ink: #16181d;
+  --color-muted: #5a606b;
+  --color-line: #dfe2e7;
+  --color-edge: #868d99;
+  --color-action: #16181d;
+  /* Data that belongs to no area: charts, sliders, periods. */
+  --color-mark: #27508f;
+  --color-good: #1b7657;
+  --color-alert: #b92c1b;
+  --color-alert-soft: #fdf0ee;
 
   /* Areas get these in order. Checked for colour-blind readers, all pairs. */
-  --color-tone-0: #1d5fbf;
-  --color-tone-1: #8e2a6b;
-  --color-tone-2: #e0a526;
-  --color-tone-3: #4e9a3d;
-  --color-tone-4: #a98be8;
-  --color-tone-5: #14213d;
+  --color-tone-0: #27508f;
+  --color-tone-1: #93305f;
+  --color-tone-2: #b97a12;
+  --color-tone-3: #2b9474;
+  --color-tone-4: #8579d1;
+  --color-tone-5: #30333b;
 }
 
 :root {
@@ -66,15 +71,15 @@
   .rail > .panel { background: none; border: 0; border-top: 2px solid var(--color-ink); border-radius: 0; padding: 0.75rem 0 0 !important; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem;
-    padding: 0 1rem; border-radius: 3px; font-weight: 600; font-size: 0.9375rem; border: 1px solid var(--color-line);
+    padding: 0 1rem; border-radius: 3px; font-weight: 600; font-size: 0.9375rem; border: 1px solid var(--color-edge);
     background: var(--color-surface); color: var(--color-ink);
   }
   .btn:hover:not(:disabled) { border-color: var(--color-ink); }
   .btn:disabled { opacity: 0.45; }
   .btn-primary { background: var(--color-action); border-color: var(--color-action); color: #fff; }
-  .btn-primary:hover:not(:disabled) { background: #095a56; border-color: #095a56; }
+  .btn-primary:hover:not(:disabled) { background: #3a3e48; border-color: #3a3e48; }
   .field {
-    min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid #8693a8; border-radius: 3px;
+    min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid var(--color-edge); border-radius: 3px;
     background: var(--color-surface); color: var(--color-ink); font-size: 0.9375rem;
   }
   .link { color: var(--color-action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -82,7 +87,7 @@
 
   .swatch { display: inline-block; flex-shrink: 0; width: 0.75rem; height: 0.75rem; border-radius: 1px; background: var(--stripes), var(--area); }
   .fill { background: var(--stripes), var(--area); }
-  .tint { background: var(--stripes), color-mix(in srgb, var(--area) 28%, white); }
+  .tint { background: linear-gradient(var(--area) 0 5px, transparent 5px), var(--color-shade); }
 
   /* Takes a click and a dropped file. */
   .drop { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; cursor: pointer; border-radius: 3px; outline: 2px dashed transparent; outline-offset: 6px; }
@@ -92,19 +97,19 @@
 
   .preview { --u: clamp(7px, 0.62vw, 10px); }
   .preview-block {
-    overflow: hidden; padding: 0.2rem 0.3rem; border-radius: 2px; font-size: 0.625rem; line-height: 1.15; font-weight: 600; hyphens: auto;
-    background: color-mix(in srgb, var(--area) 17%, white); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--area) 60%, white);
+    overflow: hidden; padding: 0.2rem 0.3rem; border-radius: 1px; font-size: 0.625rem; line-height: 1.15; font-weight: 600; hyphens: auto;
+    background: linear-gradient(var(--area) 0 3px, transparent 3px), var(--color-surface); box-shadow: inset 0 0 0 1px #c3c8d0; padding-top: 0.35rem;
   }
   .preview-block[data-status="passed"] { background: var(--area); color: var(--on-area); box-shadow: none; }
 
   /* A module, drawn to scale. */
   .module {
     position: relative; display: flex; justify-content: space-between; gap: 0.375rem; overflow: hidden;
-    min-height: max(2.75rem, var(--credits) * 9px); padding: 0.4rem 0.55rem; border-radius: 2px; text-align: left; font-size: 0.8125rem; line-height: 1.2;
-    background: var(--stripes), color-mix(in srgb, var(--area) 17%, white); color: var(--color-ink);
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--area) 60%, white);
+    min-height: max(2.75rem, var(--credits) * 9px); padding: 0.4rem 0.55rem; border-radius: 1px; text-align: left; font-size: 0.8125rem; line-height: 1.2;
+    background: linear-gradient(var(--area) 0 4px, transparent 4px), var(--color-surface); color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px #c3c8d0; padding-top: 0.6rem;
   }
-  .module[data-status="passed"] { background: var(--stripes), var(--area); color: var(--on-area); box-shadow: none; }
+  .module[data-status="passed"] { background: var(--stripes), var(--area); color: var(--on-area); box-shadow: none; padding-top: 0.45rem; }
   .module[data-status="failed"] {
     min-height: 0; margin-top: 0.5rem; padding: 0.375rem 0; border-top: 1px solid var(--color-alert); border-radius: 0;
     background: none; color: var(--color-alert); font-weight: 600; box-shadow: none;
@@ -112,13 +117,13 @@
   .module[data-flag="true"]:not([data-status="failed"]) { box-shadow: inset 0 0 0 2.5px var(--color-alert); }
   /* Whatever sticks out above the recommended load. */
   .overload {
-    border: 2px solid var(--color-ink); border-bottom: 0; border-radius: 2px 2px 0 0;
+    border: 2px solid var(--color-ink); border-bottom: 0;
   }
   .module[data-selected="true"] { outline: 3px solid var(--color-ink); outline-offset: 1px; }
 
   @media (min-width: 768px) {
     .module { height: calc(var(--credits) * var(--u) - 3px); min-height: 0.7rem; }
-    .module[data-compact="true"] { padding-block: 0.15rem; }
+    .module[data-compact="true"] { padding-block: 0.35rem 0.1rem; }
     .module[data-compact="tiny"] { padding-block: 0; font-size: 0.6875rem; line-height: 1.1; align-items: center; }
     .module[data-status="failed"] { height: auto; }
   }

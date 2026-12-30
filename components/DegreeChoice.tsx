@@ -44,7 +44,7 @@ export function DegreeChoice({ chosen, onChosen }: { chosen: boolean; onChosen: 
                   onChosen();
                 }}
               >
-                <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${active ? "border-action bg-action text-white" : "border-[#8693a8]"}`}>
+                <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${active ? "border-action bg-action text-white" : "border-edge"}`}>
                   {active && <Check size={13} strokeWidth={3.5} />}
                 </span>
                 <span className="min-w-0">

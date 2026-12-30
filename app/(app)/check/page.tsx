@@ -72,7 +72,7 @@ export default function DegreeCheckPage() {
                     <h3 className="font-semibold">{t.check.left}</h3>
                     <ul className="mt-1 grid gap-x-8 sm:grid-cols-2">
                       {left.map((m) => (
-                        <li key={m.id} className="flex justify-between gap-3 border-b border-dashed border-[#8693a8] py-1.5">
+                        <li key={m.id} className="flex justify-between gap-3 border-b border-dashed border-edge py-1.5">
                           <Link href={`/module?id=${encodeURIComponent(m.id)}`} className="min-w-0 truncate hover:underline">
                             {m.name}
                           </Link>

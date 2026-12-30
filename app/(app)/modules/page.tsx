@@ -112,7 +112,7 @@ function Modules() {
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map(({ module: m, stats }) => (
-              <tr key={m.id} data-tone={pack.tone(m.area)} className="hover:bg-ground/70">
+              <tr key={m.id} data-tone={pack.tone(m.area)} className="hover:bg-shade">
                 <td className="px-4 py-2.5">
                   <span className="flex items-center gap-2.5">
                     <span aria-hidden className="swatch" />

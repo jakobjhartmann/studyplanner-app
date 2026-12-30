@@ -69,7 +69,7 @@ export default function SimulationPage() {
                   aria-label={t.simulation.gradeFor(m.name)}
                   aria-valuetext={formatGrade(grade)}
                   onChange={(ev) => assumeGrade(m.id, grades[Number(ev.target.value)])}
-                  className="h-8 w-full accent-action"
+                  className="h-8 w-full accent-mark"
                 />
                 <output className="text-right text-lg font-bold">{formatGrade(grade)}</output>
               </label>
@@ -85,14 +85,14 @@ export default function SimulationPage() {
             </p>
             {expected !== null && best !== null && worst !== null && (
               <>
-                <div className="relative mt-7 mb-2 h-3 rounded-full bg-ground" aria-hidden>
+                <div className="relative mt-7 mb-2 h-3 rounded-full bg-line" aria-hidden>
                   <span
-                    className="absolute inset-y-0 rounded-full bg-action/30"
+                    className="absolute inset-y-0 rounded-full bg-mark/35"
                     style={{ left: position(best), right: `calc(100% - ${position(worst)})` }}
                   />
                   {now !== null && <span className="absolute -inset-y-1.5 w-[3px] -translate-x-1/2 bg-ink" style={{ left: position(now) }} />}
                   <span
-                    className="absolute top-1/2 size-5 -translate-1/2 rounded-full bg-action ring-3 ring-white transition-[left]"
+                    className="absolute top-1/2 size-5 -translate-1/2 rounded-full bg-mark ring-3 ring-white transition-[left]"
                     style={{ left: position(expected) }}
                   />
                 </div>

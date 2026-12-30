@@ -101,11 +101,11 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
         ref={setNodeRef}
         data-semester={semester.id}
         data-load={load}
-        className={`relative isolate flex flex-col justify-end gap-[3px] md:h-[calc(var(--tallest)*var(--u))] ${isOver ? "bg-action/10" : ""} transition-colors`}
+        className={`relative isolate flex flex-col justify-end gap-[3px] md:h-[calc(var(--tallest)*var(--u))] ${isOver ? "bg-ink/8" : ""} transition-colors`}
       >
         <div
           aria-hidden
-          className={`absolute inset-x-0 bottom-0 -z-10 hidden md:block ${phase < 0 ? "bg-transparent" : "bg-white/75"}`}
+          className={`absolute inset-x-0 bottom-0 -z-10 hidden md:block ${phase === 0 ? "bg-shade" : ""}`}
           style={{ height: `calc(${norm} * var(--u) - 2px)` }}
         />
         {semester.entries.length === 0 && (
@@ -139,7 +139,7 @@ function Column({ semester, load, phase, flagged, selected, onSelect, removable 
         </p>
         <p className={`text-sm ${over ? "font-bold" : "text-muted"}`}>
           {t.plan.load(load, norm)}
-          {phase === 0 && <span className="ml-1.5 font-semibold text-action">{t.plan.now}</span>}
+          {phase === 0 && <span className="ml-1.5 rounded-[2px] bg-ink px-1.5 py-0.5 text-xs font-semibold text-white">{t.plan.now}</span>}
         </p>
         {/* A failed attempt earns nothing, so it has no place on the scale. */}
         {failed.map((entry) => (

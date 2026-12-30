@@ -15,7 +15,7 @@ export function Findings({ audit }: { audit: Audit }) {
     <section aria-live="polite" aria-label={t.plan.findings} className="panel p-4" data-testid="findings" data-complete={audit.complete}>
       {audit.complete && audit.graduation ? (
         <div className="flex gap-3">
-          <CheckCircle2 className="mt-0.5 shrink-0 text-action" size={22} aria-hidden />
+          <CheckCircle2 className="mt-0.5 shrink-0 text-good" size={22} aria-hidden />
           <div>
             <h2 className="text-lg leading-snug font-bold">{t.plan.done}</h2>
             <p className="mt-1 text-[0.9375rem] text-muted">{t.plan.doneText(pack.total, t.semester(audit.graduation))}</p>

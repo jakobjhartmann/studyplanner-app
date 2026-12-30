@@ -15,26 +15,26 @@ Students who have passed some modules, failed one or two, and plan the rest in t
 ## Principles
 
 - **Show the load, don't describe it.** Height is credits. No scores, no badges.
-- **Speak up only when something is wrong.** Red is reserved for conflicts. A plan without problems is quiet.
-- **Explain every hint.** Each finding names the modules involved and what to do.
-- **Never claim more than the source.** Recommendations are called recommendations. Every pack lists the rules it does not cover.
-- **Keep data private.** Transcripts, plans and imported packs stay in the browser. There is no server.
+- **Red means: this keeps you from the degree.** Everything else is a note. A plan without problems is quiet.
+- **Never claim more than the source.** A recommendation is quoted, with its page, and never treated as a rule. Every pack lists the rules it does not cover.
+- **Never take over something unseen.** Every line of a transcript is shown first, next to the totals of the exam office.
+- **Keep data private.** The app runs on the student's computer. Plans stay in the browser. What goes to an AI is said before it goes.
 
 ## What the plan is checked against
 
-| Rule | Comes from |
-|---|---|
-| Required credits per area and in total | `areas`, `credits` |
-| Recommended load per semester | `credits.perSemester` |
-| Prerequisites come first | `requires`, as recommended or required |
-| First attempts only in the term the module is offered | `term` |
-| Failed modules need another attempt | the student's plan |
+| Rule | Comes from | Severity |
+|---|---|---|
+| Required credits per area and in total | `areas`, `credits` | missing credits |
+| Failed modules need another attempt | the student's plan | problem |
+| Prerequisites the regulations insist on | `requires`, type `required` | problem |
+| Load above the fullest semester of the model curriculum | `curriculum` | note |
+| First attempts in the term the module is offered | `term` | note |
 
-If the official curriculum contradicts one of the handbook's own recommendations, the curriculum wins. The same goes for the load: a semester counts as too full once it exceeds the fullest one in the curriculum.
+The last two are notes because more than 30 credits are allowed, and many exams also run in the other term.
 
-## Why a file and not an upload
+## Why it runs on the student's computer
 
-Reading any handbook automatically would need a server, an AI provider and an answer to what happens when it reads something wrong. A file moves that step to a tool students already have. The app does what it can do reliably: check the result and name every contradiction. The file can be reviewed, corrected and shared.
+Reading any handbook needs an AI. A hosted version would need accounts, an AI bill and a place for other people's transcripts. On the student's computer, their own Claude Code does the reading, and there is nothing to host or to leak. The result is still a file that can be checked, corrected and shared.
 
 ## Deliberately left out
 

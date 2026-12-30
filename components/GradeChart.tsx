@@ -50,7 +50,7 @@ export function GradeChart({ exams }: { exams: ExamStatistic[] }) {
           return (
             <div key={pack.gradeSteps[i]} className="relative flex h-full flex-1 items-end" onMouseEnter={() => setActive(i)}>
               <div
-                className={`relative w-full rounded-t-[4px] transition-[height] ${failed ? "bg-alert" : "bg-action"} ${active !== null && active !== i ? "opacity-45" : ""}`}
+                className={`relative w-full rounded-t-[2px] transition-[height] ${failed ? "bg-alert" : "bg-mark"} ${active !== null && active !== i ? "opacity-45" : ""}`}
                 style={{ height: `${(n / max) * 100}%` }}
               >
                 {(failed || active === i) && (

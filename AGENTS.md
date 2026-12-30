@@ -1,6 +1,6 @@
 # StudyPlanner
 
-A degree planner that runs in the browser. Each degree is one JSON file in `packs/`. The app contains no knowledge about any university.
+A degree planner that students run on their own computer. Each degree is one JSON file in `packs/`. The app contains no knowledge about any university.
 
 ## When someone opens this repository
 
@@ -10,12 +10,14 @@ If they come with a programming task, skip this and work on the task.
 
 ## Working on the code
 
-- "Start StudyPlanner" means: `npm run dev -- -p 3000`, then open http://localhost:3000. Keep the port, because the browser stores plans per address.
-- `npm run dev` starts the app, `npm run check` runs everything CI runs.
+- "Start StudyPlanner" means: `npm install` if `node_modules` is missing, then `npm start` in the background. It builds if needed and opens http://localhost:3000. Keep the port, because the browser stores plans per address.
+- `npm run dev` is for working on the code, `npm run check` runs everything CI runs.
 - `lib/domain/` holds pure functions. No React, no texts, nothing about a single university.
 - `lib/pack/schema.ts` is the only definition of the format. Run `npm run packs` after changing it or any pack, and commit the generated files.
 - Texts live in `lib/i18n/de.ts` and `en.ts`. Every text needs both.
-- There is no server. What students enter never leaves the browser.
+- What a handbook recommends is not a requirement. Only what the regulations refuse may show up as a problem in a plan.
+- The local server (`lib/server/`) does one thing: it has Claude Code read documents the student uploads. It answers only the app itself, and Claude Code gets one temporary folder and no other tools than reading and writing there.
+- What students enter stays in their browser. A transcript only goes to Claude Code after they have seen the text and agreed.
 - Never commit transcripts, handbooks or anything personal.
 
 `CONTRIBUTING.md` has the details, `packs/README.md` explains the format.

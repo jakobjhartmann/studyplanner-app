@@ -108,7 +108,7 @@ export function AddDegree({ onAdded }: { onAdded: (summary: string) => void }) {
             </p>
           )}
           {claude === false ? (
-            <p className="rounded-[3px] bg-action-soft p-4 text-[0.9375rem]">
+            <p className="rounded-[3px] bg-shade p-4 text-[0.9375rem]">
               {t.programs.needsClaude}{" "}
               <a className="link" href={CLAUDE_CODE_URL}>
                 {t.programs.getClaude}
